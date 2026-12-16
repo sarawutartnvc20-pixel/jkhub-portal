@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, Gamepad2, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { SnowBackground } from "@/components/SnowBackground";
 
 const DEFAULT_STREAM_URL = "https://play-jkhub.duckdns.org/";
@@ -24,15 +23,12 @@ type HostStatus = "checking" | "online" | "offline";
 
 export default function HomePage() {
   const [hostStatus, setHostStatus] = useState<HostStatus>("checking");
-  const [entering, setEntering] = useState(false);
-  const [slowWarning, setSlowWarning] = useState(false);
-  const slowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Non-blocking background check so the UI can show host status without ever blocking button clicks
+  // Non-blocking background check for the small status indicator dot only
   useEffect(() => {
     let cancelled = false;
     const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 4500);
+    const tid = setTimeout(() => ctrl.abort(), 3500);
 
     fetch(`${STREAM_URL}api/jkhub/state`, {
       method: "GET",
@@ -54,47 +50,38 @@ export default function HomePage() {
       cancelled = true;
       clearTimeout(tid);
       ctrl.abort();
-      if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
     };
   }, []);
-
-  function handleEnterClick(e: React.MouseEvent<HTMLAnchorElement>) {
-    e.preventDefault();
-    setEntering(true);
-    setSlowWarning(false);
-
-    if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
-    slowTimerRef.current = setTimeout(() => {
-      setEntering(false);
-      setSlowWarning(true);
-    }, 5000);
-
-    window.location.href = STREAM_URL;
-  }
 
   return (
     <div className="jk-lobby-bg relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10">
       {/* Falling Snow Background */}
       <SnowBackground />
 
-      {/* Ambient Animated Background Orbs */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="jk-orb absolute -top-28 left-1/4 h-80 w-80 rounded-full bg-blue-500/15 blur-[110px]" />
-        <div
-          className="jk-orb absolute -bottom-28 right-1/4 h-80 w-80 rounded-full bg-emerald-500/12 blur-[110px]"
-          style={{ animationDelay: "2.2s" }}
-        />
-      </div>
-
-      {/* Main Welcome Card */}
+      {/* Main Welcome Card (No heavy backdrop-blur over animated canvas for instant Safari paint) */}
       <main className="relative z-10 w-full max-w-2xl">
-        <div className="rounded-3xl border border-slate-400/15 bg-[#0b1120]/85 px-6 py-12 text-center shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl sm:px-14 sm:py-16">
+        <div className="rounded-3xl border border-slate-400/15 bg-[#0b1120]/92 px-6 py-12 text-center shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] sm:px-14 sm:py-16">
           {/* Animated Logo */}
           <div className="jk-anim-logo mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-blue-600 via-indigo-500 to-violet-600 shadow-[0_12px_36px_rgba(59,130,246,0.42)]">
-            <Gamepad2 className="h-10 w-10 text-white" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-10 w-10 text-white"
+              aria-hidden="true"
+            >
+              <line x1="6" x2="10" y1="11" y2="11" />
+              <line x1="8" x2="8" y1="9" y2="13" />
+              <line x1="15" x2="15.01" y1="12" y2="12" />
+              <line x1="18" x2="18.01" y1="10" y2="10" />
+              <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+            </svg>
           </div>
 
-          {/* Pixel Retro Step / Tag Badge (Press Start 2P) */}
+          {/* Pixel Retro Tag Badge (Press Start 2P) */}
           <div className="jk-anim-badge mb-5 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5">
             <span
               className={`h-2 w-2 rounded-full ${
@@ -124,52 +111,54 @@ export default function HomePage() {
             และเริ่มเล่นเกมผ่านระบบ Cloud Gaming ได้ทันที
           </p>
 
-          {/* Primary CTA — Direct redirect to full original JKHub Lobby & Stream server */}
+          {/* Primary CTA — Direct native link to original JKHub Lobby */}
           <div className="jk-anim-cta mt-9 flex flex-col items-center justify-center gap-3">
             <a
               href={STREAM_URL}
-              onClick={handleEnterClick}
               className="jk-btn-play inline-flex w-full items-center justify-center gap-3 rounded-2xl px-9 py-4 text-base font-bold sm:w-auto sm:min-w-[300px] sm:text-lg"
             >
               <span className="relative z-10 inline-flex items-center gap-3">
-                {entering ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <Gamepad2 className="h-5 w-5" />
-                )}
-                {entering ? "กำลังเข้าสู่ห้องเล่นเกม..." : "เข้าสู่ห้องเล่นเกม"}
-                <ArrowRight className="h-5 w-5" />
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <line x1="6" x2="10" y1="11" y2="11" />
+                  <line x1="8" x2="8" y1="9" y2="13" />
+                  <line x1="15" x2="15.01" y1="12" y2="12" />
+                  <line x1="18" x2="18.01" y1="10" y2="10" />
+                  <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+                </svg>
+                เข้าสู่ห้องเล่นเกม
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
               </span>
             </a>
 
-            {hostStatus === "offline" && !slowWarning && (
-              <p className="inline-flex items-center gap-1.5 text-xs text-amber-300/90">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                <span>
-                  ยังไม่พบสัญญาณจากคอมโฮสต์ — หากเปิดเครื่องและรัน{" "}
-                  <code className="rounded bg-white/10 px-1 py-0.5 text-[11px]">
-                    start_stream.bat
-                  </code>{" "}
-                  แล้ว กดเข้าห้องด้านบนได้เลย
-                </span>
+            {hostStatus === "offline" && (
+              <p className="text-xs text-amber-300/90">
+                ยังไม่พบสัญญาณจากคอมโฮสต์ — หากเปิดเครื่องและรัน{" "}
+                <code className="rounded bg-white/10 px-1 py-0.5 text-[11px]">
+                  start_stream.bat
+                </code>{" "}
+                แล้ว กดเข้าห้องด้านบนได้เลย
               </p>
-            )}
-
-            {slowWarning && (
-              <div className="mt-1 max-w-md rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-2.5 text-xs leading-relaxed text-amber-200">
-                ไม่สามารถเชื่อมต่อไปยัง{" "}
-                <span className="font-semibold underline">
-                  play-jkhub.duckdns.org
-                </span>{" "}
-                ได้ในขณะนี้ — กรุณาตรวจสอบว่าคอมโฮสต์เปิดอยู่และรัน{" "}
-                <code>start_stream.bat</code> แล้ว หรือ{" "}
-                <a
-                  href={STREAM_URL}
-                  className="font-bold text-emerald-300 underline"
-                >
-                  กดลองเข้าอีกครั้ง
-                </a>
-              </div>
             )}
           </div>
         </div>

@@ -38,107 +38,81 @@
 
 .jk-lobby-bg {
   background:
-    radial-gradient(1000px 560px at 8% -14%, rgba(59, 130, 246, 0.18), transparent 56%),
-    radial-gradient(840px 520px at 94% -4%, rgba(139, 92, 246, 0.16), transparent 54%),
-    radial-gradient(720px 460px at 50% 108%, rgba(16, 185, 129, 0.11), transparent 58%),
+    radial-gradient(960px 540px at 12% -10%, rgba(59, 130, 246, 0.2), transparent 58%),
+    radial-gradient(840px 520px at 92% 0%, rgba(139, 92, 246, 0.16), transparent 56%),
+    radial-gradient(760px 480px at 50% 106%, rgba(16, 185, 129, 0.14), transparent 60%),
     var(--jk-s0);
 }
 
+/* Pure GPU-composited transforms (no filter:blur so Safari renders instantaneously) */
 @keyframes jkFadeUp {
   0% {
     opacity: 0;
-    transform: translateY(22px) scale(0.98);
-    filter: blur(6px);
+    transform: translate3d(0, 14px, 0) scale(0.985);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes jkLogoPop {
   0% {
     opacity: 0;
-    transform: translateY(16px) scale(0.84);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(-2px) scale(1.03);
+    transform: translate3d(0, 10px, 0) scale(0.9);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes jkFloatSlow {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translate3d(0, -5px, 0);
   }
 }
 
 @keyframes jkShimmer {
   0% {
-    transform: translateX(-140%) skewX(-18deg);
+    transform: translate3d(-140%, 0, 0) skewX(-18deg);
   }
   100% {
-    transform: translateX(240%) skewX(-18deg);
-  }
-}
-
-@keyframes jkOrbPulse {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.78;
-    transform: scale(1.08);
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
   }
 }
 
 .jk-anim-logo {
-  opacity: 0;
+  will-change: transform, opacity;
   animation:
-    jkLogoPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards,
-    jkFloatSlow 4.5s ease-in-out 0.9s infinite;
+    jkLogoPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both,
+    jkFloatSlow 4.5s ease-in-out 0.45s infinite;
 }
 
 .jk-anim-badge {
-  opacity: 0;
-  animation: jkFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+  will-change: transform, opacity;
+  animation: jkFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
 }
 
 .jk-anim-title {
-  opacity: 0;
-  animation: jkFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
+  will-change: transform, opacity;
+  animation: jkFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 .jk-anim-sub {
-  opacity: 0;
-  animation: jkFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+  will-change: transform, opacity;
+  animation: jkFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
 }
 
 .jk-anim-cta {
   position: relative;
   z-index: 20;
-  opacity: 0;
-  animation: jkFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
-}
-
-.jk-anim-footer {
-  opacity: 0;
-  animation: jkFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
-}
-
-.jk-orb {
-  animation: jkOrbPulse 6s ease-in-out infinite;
+  will-change: transform, opacity;
+  animation: jkFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
 }
 
 .jk-btn-play {
@@ -179,5 +153,5 @@
     rgba(255, 255, 255, 0.32),
     transparent
   );
-  animation: jkShimmer 3.2s ease-in-out 1s infinite;
+  animation: jkShimmer 3.2s ease-in-out 0.8s infinite;
 }

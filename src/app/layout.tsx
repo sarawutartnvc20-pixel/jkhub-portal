@@ -4,7 +4,7 @@ import "./globals.css";
 
 const kanit = Kanit({
   subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "700"],
   variable: "--font-kanit",
   display: "swap",
 });
@@ -32,6 +32,14 @@ export default function RootLayout({
       lang="th"
       className={`dark ${kanit.variable} ${pressStart2P.variable}`}
     >
+      <head>
+        <link rel="dns-prefetch" href="https://play-jkhub.duckdns.org" />
+        <link
+          rel="preconnect"
+          href="https://play-jkhub.duckdns.org"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-dvh bg-[#060911] text-[#f8fafc] antialiased selection:bg-blue-500/30 selection:text-blue-200">
         {children}
       </body>

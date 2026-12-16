@@ -98,16 +98,17 @@ export function SnowBackground() {
 
     let width = window.innerWidth || 1280;
     let height = window.innerHeight || 720;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const flakes: Flake[] = [];
     let rafId: number | null = null;
     let lastTs = 0;
     let elapsedSec = 0;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+    let initTimer: ReturnType<typeof setTimeout> | null = null;
 
     const targetFlakeCount = () => {
-      const base = Math.round((width * height) / 21500);
-      return Math.max(34, Math.min(82, base));
+      const base = Math.round((width * height) / 26000);
+      return Math.max(24, Math.min(54, base));
     };
 
     const spawnFlake = (randomY: boolean): Flake => {
@@ -166,7 +167,7 @@ export function SnowBackground() {
     const resize = () => {
       width = window.innerWidth || 1280;
       height = window.innerHeight || 720;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -259,14 +260,18 @@ export function SnowBackground() {
       else start();
     };
 
-    resize();
-    start();
+    // Defer snow initialization slightly so First Contentful Paint is instant on Safari
+    initTimer = setTimeout(() => {
+      resize();
+      start();
+    }, 60);
 
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       stop();
+      if (initTimer) clearTimeout(initTimer);
       if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibilityChange);
