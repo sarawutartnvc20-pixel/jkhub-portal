@@ -33,7 +33,7 @@ export default function HomePage() {
           <div className="jk-anim-badge mb-5 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
             <span className="font-pixel text-[10px] tracking-wider text-blue-200 sm:text-[11px]">
-              STEP 01 • JKHUB LOBBY
+              GTA VI • JKHUB LOBBY
             </span>
           </div>
 
