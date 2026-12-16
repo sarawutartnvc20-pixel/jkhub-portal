@@ -28,9 +28,9 @@ function createSoftFlakeSprite(size: number, tintRgb: string): HTMLCanvasElement
   if (!g) return c;
   const half = size / 2;
   const grad = g.createRadialGradient(half, half, 0, half, half, half);
-  grad.addColorStop(0, `rgba(${tintRgb}, 0.96)`);
-  grad.addColorStop(0.38, `rgba(${tintRgb}, 0.65)`);
-  grad.addColorStop(0.75, `rgba(${tintRgb}, 0.18)`);
+  grad.addColorStop(0, `rgba(${tintRgb}, 1)`);
+  grad.addColorStop(0.4, `rgba(${tintRgb}, 0.72)`);
+  grad.addColorStop(0.76, `rgba(${tintRgb}, 0.22)`);
   grad.addColorStop(1, `rgba(${tintRgb}, 0)`);
   g.fillStyle = grad;
   g.beginPath();
@@ -49,8 +49,8 @@ function createCrystalSprite(size: number): HTMLCanvasElement {
   const arm = half * 0.78;
 
   const halo = g.createRadialGradient(half, half, 0, half, half, half);
-  halo.addColorStop(0, "rgba(224, 244, 255, 0.42)");
-  halo.addColorStop(0.6, "rgba(186, 230, 253, 0.12)");
+  halo.addColorStop(0, "rgba(224, 244, 255, 0.5)");
+  halo.addColorStop(0.6, "rgba(186, 230, 253, 0.16)");
   halo.addColorStop(1, "rgba(186, 230, 253, 0)");
   g.fillStyle = halo;
   g.beginPath();
@@ -59,8 +59,8 @@ function createCrystalSprite(size: number): HTMLCanvasElement {
 
   g.save();
   g.translate(half, half);
-  g.strokeStyle = "rgba(244, 251, 255, 0.88)";
-  g.lineWidth = Math.max(1.2, size * 0.042);
+  g.strokeStyle = "rgba(244, 251, 255, 0.94)";
+  g.lineWidth = Math.max(1.3, size * 0.045);
   g.lineCap = "round";
   for (let i = 0; i < 6; i++) {
     g.beginPath();
@@ -85,54 +85,61 @@ export function SnowBackground() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
-
-    const reducedMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const spriteWhite = createSoftFlakeSprite(32, "255, 255, 255");
     const spriteIce = createSoftFlakeSprite(32, "204, 238, 255");
     const spriteCrystal = createCrystalSprite(36);
 
-    let width = window.innerWidth || 1280;
-    let height = window.innerHeight || 720;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const getViewportSize = () => ({
+      w: Math.max(
+        window.innerWidth || 0,
+        document.documentElement?.clientWidth || 0,
+        320
+      ),
+      h: Math.max(
+        window.innerHeight || 0,
+        document.documentElement?.clientHeight || 0,
+        480
+      ),
+    });
+
+    let { w: width, h: height } = getViewportSize();
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     const flakes: Flake[] = [];
     let rafId: number | null = null;
     let lastTs = 0;
     let elapsedSec = 0;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-    let initTimer: ReturnType<typeof setTimeout> | null = null;
 
     const targetFlakeCount = () => {
-      const base = Math.round((width * height) / 26000);
-      return Math.max(24, Math.min(54, base));
+      const base = Math.round((width * height) / 21000);
+      return Math.max(32, Math.min(68, base));
     };
 
     const spawnFlake = (randomY: boolean): Flake => {
       const roll = Math.random();
       let layer = 0;
-      if (roll > 0.86) layer = 2;
-      else if (roll > 0.44) layer = 1;
+      if (roll > 0.84) layer = 2;
+      else if (roll > 0.42) layer = 1;
 
       const isCrystal = layer === 2 && Math.random() < 0.55;
       const radius =
         layer === 0
-          ? 1.1 + Math.random() * 1.1
+          ? 1.4 + Math.random() * 1.2
           : layer === 1
-            ? 2.1 + Math.random() * 1.6
+            ? 2.4 + Math.random() * 1.7
             : isCrystal
-              ? 4.2 + Math.random() * 3.0
-              : 3.4 + Math.random() * 2.2;
+              ? 4.6 + Math.random() * 3.0
+              : 3.6 + Math.random() * 2.4;
 
       const speedY =
         layer === 0
-          ? 9 + Math.random() * 8
+          ? 12 + Math.random() * 9
           : layer === 1
-            ? 15 + Math.random() * 11
-            : 20 + Math.random() * 13;
+            ? 18 + Math.random() * 12
+            : 24 + Math.random() * 14;
 
       return {
         layer,
@@ -146,18 +153,18 @@ export function SnowBackground() {
         y: randomY ? Math.random() * height : -radius * 3 - Math.random() * 40,
         r: radius,
         vy: speedY,
-        vxBase: (Math.random() - 0.45) * (layer === 0 ? 5 : 9),
+        vxBase: (Math.random() - 0.45) * (layer === 0 ? 6 : 10),
         swayAmp:
           (layer === 0 ? 8 : layer === 1 ? 14 : 20) *
           (0.6 + Math.random() * 0.7),
-        swayFreq: 0.32 + Math.random() * 0.45,
+        swayFreq: 0.35 + Math.random() * 0.45,
         phase: Math.random() * Math.PI * 2,
         alphaBase:
           layer === 0
-            ? 0.2 + Math.random() * 0.22
+            ? 0.32 + Math.random() * 0.25
             : layer === 1
-              ? 0.32 + Math.random() * 0.28
-              : 0.28 + Math.random() * 0.26,
+              ? 0.45 + Math.random() * 0.28
+              : 0.42 + Math.random() * 0.3,
         twinkleFreq: 0.5 + Math.random() * 1.1,
         rot: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.45,
@@ -165,9 +172,10 @@ export function SnowBackground() {
     };
 
     const resize = () => {
-      width = window.innerWidth || 1280;
-      height = window.innerHeight || 720;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const vp = getViewportSize();
+      width = vp.w;
+      height = vp.h;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -185,25 +193,23 @@ export function SnowBackground() {
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        if (!reducedMotion) {
-          const sway = Math.sin(elapsedSec * f.swayFreq + f.phase) * f.swayAmp;
-          f.y += f.vy * dt;
-          f.x +=
-            (f.vxBase + globalWind * (0.4 + f.layer * 0.3) + sway * 0.32) * dt;
-          if (f.isCrystal) f.rot += f.rotSpeed * dt;
+        const sway = Math.sin(elapsedSec * f.swayFreq + f.phase) * f.swayAmp;
+        f.y += f.vy * dt;
+        f.x +=
+          (f.vxBase + globalWind * (0.4 + f.layer * 0.3) + sway * 0.32) * dt;
+        if (f.isCrystal) f.rot += f.rotSpeed * dt;
 
-          if (f.y > height + f.r * 3) {
-            flakes[i] = spawnFlake(false);
-            continue;
-          }
-          if (f.x < -30) f.x = width + 24;
-          else if (f.x > width + 30) f.x = -24;
+        if (f.y > height + f.r * 3) {
+          flakes[i] = spawnFlake(false);
+          continue;
         }
+        if (f.x < -30) f.x = width + 24;
+        else if (f.x > width + 30) f.x = -24;
 
         const twinkle =
           0.84 + 0.16 * Math.sin(elapsedSec * f.twinkleFreq + f.phase);
         const alpha = f.alphaBase * twinkle;
-        const size = f.r * 2.4;
+        const size = f.r * 2.5;
 
         ctx.globalAlpha = alpha;
         if (f.isCrystal) {
@@ -228,19 +234,13 @@ export function SnowBackground() {
           : 0.016;
       lastTs = ts;
       drawFrame(dt);
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(loop);
-      }
+      rafId = requestAnimationFrame(loop);
     };
 
     const start = () => {
       if (rafId !== null) return;
       lastTs = 0;
-      if (reducedMotion) {
-        drawFrame(0);
-      } else {
-        rafId = requestAnimationFrame(loop);
-      }
+      rafId = requestAnimationFrame(loop);
     };
 
     const stop = () => {
@@ -260,20 +260,20 @@ export function SnowBackground() {
       else start();
     };
 
-    // Defer snow initialization slightly so First Contentful Paint is instant on Safari
-    initTimer = setTimeout(() => {
-      resize();
-      start();
-    }, 60);
+    resize();
+    start();
 
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", onResize, { passive: true });
+    window.visualViewport?.addEventListener("resize", onResize, {
+      passive: true,
+    });
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       stop();
-      if (initTimer) clearTimeout(initTimer);
       if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
@@ -282,7 +282,8 @@ export function SnowBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] h-full w-full select-none"
+      style={{ transform: "translate3d(0, 0, 0)" }}
+      className="pointer-events-none fixed inset-0 z-[15] h-full w-full select-none"
     />
   );
 }

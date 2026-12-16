@@ -58,9 +58,9 @@ export default function HomePage() {
       {/* Falling Snow Background */}
       <SnowBackground />
 
-      {/* Main Welcome Card (No heavy backdrop-blur over animated canvas for instant Safari paint) */}
+      {/* Main Welcome Card */}
       <main className="relative z-10 w-full max-w-2xl">
-        <div className="rounded-3xl border border-slate-400/15 bg-[#0b1120]/92 px-6 py-12 text-center shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] sm:px-14 sm:py-16">
+        <div className="rounded-3xl border border-slate-400/15 bg-[#0b1120]/88 px-6 py-12 text-center shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] sm:px-14 sm:py-16">
           {/* Animated Logo */}
           <div className="jk-anim-logo mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-blue-600 via-indigo-500 to-violet-600 shadow-[0_12px_36px_rgba(59,130,246,0.42)]">
             <svg
