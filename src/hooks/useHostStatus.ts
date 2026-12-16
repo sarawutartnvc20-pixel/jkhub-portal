@@ -16,7 +16,7 @@ export interface UseHostStatusResult {
 }
 
 const POLL_INTERVAL_MS = 5000;
-const REQUEST_TIMEOUT_MS = 4000;
+const REQUEST_TIMEOUT_MS = 3800;
 const WAKE_ESTIMATED_SECONDS = 45;
 
 export function useHostStatus(streamUrl: string): UseHostStatusResult {
@@ -32,13 +32,14 @@ export function useHostStatus(streamUrl: string): UseHostStatusResult {
     if (isCheckingRef.current) return;
     isCheckingRef.current = true;
 
+    const base = streamUrl.replace(/\/+$/, "");
     const start = performance.now();
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      const target = `${streamUrl.replace(/\/+$/, "")}/?_hc=${Date.now()}`;
-      const res = await fetch(target, {
+      // Check Caddy-proxied host endpoint (CORS enabled for jkhub.duckdns.org)
+      const res = await fetch(`${base}/api/jkhub/state?_hc=${Date.now()}`, {
         method: "GET",
         mode: "cors",
         cache: "no-store",
@@ -46,7 +47,7 @@ export function useHostStatus(streamUrl: string): UseHostStatusResult {
       });
 
       const elapsed = Math.round(performance.now() - start);
-      if (res.ok || res.status < 500) {
+      if (res.ok || (res.status >= 200 && res.status < 500)) {
         setStatus("online");
         setLatencyMs(elapsed);
         setIsWaking(false);
@@ -56,8 +57,26 @@ export function useHostStatus(streamUrl: string): UseHostStatusResult {
         setLatencyMs(null);
       }
     } catch {
-      setStatus("standby");
-      setLatencyMs(null);
+      // Fallback probe directly to root with no-cors in case /api/jkhub is behind different route
+      try {
+        const ctrl2 = new AbortController();
+        const tid2 = setTimeout(() => ctrl2.abort(), 2200);
+        await fetch(`${base}/?_hc=${Date.now()}`, {
+          method: "GET",
+          mode: "no-cors",
+          cache: "no-store",
+          signal: ctrl2.signal,
+        });
+        clearTimeout(tid2);
+        const elapsed = Math.round(performance.now() - start);
+        setStatus("online");
+        setLatencyMs(elapsed);
+        setIsWaking(false);
+        setWakeSecondsElapsed(0);
+      } catch {
+        setStatus("standby");
+        setLatencyMs(null);
+      }
     } finally {
       clearTimeout(timeoutId);
       setLastChecked(new Date());
