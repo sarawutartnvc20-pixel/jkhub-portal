@@ -1,22 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Download, Gamepad2, Keyboard, Sparkles } from "lucide-react";
-import { KeybindGuideModal } from "@/components/KeybindGuideModal";
+import { ArrowRight, Gamepad2 } from "lucide-react";
 import { SnowBackground } from "@/components/SnowBackground";
 
 const STREAM_URL =
   process.env.NEXT_PUBLIC_STREAM_URL || "https://play-jkhub.duckdns.org";
-const JOYKEYHUB_URL =
-  process.env.NEXT_PUBLIC_JOYKEYHUB_URL ||
-  `${STREAM_URL.replace(/\/+$/, "")}/downloads/JoyKeyHub.exe`;
 
 export default function HomePage() {
-  const [keybindOpen, setKeybindOpen] = useState(false);
-
   return (
     <div className="jk-lobby-bg relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10">
-      {/* Falling Snow Background (matching Lobby xmas-snow.js) */}
+      {/* Falling Snow Background */}
       <SnowBackground />
 
       {/* Ambient Animated Background Orbs */}
@@ -29,71 +22,48 @@ export default function HomePage() {
       </div>
 
       {/* Main Welcome Card */}
-      <main className="relative z-10 w-full max-w-xl">
-        <div className="rounded-3xl border border-slate-400/15 bg-[#0b1120]/85 p-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl sm:p-12">
+      <main className="relative z-10 w-full max-w-2xl">
+        <div className="rounded-3xl border border-slate-400/15 bg-[#0b1120]/85 px-6 py-12 text-center shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl sm:px-14 sm:py-16">
           {/* Animated Logo */}
-          <div className="jk-anim-logo mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-blue-600 via-indigo-500 to-violet-600 shadow-[0_12px_36px_rgba(59,130,246,0.42)]">
+          <div className="jk-anim-logo mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-blue-600 via-indigo-500 to-violet-600 shadow-[0_12px_36px_rgba(59,130,246,0.42)]">
             <Gamepad2 className="h-10 w-10 text-white" />
           </div>
 
-          {/* Badge */}
-          <div className="jk-anim-badge mb-4 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-3.5 py-1 text-xs font-medium text-blue-300">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-            JKHub Cloud Gaming
+          {/* Pixel Retro Step / Tag Badge (Press Start 2P) */}
+          <div className="jk-anim-badge mb-5 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+            <span className="font-pixel text-[10px] tracking-wider text-blue-200 sm:text-[11px]">
+              STEP 01 • JKHUB LOBBY
+            </span>
           </div>
 
-          {/* Title */}
-          <h1 className="jk-anim-title font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+          {/* Hero Title: Kanit Bold (700), 48px-72px, line-height 1.08 */}
+          <h1 className="jk-anim-title font-hero text-[48px] tracking-tight text-white sm:text-[64px] md:text-[72px]">
             ยินดีต้อนรับสู่{" "}
             <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 bg-clip-text text-transparent">
               JKHub
             </span>
           </h1>
 
-          {/* Subtitle */}
-          <p className="jk-anim-sub mx-auto mt-4 max-w-md text-sm font-light leading-relaxed text-slate-300 sm:text-base">
-            กดปุ่มด้านล่างเพื่อเข้าสู่ห้อง Lobby จองคิว และเริ่มเล่นเกมผ่านระบบ
-            Cloud Gaming ได้ทันที
+          {/* Description: Kanit Light (300), 15px-18px, line-height 1.68 */}
+          <p className="jk-anim-sub mx-auto mt-5 max-w-lg text-[15px] font-light leading-[1.68] text-slate-300/85 sm:text-[18px]">
+            กดปุ่มด้านล่างเพื่อเข้าสู่ห้อง Lobby จองคิว
+            และเริ่มเล่นเกมผ่านระบบ Cloud Gaming ได้ทันที
           </p>
 
           {/* Primary CTA */}
-          <div className="jk-anim-cta mt-8 flex flex-col items-center gap-4">
+          <div className="jk-anim-cta mt-9 flex justify-center">
             <a
               href={STREAM_URL}
-              className="jk-btn-play inline-flex w-full items-center justify-center gap-3 rounded-2xl px-8 py-4 text-base font-bold sm:w-auto sm:min-w-[280px] sm:text-lg"
+              className="jk-btn-play inline-flex w-full items-center justify-center gap-3 rounded-2xl px-9 py-4 text-base font-bold sm:w-auto sm:min-w-[300px] sm:text-lg"
             >
               <Gamepad2 className="h-5 w-5" />
               เข้าสู่ห้องเล่นเกม
               <ArrowRight className="h-5 w-5" />
             </a>
           </div>
-
-          {/* Secondary Tools */}
-          <div className="jk-anim-footer mt-8 flex flex-wrap items-center justify-center gap-3 border-t border-slate-400/10 pt-6">
-            <a
-              href={JOYKEYHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-400/20 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-300/35 hover:bg-white/10"
-            >
-              <Download className="h-3.5 w-3.5 text-emerald-400" />
-              ดาวน์โหลด JoyKeyHub.exe
-            </a>
-            <button
-              onClick={() => setKeybindOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-400/20 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-300/35 hover:bg-white/10"
-            >
-              <Keyboard className="h-3.5 w-3.5 text-blue-400" />
-              Keybind Guide
-            </button>
-          </div>
         </div>
       </main>
-
-      <KeybindGuideModal
-        open={keybindOpen}
-        onClose={() => setKeybindOpen(false)}
-      />
     </div>
   );
 }

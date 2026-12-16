@@ -26,8 +26,14 @@
   }
 }
 
-.font-display {
-  font-family: var(--font-chakra), var(--font-kanit), sans-serif;
+.font-pixel {
+  font-family: var(--font-press-start), monospace;
+}
+
+.font-hero {
+  font-family: var(--font-kanit), sans-serif;
+  font-weight: 700;
+  line-height: 1.08;
 }
 
 .jk-lobby-bg {
