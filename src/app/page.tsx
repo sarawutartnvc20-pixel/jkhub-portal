@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Download, Gamepad2, Keyboard, Sparkles } from "lucide-react";
 import { KeybindGuideModal } from "@/components/KeybindGuideModal";
+import { SnowBackground } from "@/components/SnowBackground";
 
 const STREAM_URL =
   process.env.NEXT_PUBLIC_STREAM_URL || "https://play-jkhub.duckdns.org";
@@ -15,6 +16,9 @@ export default function HomePage() {
 
   return (
     <div className="jk-lobby-bg relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10">
+      {/* Falling Snow Background (matching Lobby xmas-snow.js) */}
+      <SnowBackground />
+
       {/* Ambient Animated Background Orbs */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="jk-orb absolute -top-28 left-1/4 h-80 w-80 rounded-full bg-blue-500/15 blur-[110px]" />
