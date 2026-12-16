@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { BookingSlot, ShopSettings } from "@/lib/timetable-store";
 
 export type HostStatus = "checking" | "online" | "standby";
 
@@ -11,6 +12,8 @@ export interface UseHostStatusResult {
   isWaking: boolean;
   wakeSecondsElapsed: number;
   wakeProgress: number;
+  hostBookings: Record<string, Record<string, Partial<BookingSlot>>> | null;
+  hostSettings: Partial<ShopSettings> | null;
   triggerWakeState: () => void;
   recheckNow: () => Promise<void>;
 }
@@ -19,12 +22,24 @@ const POLL_INTERVAL_MS = 5000;
 const REQUEST_TIMEOUT_MS = 3800;
 const WAKE_ESTIMATED_SECONDS = 45;
 
+interface HostStatePayload {
+  bookings?: Record<string, Record<string, Partial<BookingSlot>>>;
+  settings?: Partial<ShopSettings>;
+}
+
 export function useHostStatus(streamUrl: string): UseHostStatusResult {
   const [status, setStatus] = useState<HostStatus>("checking");
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
   const [isWaking, setIsWaking] = useState(false);
   const [wakeSecondsElapsed, setWakeSecondsElapsed] = useState(0);
+  const [hostBookings, setHostBookings] = useState<Record<
+    string,
+    Record<string, Partial<BookingSlot>>
+  > | null>(null);
+  const [hostSettings, setHostSettings] = useState<Partial<ShopSettings> | null>(
+    null
+  );
 
   const isCheckingRef = useRef(false);
 
@@ -38,7 +53,6 @@ export function useHostStatus(streamUrl: string): UseHostStatusResult {
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      // Check Caddy-proxied host endpoint (CORS enabled for jkhub.duckdns.org)
       const res = await fetch(`${base}/api/jkhub/state?_hc=${Date.now()}`, {
         method: "GET",
         mode: "cors",
@@ -47,7 +61,23 @@ export function useHostStatus(streamUrl: string): UseHostStatusResult {
       });
 
       const elapsed = Math.round(performance.now() - start);
-      if (res.ok || (res.status >= 200 && res.status < 500)) {
+      if (res.ok) {
+        setStatus("online");
+        setLatencyMs(elapsed);
+        setIsWaking(false);
+        setWakeSecondsElapsed(0);
+        try {
+          const data = (await res.json()) as HostStatePayload;
+          if (data && data.bookings && typeof data.bookings === "object") {
+            setHostBookings(data.bookings);
+          }
+          if (data && data.settings && typeof data.settings === "object") {
+            setHostSettings(data.settings);
+          }
+        } catch {
+          // Ignore non-JSON body
+        }
+      } else if (res.status >= 200 && res.status < 500) {
         setStatus("online");
         setLatencyMs(elapsed);
         setIsWaking(false);
@@ -57,7 +87,6 @@ export function useHostStatus(streamUrl: string): UseHostStatusResult {
         setLatencyMs(null);
       }
     } catch {
-      // Fallback probe directly to root with no-cors in case /api/jkhub is behind different route
       try {
         const ctrl2 = new AbortController();
         const tid2 = setTimeout(() => ctrl2.abort(), 2200);
@@ -123,6 +152,8 @@ export function useHostStatus(streamUrl: string): UseHostStatusResult {
     isWaking,
     wakeSecondsElapsed,
     wakeProgress,
+    hostBookings,
+    hostSettings,
     triggerWakeState,
     recheckNow: checkHost,
   };
