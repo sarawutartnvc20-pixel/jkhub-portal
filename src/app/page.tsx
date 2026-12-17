@@ -111,10 +111,10 @@ export default function HomePage() {
             และเริ่มเล่นเกมผ่านระบบ Cloud Gaming ได้ทันที
           </p>
 
-          {/* Primary CTA — Direct native link to original JKHub Lobby */}
+          {/* Primary CTA — Goes through /go to check 24/7 Queue-Full switch */}
           <div className="jk-anim-cta mt-9 flex flex-col items-center justify-center gap-3">
             <a
-              href={STREAM_URL}
+              href="/go"
               className="jk-btn-play inline-flex w-full items-center justify-center gap-3 rounded-2xl px-9 py-4 text-base font-bold sm:w-auto sm:min-w-[300px] sm:text-lg"
             >
               <span className="relative z-10 inline-flex items-center gap-3">

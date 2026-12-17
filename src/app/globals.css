@@ -44,6 +44,14 @@
     var(--jk-s0);
 }
 
+.jk-stage-full {
+  background:
+    radial-gradient(920px 520px at 15% -10%, rgba(244, 63, 94, 0.2), transparent 58%),
+    radial-gradient(820px 500px at 88% 0%, rgba(59, 130, 246, 0.2), transparent 56%),
+    radial-gradient(740px 460px at 50% 106%, rgba(245, 158, 11, 0.12), transparent 60%),
+    var(--jk-s0);
+}
+
 /* Pure GPU-composited transforms (no filter:blur so Safari renders instantaneously) */
 @keyframes jkFadeUp {
   0% {
@@ -151,6 +159,47 @@
     90deg,
     transparent,
     rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  animation: jkShimmer 3.2s ease-in-out 0.8s infinite;
+}
+
+.jk-btn-fb {
+  position: relative;
+  z-index: 20;
+  cursor: pointer;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1877f2 0%, #0c5dc7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  box-shadow:
+    0 12px 32px rgba(24, 119, 242, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.2s ease;
+}
+
+.jk-btn-fb:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 40px rgba(24, 119, 242, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.jk-btn-fb:active {
+  transform: scale(0.98);
+}
+
+.jk-btn-fb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.26),
     transparent
   );
   animation: jkShimmer 3.2s ease-in-out 0.8s infinite;
