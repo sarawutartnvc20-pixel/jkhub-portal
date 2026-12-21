@@ -318,7 +318,7 @@ export default function AdminSwitchPage() {
                     <p className="mt-1 text-xs font-light leading-relaxed text-slate-300">
                       {queueFull
                         ? "ลูกค้าที่กดเข้าห้องเล่นเกมจะถูกส่งไปหน้าแจ้งคิวเต็ม + ปุ่มติดต่อ Facebook"
-                        : "ลูกค้าที่กดเข้าห้องเล่นเกมจะเด้งไปหน้าห้องเล่นเกมเดิม (play-jkhub.duckdns.org)"}
+                        : "ลูกค้าที่กดเข้าห้องเล่นเกมจะเด้งไปหน้าหลัก Home (play-jkhub.duckdns.org/home.html)"}
                     </p>
                   </div>
 
@@ -363,7 +363,7 @@ export default function AdminSwitchPage() {
                 >
                   {queueFull
                     ? "→ https://jkhub.duckdns.org/queue-full"
-                    : "→ https://play-jkhub.duckdns.org/"}
+                    : "→ https://play-jkhub.duckdns.org/home.html"}
                 </div>
                 {updatedAt && (
                   <div className="mt-1.5 text-[11px] text-slate-500">

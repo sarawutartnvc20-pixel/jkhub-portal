@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
 
   const destination = queueFull
     ? new URL("/queue-full", req.url)
-    : resolveStreamUrl();
+    : new URL("/home.html", resolveStreamUrl()).toString();
 
   const res = NextResponse.redirect(destination, 307);
   res.headers.set(
