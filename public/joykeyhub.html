@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>JoyKeyHub · คีย์บอร์ด+เมาส์ ซับไทย และฟีเจอร์ใหม่ล่าสุด · JKHub Cloud Gaming</title>
+  <meta name="description" content="โปรแกรม JoyKeyHub สำหรับผู้เล่น PC คีย์บอร์ด+เมาส์ พร้อมซับไทยในตัว โหมดจับภาพปุ่ม F6 และโหมดสะเดาะกุญแจ ดาวน์โหลดฟรีสำหรับลูกค้า JKHub Cloud Gaming">
+  <meta name="theme-color" content="#050712">
+  <link rel="icon" href="/moonlight.svg" sizes="any" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Kanit:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/joykeyhub.css?v=5">
+</head>
+<body>
+
+  <!-- Global Sticky Header -->
+  <header class="top-nav">
+    <div class="wrap top-nav-in">
+      <a class="brand" href="/home">
+        <span class="brand-mark"><img src="/assets/jkhub-logo.png" alt="JOY KEY HUB Logo"></span>
+        <span>
+          <span class="brand-name" style="display:block;">JKHub Cloud Gaming</span>
+          <span class="brand-sub" style="display:block;">JoyKeyHub GTA VI Studio</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a class="nav-link" href="/home">หน้าหลัก</a>
+        <a class="nav-link" href="/schedule">ตารางจองคิว 24 ชม.</a>
+        <a class="nav-link active" href="/joykeyhub">โปรแกรม JoyKeyHub</a>
+      </nav>
+
+      <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm" href="https://www.facebook.com/sarawut.khunwiset.25/" target="_blank" rel="noopener">ติดต่อเฟสแอดมิน</a>
+        <a class="btn btn-primary btn-sm" href="/api/jkhub/download/JoyKeyHub.exe" download="JoyKeyHub.exe" data-dl-btn>⬇ ดาวน์โหลดฟรี</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Section Quick-Jump Bar -->
+  <div class="sub-nav">
+    <div class="wrap sub-nav-in">
+      <a href="#keyboard-mouse">คีย์บอร์ด + เมาส์</a>
+      <a href="#thai-subtitle">ซับไทยในตัว</a>
+      <a href="#new-features" class="hot">✦ ฟังก์ชันใหม่ล่าสุด</a>
+      <a href="#how-to">วิธีเริ่มใช้ 4 ขั้นตอน</a>
+      <a href="#keybinds">ผังปุ่มทั้งหมด</a>
+      <a href="#security">ความปลอดภัย</a>
+      <a href="#faq">คำถามที่พบบ่อย</a>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="pill-new tech">NEW</span>
+          <span>JoyKeyHub v1.0.5 · สำหรับลูกค้า JKHub</span>
+        </div>
+        <h1>
+          คีย์บอร์ด + เมาส์<br>
+          <span class="grad-vice">เล่นเกมคอนโซลได้จริง</span>
+        </h1>
+        <p class="hero-lead">
+          โปรแกรมเสริมฟรีจากทางร้านสำหรับผู้เล่น PC — แปลงคีย์บอร์ดและเมาส์เป็นจอย PS5 / Xbox ระดับฮาร์ดแวร์
+          พร้อม <strong>ซับไทยขึ้นทันทีในเกม</strong>, <strong>โหมดจับภาพปุ่ม [F6]</strong> และ <strong>โหมดช่วยสะเดาะกุญแจ</strong>
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/api/jkhub/download/JoyKeyHub.exe" download="JoyKeyHub.exe" data-dl-btn>
+            <span>⬇ ดาวน์โหลดฟรี</span>
+            <span class="btn-div"></span>
+            <span class="btn-sub tnum">Windows · 71.2 MB</span>
+          </a>
+          <a class="btn btn-ghost" href="#new-features">ดูฟีเจอร์ใหม่ล่าสุด ↓</a>
+        </div>
+
+        <div class="hero-meta tnum">
+          <span>Windows 10 / 11 (64 บิต)</span>
+          <span>ไฟล์เดียว ไม่ต้องติดตั้ง</span>
+          <span>อัปเดตอัตโนมัติในโปรแกรม</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hw-float-deck">
+          <div class="hw-tile">
+            <img src="/assets/kb_gta6.png" alt="JoyKeyHub GTA VI Mechanical Keyboard">
+          </div>
+          <div class="hw-tile">
+            <img src="/assets/mouse_gta6.png" alt="JoyKeyHub GTA VI Gaming Mouse">
+          </div>
+        </div>
+        <div class="hw-badges">
+          <span class="float-pill"><span class="dot" style="background:#22d3ee;box-shadow:0 0 8px #22d3ee;"></span>[F6] จับภาพปุ่มอัตโนมัติ</span>
+          <span class="float-pill"><span class="dot" style="background:#fbbf24;box-shadow:0 0 8px #fbbf24;"></span>CC ซับไทยขึ้นทันที</span>
+          <span class="float-pill"><span class="dot" style="background:#f472b6;box-shadow:0 0 8px #f472b6;"></span>[F2] โหมดขับรถ 10 ปุ่ม</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANIMATED KEY METRICS STRIP -->
+  <section class="specs-strip">
+    <div class="wrap specs-grid">
+      <div class="rv">
+        <div class="spec-num tnum" data-count="0" data-unit="บาท">0<em>บาท</em></div>
+        <div class="spec-desc">ฟรีสำหรับลูกค้า JKHub ดาวน์โหลดใช้กี่เครื่องก็ได้</div>
+      </div>
+      <div class="rv">
+        <div class="spec-num pink tnum" data-count="1" data-unit="คลิก">1<em>คลิก</em></div>
+        <div class="spec-desc">กดเริ่มจำลองจอยแล้วเข้าเกมผ่านเว็บ เชื่อมต่อให้อัตโนมัติ</div>
+      </div>
+      <div class="rv">
+        <div class="spec-num gold tnum">ซับ<em>ไทย</em></div>
+        <div class="spec-desc">ระบบแปลไทยของทางร้าน กดเข้าเกมแล้วขึ้นโชว์ทันที</div>
+      </div>
+      <div class="rv">
+        <div class="spec-num emerald tnum" data-count="24" data-unit="ชม.">24<em>ชม.</em></div>
+        <div class="spec-desc">เช็กตารางเวลาว่างและจองรอบเล่นออนไลน์ได้ตลอดทั้งวัน</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: หมวดคีย์บอร์ด + เมาส์ (รูปที่ 1: ไม่ต้องมีจอยก็เล่นได้) -->
+  <section class="sec" id="keyboard-mouse">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eye tech">PC KEYBOARD + MOUSE MODE</div>
+        <h2>ไม่ต้องมีจอย ก็เล่นได้ลื่นเหมือนเกม PC แท้</h2>
+        <p>เชื่อมคีย์บอร์ดและเมาส์บนคอมพิวเตอร์ของคุณเข้าสู่ตัวเกมผ่านไดรเวอร์จำลองจอยระดับระบบปฏิบัติการ หันกล้องนิ่ง เล็งปืนคม ครบทั้งโหมดเดินเท้าและโหมดขับรถ</p>
+      </div>
+
+      <!-- รูปที่ 1 -->
+      <div class="media-stage rv">
+        <img src="/assets/jkh-no-controller.jpg" alt="ไม่ต้องมีจอยก็เล่นได้ — เชื่อมคีย์บอร์ด + เมาส์ ของ PC เล่นได้เลย">
+      </div>
+
+      <div class="bar-grid-4 rv">
+        <div class="bar-item">
+          <h3>หันกล้อง & เล็งปืน (ADS) ลื่นคม</h3>
+          <p>แปลงการขยับเมาส์ผ่านไดรเวอร์ <strong>ViGEmBus</strong> โดยตรง ไม่มีอาการเมาส์หลุดจอ พร้อมลดความไวอัตโนมัติเวลาคลิกขวาเล็งปืน</p>
+        </div>
+        <div class="bar-item pink">
+          <h3>โหมดขับรถ [F2] ครบ 10 ปุ่ม</h3>
+          <p>สลับจากเดินเท้าเป็นขับรถทันที (W/S คันเร่ง-เบรก, Space เบรกมือ, คลิกซ้าย/ขวา ยิงบนรถ) พร้อมระบบล้างปุ่มค้างอัตโนมัติ</p>
+        </div>
+        <div class="bar-item gold">
+          <h3>ผังปุ่มใหญ่โปร่งใส [F8]</h3>
+          <p>ลืมปุ่มไหนแค่กด <strong>F8</strong> เพื่อเปิดผังปุ่มขนาดใหญ่โปร่งใสซ้อนบนหน้าเกมดูได้ตลอดเวลา เปิด-ปิดไวไม่มีสะดุด</p>
+        </div>
+        <div class="bar-item violet">
+          <h3>กด [F9] พักคืนเมาส์ได้ทันที</h3>
+          <p>อยากพักตอบแชท เปลี่ยนภาษา หรือสลับหน้าต่าง แค่กด <strong>F9</strong> เพื่อคืนเมาส์ปกติ ไม่ชนปุ่ม Windows หรือปุ่มเปลี่ยนภาษา</p>
+        </div>
+      </div>
+
+      <!-- Interactive Try Before Download: Real GTA VI Keyboard + Gaming Mouse Visualizer -->
+      <div class="tester-wrap rv" id="hw-tester">
+        <h3 class="tester-title">ลองกดคีย์บอร์ดและเมาส์ดูก่อนโหลด</h3>
+        <p class="tester-sub">ลองกดปุ่มบนคีย์บอร์ดจริง คลิกเมาส์ เลื่อนลูกกลิ้ง หรือแตะที่ปุ่มบนภาพด้านล่าง เพื่อดูแอนิเมชันและปุ่มจอยที่เชื่อมต่อ</p>
+
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-test-mode="foot" type="button">โหมดเดินเท้า [F1]</button>
+          <button class="mode-tab" data-test-mode="drive" type="button">โหมดขับรถ [F2]</button>
+        </div>
+
+        <div class="kb-stage-shell" id="kb-stage-shell">
+          <div class="kb-stage-layout">
+            <div class="kb-photo-wrap">
+              <div class="kb-aura"></div>
+              <img class="kb-photo-img" src="/assets/kb_gta6.png" alt="GTA VI Edition Interactive Keyboard">
+              <div class="kb-keys-layer" id="kb-keys-layer"></div>
+            </div>
+
+            <div class="ms-stage-wrap">
+              <div class="ms-aura"></div>
+              <div class="ms-float-group">
+                <img class="ms-photo-img" src="/assets/mouse_gta6.png" alt="GTA VI Edition Interactive Gaming Mouse">
+                <div class="ms-keys-layer" id="ms-keys-layer"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tester-legend">
+          <span class="tleg"><span class="tleg-swatch" style="background:rgba(242,85,166,0.45);border:1px solid #f255a6;"></span>ปุ่มที่แมปเข้าจอยเกม</span>
+          <span class="tleg"><span class="tleg-swatch" style="background:rgba(92,225,230,0.4);border:1px solid #5ce1e6;"></span>คีย์ลัดพิเศษ (F2 ขับรถ · F6 จับภาพปุ่ม · F8 ผังปุ่ม · F9 พัก · Alt สะเดาะกุญแจ)</span>
+          <span class="tleg"><span class="tleg-swatch" style="background:linear-gradient(135deg,#f255a6,#fbbf24);"></span>กำลังกดค้าง</span>
+        </div>
+
+        <div class="tester-readout">
+          <span class="live-dot"></span>
+          <span id="tester-readout-text">โหมดเดินเท้า [F1] — ลองกด W, A, S, D, F, E, R, Space, F6, Alt หรือคลิกเมาส์บนภาพได้เลย!</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ซับไทยของทางร้าน (รูปที่ 2) -->
+  <section class="sec" id="thai-subtitle">
+    <div class="wrap">
+      <div class="sec-head accent-pink rv">
+        <div class="eye pink tech">EXCLUSIVE · THAI SUBTITLE BUILT-IN</div>
+        <h2>มีซับไทยของทางร้าน กดเข้าเกมขึ้นทันที ไม่ต้องติดตั้งเพิ่ม</h2>
+        <p>ไม่ต้องลงม็อด ไม่ต้องตั้งค่าเองให้ยุ่งยาก — ซับไทยของทางร้านพร้อมทำงานให้อัตโนมัติทันทีที่กดเข้าห้องเล่น อ่านลื่น เข้าใจทุกบทสนทนาและภารกิจ</p>
+      </div>
+
+      <!-- รูปที่ 2 -->
+      <div class="media-stage glow-warm rv">
+        <img src="/assets/jkh-thai-sub.jpg" alt="ซับไทยของทางร้าน เล่นสนุก อินทุกฉาก ไม่พลาดเนื้อเรื่อง">
+      </div>
+
+      <div class="bar-grid-3 rv">
+        <div class="bar-item gold">
+          <h3>เข้าเกมแล้วซับขึ้นโชว์ทันที</h3>
+          <p>ระบบซับไทยติดตั้งและตั้งค่าไว้ให้เสร็จสรรพฝั่งเครื่องเกมของร้าน ลูกค้าแค่กดเข้าห้องเล่น ซับไทยก็พร้อมแสดงผลทันทีไม่ต้องโหลดอะไรเพิ่ม</p>
+        </div>
+        <div class="bar-item pink">
+          <h3>แปลภาษาไทยเรียลไทม์ อ่านสบายตา</h3>
+          <p>ตัวหนังสือขนาดพอดี คมชัด อ่านทันทั้งช่วงคัตซีนและบทสนทนาระหว่างขับรถ เล่นสนุกต่อเนื่องไม่ขาดอารมณ์</p>
+        </div>
+        <div class="bar-item">
+          <h3>อินครบทุกฉาก ไม่พลาดภารกิจสำคัญ</h3>
+          <p>เข้าใจเนื้อเรื่อง ตัวเลือก และคำสั่งภารกิจในเกมได้ 100% เหมาะทั้งคนที่อยากเสพเนื้อเรื่องและมือใหม่ที่ไม่ถนัดภาษาอังกฤษ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: ฟังก์ชันใหม่ล่าสุดของทางร้าน (รูปที่ 3 & รูปที่ 4) -->
+  <section class="sec" id="new-features">
+    <div class="wrap">
+      <div class="sec-head accent-violet rv">
+        <div class="eye violet tech">✦ LATEST UPDATES · ฟังก์ชันใหม่ล่าสุด</div>
+        <h2>ฟังก์ชันใหม่ล่าสุดของทางร้าน</h2>
+        <p>ฟีเจอร์เอ็กซ์คลูซีฟที่พัฒนาขึ้นใหม่เพื่อแก้ปัญหาของคนเล่นเกมคอนโซลด้วยคีย์บอร์ด + เมาส์ ให้เล่นง่ายและแม่นยำยิ่งกว่าเดิม</p>
+      </div>
+
+      <div class="spotlight-list">
+        <!-- รูปที่ 3: โหมดจับภาพปุ่ม [F6] -->
+        <article class="spotlight rv">
+          <div class="spot-media">
+            <img src="/assets/jkh-auto-button-scan.jpg" alt="โหมดจับภาพปุ่ม กด F6 แปลปุ่มจอยเป็นคีย์บอร์ดทับในเกมทันที">
+          </div>
+          <div class="spot-copy">
+            <span class="spot-badge tech">NEW · AUTO BUTTON SCAN</span>
+            <h3>โหมดจับภาพปุ่ม [F6] แปลปุ่มจอยเป็นปุ่มคีย์บอร์ดให้ทันที</h3>
+            <p>หมดปัญหาจำปุ่มจอยไม่ได้เวลาในเกมขึ้นสัญลักษณ์ △ ○ × □ — แค่กด <strong>F6</strong> ตัวโปรแกรมจะสแกนสัญลักษณ์ปุ่มบนหน้าจอแล้วแปลเป็นตัวอักษรคีย์บอร์ดแสดงทับในเกมให้อ่านง่ายทันที</p>
+            <ul class="spot-points">
+              <li><span class="kbd cyan">F6</span><span>กดครั้งเดียวเพื่อเปิดโหมดจับภาพปุ่ม (อยากปิดก็กด F6 ซ้ำอีกครั้ง)</span></li>
+              <li><span class="kbd">△ → F</span><span>แปลงสัญลักษณ์ปุ่มจอยในเกมให้เห็นเป็นปุ่มคีย์บอร์ดตรงๆ อ่านง่ายไม่สับสน</span></li>
+              <li><span class="kbd">เรียลไทม์</span><span>ทำงานอัตโนมัติขณะเดินสำรวจ ซื้อของ หรือกดโต้ตอบในฉากต่างๆ</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- รูปที่ 4: โหมดช่วยสะเดาะกุญแจ -->
+        <article class="spotlight reverse rv">
+          <div class="spot-media">
+            <img src="/assets/jkh-lockpicking.jpg" alt="โหมดช่วยสะเดาะกุญแจ กด Alt ค้าง + WASD + เลื่อนเมาส์">
+          </div>
+          <div class="spot-copy">
+            <span class="spot-badge gold tech">NEW · LOCKPICKING ASSIST</span>
+            <h3>โหมดช่วยสะเดาะกุญแจ นิ่งและคุมง่ายขึ้นกว่าเดิมมาก</h3>
+            <p>มินิเกมสะเดาะกุญแจที่ปกติต้องเลี้ยงอนาล็อกซ้าย-ขวาพร้อมกันจนคุมยากบนคีย์บอร์ด ตอนนี้ทำได้ง่ายและนิ่งสุดๆ ด้วยคีย์ลัดเฉพาะของ JoyKeyHub</p>
+            <ul class="spot-points">
+              <li><span class="kbd gold">Alt (กดค้าง)</span><span>ล็อกอนาล็อกขวา (R) ให้นิ่งตลอดขณะกำลังสะเดาะกุญแจ</span></li>
+              <li><span class="kbd">W A S D</span><span>เลื่อนอนาล็อกซ้าย (L) เพื่อจัดตำแหน่งให้ตรงจุดปลดล็อก</span></li>
+              <li><span class="kbd cyan">เลื่อนเมาส์ ◀</span><span>ดันอนาล็อกขวา (R) เข้าหาตัวสะเดาะได้อย่างนุ่มนวลแม่นยำ</span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 4 ขั้นตอนเริ่มใช้งาน -->
+  <section class="sec" id="how-to">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eye tech">QUICK START GUIDE</div>
+        <h2>4 ขั้นตอน พร้อมเข้าเล่นได้ใน 30 วินาที</h2>
+        <p>ไม่ต้องตั้งค่าซับซ้อน แค่เปิดไฟล์แล้วทำตามลำดับนี้ก็เริ่มเล่นผ่านหน้าเว็บ JKHub ได้เลย</p>
+      </div>
+
+      <div class="steps-list">
+        <div class="step-row rv">
+          <div class="step-copy">
+            <span class="step-tag tech">STEP 01</span>
+            <h3>ดาวน์โหลดและเปิดไฟล์ JoyKeyHub.exe</h3>
+            <p>กดปุ่มดาวน์โหลดด้านบนแล้วดับเบิลคลิกเปิดไฟล์ หาก Windows แสดงหน้าต่างเตือนสีฟ้า (SmartScreen) เพราะเป็นโปรแกรมที่ทางร้านพัฒนาเอง ให้คลิก <strong>More info (ข้อมูลเพิ่มเติม)</strong> แล้วกด <strong>Run anyway (เรียกใช้ต่อไป)</strong></p>
+          </div>
+          <div class="step-mock">
+            <div class="mock-win smartscreen">
+              <div class="mock-win-title">Windows protected your PC</div>
+              <div class="mock-win-sub">Microsoft Defender SmartScreen prevented an unrecognized app from starting.<br><u style="color:#fde047;font-weight:500;">More info (ข้อมูลเพิ่มเติม)</u></div>
+              <div class="mock-win-actions">
+                <span class="mock-btn-hi">Run anyway (เรียกใช้ต่อไป)</span>
+                <span class="mock-btn-dim">Don't run</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row flip rv">
+          <div class="step-copy">
+            <span class="step-tag tech">STEP 02</span>
+            <h3>ติดตั้งไดรเวอร์ ViGEmBus อัตโนมัติ (ครั้งแรกครั้งเดียว)</h3>
+            <p>หากเครื่องของคุณยังไม่เคยมีไดรเวอร์จำลองจอย โปรแกรมจะขึ้นหน้าต่างติดตั้ง <strong>ViGEmBus</strong> ให้โดยอัตโนมัติ พร้อมตรวจสอบความถูกต้องด้วยค่าแฮช <strong>SHA-256</strong> ก่อนติดตั้ง</p>
+          </div>
+          <div class="step-mock">
+            <div class="mock-win">
+              <div class="mock-win-title">ตัวช่วยติดตั้งไดรเวอร์จอยจำลอง (ViGEmBus)</div>
+              <div class="mock-win-sub">ตรวจสอบระบบอัตโนมัติ • โหลดตรงจากคลังผู้พัฒนา + ยืนยัน SHA-256</div>
+              <div class="mock-chip-row">
+                <span class="mock-chip green">✓ ViGEmBus v1.22.0 พร้อมใช้งาน</span>
+                <span class="mock-chip">ติดตั้งครั้งเดียว ใช้ได้ตลอด</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row rv">
+          <div class="step-copy">
+            <span class="step-tag tech">STEP 03</span>
+            <h3>เลือกโหมดจอย แล้วกด "เริ่มจำลองจอย"</h3>
+            <p>ในโปรแกรม JoyKeyHub เลือกโหมดจอยเป็น <strong>PS5 / DualSense</strong> (หรือ Xbox) และเลือกแอปที่ใช้เล่นเป็นเบราว์เซอร์ (Chrome / Edge / Brave) จากนั้นกดปุ่ม <strong>เริ่มจำลองจอย</strong></p>
+          </div>
+          <div class="step-mock">
+            <div class="mock-win">
+              <div class="mock-win-title">JoyKeyHub Studio v1.0.5</div>
+              <div class="mock-win-sub">เลือกโหมดจอยและเบราว์เซอร์ที่เปิดหน้าเว็บ JKHub</div>
+              <div class="mock-chip-row">
+                <span class="mock-chip active">PS5 / DualSense</span>
+                <span class="mock-chip active">Chrome / Edge / Brave</span>
+                <span class="mock-chip green">▶ เริ่มจำลองจอย</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row flip rv">
+          <div class="step-copy">
+            <span class="step-tag tech">STEP 04</span>
+            <h3>กลับมาหน้าเว็บ JKHub แล้วกด "เข้าเล่นเกมเลย"</h3>
+            <p>เมื่อถึงเวลาที่คุณจองไว้ในตาราง 24 ชั่วโมง กดปุ่ม <strong>เข้าเล่นเกมเลย</strong> หน้าเว็บจะเชื่อมสัญญาณจอยจาก JoyKeyHub ให้ทันที พร้อม <strong>ซับไทยขึ้นโชว์ในเกมอัตโนมัติ</strong></p>
+          </div>
+          <div class="step-mock">
+            <div class="mock-win">
+              <div class="mock-win-title">● ถึงเวลาเล่นของคุณแล้ว — พร้อมเข้าสตรีมเกม</div>
+              <div class="mock-win-sub">จอย JoyKeyHub เชื่อมต่อแล้ว • ซับไทยเปิดใช้งานอัตโนมัติ • ภาพเต็มจอไร้ขอบดำ</div>
+              <div class="mock-chip-row">
+                <span class="mock-chip green">▶ กดเข้าเล่นเกมเลย</span>
+                <span class="mock-chip">⚙ ตั้งค่าภาพในเกมได้ตลอด</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: ตารางผังปุ่มทั้งหมด -->
+  <section class="sec" id="keybinds">
+    <div class="wrap">
+      <div class="sec-head accent-pink rv">
+        <div class="eye pink tech">FULL KEYBINDS</div>
+        <h2>ตารางผังปุ่มมาตรฐาน JoyKeyHub</h2>
+        <p>ตั้งค่าพร้อมเล่น GTA VI ทันที และสามารถปรับเปลี่ยนปุ่มเองหรือเปิดดูผังปุ่มโปร่งใสด้วย <span class="kbd">F8</span> ได้ตลอดเวลา</p>
+      </div>
+
+      <div class="kb-grid rv">
+        <div>
+          <details class="kb-group" open>
+            <summary>โหมดเดินเท้า [F1] <span class="kbd">ค่าเริ่มต้น</span></summary>
+            <table class="kb-table">
+              <thead>
+                <tr><th>คีย์บน PC</th><th>การทำงานในเกม</th><th style="text-align:right;">ปุ่มจอย</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="kbd">W A S D</span></td><td>เดิน / เคลื่อนที่รอบทิศทาง</td><td>Left Stick</td></tr>
+                <tr><td><span class="kbd">ขยับเมาส์</span></td><td>หันมุมกล้อง / เล็งเป้า 360°</td><td>Right Stick</td></tr>
+                <tr><td><span class="kbd">คลิกซ้าย</span></td><td>ยิงปืน / โจมตี</td><td>R2</td></tr>
+                <tr><td><span class="kbd">คลิกขวาค้าง</span></td><td>เล็งปืน (ปรับความไว ADS อัตโนมัติ)</td><td>L2</td></tr>
+                <tr><td><span class="kbd">F</span></td><td>ขึ้น / ลงรถ (กดตรงๆ ไม่สลับโหมด)</td><td>△ Triangle</td></tr>
+                <tr><td><span class="kbd">E</span> / <span class="kbd">คลิกกลาง</span></td><td>โต้ตอบ / หลบที่กำบัง</td><td>R1 / RB</td></tr>
+                <tr><td><span class="kbd">Tab</span> / <span class="kbd">Q</span></td><td>เก็บ / ชักอาวุธ / วงล้ออาวุธ</td><td>L1 / LB</td></tr>
+                <tr><td><span class="kbd">R</span></td><td>รีโหลดกระสุน</td><td>○ Circle</td></tr>
+                <tr><td><span class="kbd">X</span> / <span class="kbd">Backspace</span></td><td>ย่อตัว / ยกเลิก</td><td>○ / B</td></tr>
+                <tr><td><span class="kbd">Ctrl</span> / <span class="kbd">C</span></td><td>ย่อตัว / มองหลัง</td><td>R3</td></tr>
+                <tr><td><span class="kbd">V</span> / <span class="kbd">M</span></td><td>เปิดแผนที่ / แชร์</td><td>Touchpad</td></tr>
+                <tr><td><span class="kbd">Home</span></td><td>กลับหน้าหลักเครื่องคอนโซล</td><td>PS / Xbox</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </div>
+
+        <div>
+          <details class="kb-group" open>
+            <summary>โหมดขับรถ [F2] <span class="kbd cyan">ครบ 10 ปุ่ม</span></summary>
+            <table class="kb-table">
+              <thead>
+                <tr><th>คีย์บน PC</th><th>การทำงานขณะขับรถ</th><th style="text-align:right;">ปุ่มจอย</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="kbd">W</span></td><td>เหยียบคันเร่ง</td><td>R2</td></tr>
+                <tr><td><span class="kbd">S</span></td><td>เบรก / ถอยหลัง</td><td>L2</td></tr>
+                <tr><td><span class="kbd">A</span> / <span class="kbd">D</span></td><td>เลี้ยวซ้าย / เลี้ยวขวา</td><td>Left Stick</td></tr>
+                <tr><td><span class="kbd">Space</span></td><td>เบรกมือ / ดริฟต์</td><td>R1</td></tr>
+                <tr><td><span class="kbd">คลิกขวา</span></td><td>เล็งปืนขณะขับรถ</td><td>L1</td></tr>
+                <tr><td><span class="kbd">คลิกซ้าย</span></td><td>ยิงปืนขณะขับรถ</td><td>R1</td></tr>
+                <tr><td><span class="kbd">F</span></td><td>ลงจากรถ</td><td>△ Triangle</td></tr>
+                <tr><td><span class="kbd">E</span></td><td>บีบแตรรถ</td><td>L3</td></tr>
+                <tr><td><span class="kbd">Q</span></td><td>เปลี่ยนคลื่นวิทยุ</td><td>D-Pad ←</td></tr>
+                <tr><td><span class="kbd">C</span></td><td>มองกระจกหลัง</td><td>R3</td></tr>
+              </tbody>
+            </table>
+          </details>
+
+          <div class="hotkey-list">
+            <h3>ปุ่มลัดพิเศษที่ต้องรู้</h3>
+            <div class="hk-row"><span class="kbd cyan">F6</span><span>เปิด / ปิด โหมดจับภาพปุ่ม (แปลปุ่มจอยเป็นคีย์บอร์ด)</span></div>
+            <div class="hk-row"><span class="kbd gold">Alt (กดค้าง)</span><span>โหมดช่วยสะเดาะกุญแจ (ล็อกอนาล็อกขวาให้นิ่ง)</span></div>
+            <div class="hk-row"><span class="kbd">F8</span><span>เปิด / ปิด ผังปุ่มขนาดใหญ่โปร่งใสบนหน้าจอ</span></div>
+            <div class="hk-row"><span class="kbd">F9</span><span>พัก / เล่นต่อ (คืนเมาส์และคีย์บอร์ดไปพิมพ์แชท)</span></div>
+            <div class="hk-row"><span class="kbd">Ctrl+Alt+Del</span><span>ปลดล็อกและกู้คืนเคอร์เซอร์ฉุกเฉินทันที</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: ความปลอดภัย & อุปกรณ์ที่ไม่ต้องโหลด -->
+  <section class="sec" id="security">
+    <div class="wrap">
+      <div class="sec-head accent-emerald rv">
+        <div class="eye emerald tech">TRUST & SECURITY</div>
+        <h2>ปลอดภัย โปร่งใส คอมของคุณยังเป็นของคุณ</h2>
+        <p>โปรแกรมพัฒนาขึ้นเองโดยทางร้านเพื่อการแปลงจอยเท่านั้น ไม่มีสคริปต์แอบแฝง และตรวจสอบความถูกต้องของไฟล์ได้ทุกครั้ง</p>
+      </div>
+
+      <div class="safe-grid rv">
+        <div>
+          <div class="safe-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          </div>
+          <h3>ไม่เก็บข้อมูลปุ่มที่กด</h3>
+          <p>การอ่านคีย์บอร์ดและเมาส์ใช้เพื่อส่งเข้าจอยจำลองภายในเครื่องของคุณเท่านั้น ไม่บันทึกไฟล์และไม่ส่งข้อมูลปุ่มออกอินเทอร์เน็ต</p>
+        </div>
+
+        <div>
+          <div class="safe-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <h3>โหลดตรงจากร้าน + ตรวจ SHA-256</h3>
+          <p>ไฟล์โฮสต์บนเซิร์ฟเวอร์ JKHub โดยตรง พร้อมเปิดเผยค่าแฮช SHA-256 ให้ตรวจสอบได้ทุกเวอร์ชันว่าไฟล์แท้ 100%</p>
+        </div>
+
+        <div>
+          <div class="safe-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </div>
+          <h3>ไฟล์เดียว เลิกใช้ลบได้ทันที</h3>
+          <p>เป็นไฟล์ .exe แบบพกพา (Portable) ไม่ต้องติดตั้งลงเครื่อง หากไม่ต้องการใช้แล้วสามารถลบไฟล์ทิ้งได้ทันที</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: คำถามที่พบบ่อย (FAQ) -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eye tech">FAQ · คำถามที่พบบ่อย</div>
+        <h2>สงสัยตรงไหน ดูตรงนี้ก่อน</h2>
+      </div>
+
+      <div class="faq-list rv">
+        <details class="faq-item">
+          <summary>เล่นบนมือถือ / iPad หรือคนที่มีจอย PS5 / Xbox จริง ต้องโหลดโปรแกรมนี้ไหม?</summary>
+          <div class="faq-body"><strong>ไม่ต้องโหลดครับ!</strong> มือถือและ iPad มีจอยทัช PlayStation บนหน้าเว็บให้อยู่แล้ว ส่วนคนที่มีจอยจริง PS5 / Xbox สามารถเสียบสายหรือต่อ Bluetooth แล้วกดเข้าเล่นผ่านหน้าเว็บได้เลย โปรแกรม JoyKeyHub มีไว้สำหรับคนที่อยากเล่นด้วย <strong>คีย์บอร์ด + เมาส์บน Windows PC</strong> เท่านั้น</div>
+        </details>
+
+        <details class="faq-item">
+          <summary>ซับไทยต้องดาวน์โหลดหรือตั้งค่าอะไรเพิ่มไหม?</summary>
+          <div class="faq-body"><strong>ไม่ต้องติดตั้งเพิ่มเลยครับ</strong> ระบบซับไทยของทางร้านเปิดเตรียมไว้ให้เรียบร้อยฝั่งเซิร์ฟเวอร์เกม พอลูกค้ากด "เข้าเล่นเกมเลย" ซับไทยจะขึ้นแสดงให้อัตโนมัติทันที</div>
+        </details>
+
+        <details class="faq-item">
+          <summary>เปิดไฟล์แล้วขึ้นหน้าต่างสีฟ้า "Windows protected your PC" (SmartScreen) ทำยังไง?</summary>
+          <div class="faq-body">เป็นอาการปกติของโปรแกรมที่พัฒนาขึ้นเองโดยยังไม่ได้ซื้อใบรับรอง EV Code Signing จาก Microsoft ครับ ให้กดคำว่า <strong>More info (ข้อมูลเพิ่มเติม)</strong> แล้วกดปุ่ม <strong>Run anyway (เรียกใช้ต่อไป)</strong> เพียงครั้งแรกครั้งเดียวก็ใช้งานได้ตามปกติ</div>
+        </details>
+
+        <details class="faq-item">
+          <summary>โหมดจับภาพปุ่ม [F6] ใช้งานยังไง?</summary>
+          <div class="faq-body">ขณะอยู่ในเกม หากเห็นปุ่มจอยอย่าง △ ○ × □ แล้วไม่แน่ใจว่าต้องกดปุ่มไหนบนคีย์บอร์ด ให้กด <strong>F6</strong> หนึ่งครั้ง โปรแกรมจะจับภาพปุ่มจอยบนหน้าจอแล้วแสดงเป็นตัวอักษรคีย์บอร์ด (เช่น <strong>[ F ]</strong>) ทับในเกมให้ทันที อยากปิดก็กด <strong>F6</strong> ซ้ำอีกครั้ง</div>
+        </details>
+
+        <details class="faq-item">
+          <summary>กำลังเล่นอยู่แล้วอยากพิมพ์แชท หรือเมาส์ขยับไปกดหน้าต่างอื่นไม่ได้ ทำยังไง?</summary>
+          <div class="faq-body">กดปุ่ม <strong>F9</strong> เพื่อพักการจำลองจอยและคืนเมาส์+คีย์บอร์ดกลับเป็นปกติทันที เมื่อพิมพ์เสร็จแล้วกด <strong>F9</strong> อีกครั้งเพื่อกลับไปเล่นต่อครับ (กรณีฉุกเฉินกด <strong>Ctrl + Alt + Del</strong> เพื่อปลดล็อกได้เสมอ)</div>
+        </details>
+
+        <details class="faq-item">
+          <summary>สะเดาะกุญแจในเกมยากมาก ใช้โหมดใหม่ยังไง?</summary>
+          <div class="faq-body">กด <strong>Alt ค้างไว้</strong> เพื่อล็อกอนาล็อกขวา (R) ให้นิ่ง จากนั้นใช้ <strong>W A S D</strong> เลื่อนหาตำแหน่งฝั่งซ้าย (L) แล้วค่อยๆ <strong>เลื่อนเมาส์</strong> ดันอนาล็อกขวาเข้าหาตัวสะเดาะ จะนิ่งและปลดล็อกง่ายกว่าเดิมมากครับ</div>
+        </details>
+
+        <details class="faq-item">
+          <summary>เล่นผ่านเว็บเบราว์เซอร์แล้วกดคีย์บอร์ดไม่ขยับ แก้ยังไง?</summary>
+          <div class="faq-body">สาเหตุหลักคือไฟล์ <strong>JoyKeyHub.exe</strong> รุ่นเก่าไม่ได้เพิ่มเบราว์เซอร์ไว้ในรายชื่อแอปเป้าหมาย แนะนำให้ดาวน์โหลดไฟล์รุ่นล่าสุดจากปุ่มด้านบน (รองรับ Chrome / Edge / Brave / Firefox / Opera อัตโนมัติแล้ว) หรือถ้าใช้ไฟล์เก่าอยู่ ให้เพิ่มชื่อ <strong>chrome.exe</strong> / <strong>msedge.exe</strong> / <strong>brave.exe</strong> ในช่องแอปเป้าหมาย หรือติ๊กปิดตัวเลือกทำงานเฉพาะเมื่อโฟกัสแอป</div>
+        </details>
+
+        <details class="faq-item">
+          <summary>ถ้าทางร้านออกอัปเดตเวอร์ชันใหม่ ต้องโหลดใหม่เองไหม?</summary>
+          <div class="faq-body">ไม่ต้องครับ ตัวโปรแกรม JoyKeyHub มีระบบตรวจสอบและอัปเดตอัตโนมัติในตัว พร้อมตรวจสอบค่าแฮช SHA-256 ให้ทุกครั้งที่มีเวอร์ชันใหม่</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: GIANT CLOSING CTA -->
+  <section class="closing-cta">
+    <div class="wrap rv">
+      <h2>พร้อมแล้ว<br><span class="grad-vice">ไปลุยกันเลย</span></h2>
+      <div class="closing-btns">
+        <a class="btn btn-primary" href="/api/jkhub/download/JoyKeyHub.exe" download="JoyKeyHub.exe" data-dl-btn>
+          <span>⬇ ดาวน์โหลด JoyKeyHub.exe</span>
+          <span class="btn-div"></span>
+          <span class="btn-sub tnum">Windows · 71.2 MB</span>
+        </a>
+        <a class="btn btn-ghost" href="/schedule">ดูตารางเวลาว่าง 24 ชม. →</a>
+      </div>
+
+      <div class="hash-line tnum">
+        รุ่น v1.0.5 · 71.2 MB · SHA-256: 2FB68EDA29F2A0ED969F18F6941AB0DF6313F0682D79F6A8CD06F9CADB9A3207
+      </div>
+
+      <div class="mirror-row">
+        <span>ลิงก์สำรอง:</span>
+        <a href="https://drive.google.com/uc?export=download&id=1PTZ_e1TuWDNx9uUE5L7M8OwLHeGI-M9K" target="_blank" rel="noopener">Google Drive ↗</a>
+        <a href="https://github.com/sarawutartnvc20-pixel/joy-key-hub/releases/download/v1.0.5/JoyKeyHub.exe" target="_blank" rel="noopener">GitHub Releases ↗</a>
+        <button id="copy-sha-btn" type="button" data-sha="2FB68EDA29F2A0ED969F18F6941AB0DF6313F0682D79F6A8CD06F9CADB9A3207">คัดลอก SHA-256</button>
+      </div>
+
+      <p class="fine-print">
+        PlayStation และ DualSense เป็นเครื่องหมายการค้าของ Sony Interactive Entertainment · Xbox เป็นเครื่องหมายการค้าของ Microsoft Corporation · JoyKeyHub พัฒนาโดยทีมงาน JKHub Cloud Gaming และใช้ไลบรารีโอเพนซอร์ส ViGEmBus (BSD 3-Clause)
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="page-foot">
+    <div class="wrap page-foot-in">
+      <span>JKHub Cloud Gaming · ระบบเช่าเล่นเกมคอนโซลผ่านเบราว์เซอร์ 24 ชั่วโมง พร้อมซับไทยและ JoyKeyHub</span>
+      <div style="display:flex;gap:16px;">
+        <a href="/schedule">ตารางจองคิว 24 ชม.</a>
+        <a href="#hero">กลับด้านบน ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Bottom Download Dock -->
+  <div id="sticky-dock" class="sticky-dock" aria-label="Quick Download Dock">
+    <div class="dock-info">
+      <strong>JoyKeyHub v1.0.5</strong>
+      <span class="tnum">ฟรีสำหรับลูกค้า · Windows 10/11 · 71.2 MB</span>
+    </div>
+    <div class="dock-actions">
+      <a class="btn btn-ghost btn-sm" href="/schedule">จองคิว</a>
+      <a class="btn btn-primary btn-sm" href="/api/jkhub/download/JoyKeyHub.exe" download="JoyKeyHub.exe" data-dl-btn>⬇ ดาวน์โหลด</a>
+    </div>
+  </div>
+
+  <div id="jkh-toast" role="status" aria-live="polite"></div>
+  <script src="/joykeyhub.js?v=2"></script>
+  <script src="/xmas-snow.js?v=5"></script>
+</body>
+</html>

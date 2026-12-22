@@ -1,0 +1,284 @@
+import { sendEmailSmtp, isSmtpConfigured } from "./smtp";
+import { formatHourRangesLabel } from "./time";
+import type { MailConfig, NotifyConfig } from "./types";
+
+export interface SlipAlertInfo {
+  bookingId: string;
+  playerName: string;
+  email?: string;
+  contact?: string;
+  date: string;
+  hours: number[];
+  hoursCount: number;
+  amount: number;
+  slipDataUrl?: string | null;
+  hostOnline?: boolean;
+  shopName?: string;
+}
+
+const ADMIN_PANEL_URL = "https://jkhub.duckdns.org/schedule?admin=1";
+
+function escapeHtml(s: unknown): string {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function parseDataUrlImage(dataUrl: string | null | undefined) {
+  if (typeof dataUrl !== "string") return null;
+  const m = dataUrl.match(/^data:(image\/(?:jpeg|jpg|png|webp|gif));base64,(.+)$/i);
+  if (!m) return null;
+  const mime = m[1].toLowerCase() === "image/jpg" ? "image/jpeg" : m[1].toLowerCase();
+  const ext =
+    mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : mime === "image/gif" ? "gif" : "jpg";
+  const base64Data = m[2];
+  return { mime, ext, base64Data, buffer: Buffer.from(base64Data, "base64") };
+}
+
+async function sendAdminEmailChannel(
+  info: SlipAlertInfo,
+  cfg: NotifyConfig,
+  mailCfg: MailConfig
+) {
+  const targetEmail = String(cfg.adminEmail || mailCfg.smtpUser || "").trim();
+  if (!cfg.emailEnabled) return { sent: false, reason: "DISABLED" };
+  if (!isSmtpConfigured(mailCfg)) return { sent: false, reason: "SMTP_NOT_CONFIGURED" };
+  if (!targetEmail) return { sent: false, reason: "NO_ADMIN_EMAIL" };
+
+  const shop = info.shopName || "JKHub Cloud Gaming";
+  const timeText = formatHourRangesLabel(info.hours);
+  const slipImg = parseDataUrlImage(info.slipDataUrl);
+  const pcText = info.hostOnline
+    ? "🟢 เปิดเครื่องเกมอยู่แล้ว (พร้อมเล่น)"
+    : "🌙 ปิดเครื่องเกมอยู่ (อย่าลืมเปิดคอมก่อนถึงเวลา!)";
+
+  const subject = `[${shop}] 🔔 ลูกค้าจองคิว ฿${info.amount}: ${info.playerName}`;
+  const text =
+    `มีรายการจองคิว & โอนเงินเข้าใหม่ รอแอดมินตรวจสอบ!\n\n` +
+    `ลูกค้า: ${info.playerName}${info.email ? ` (${info.email})` : ""}\n` +
+    `วันที่: ${info.date}\n` +
+    `ช่วงเวลา (${info.hoursCount} ชม.): ${timeText}\n` +
+    `ยอดชำระ: ฿${info.amount}\n` +
+    `สถานะคอมเกม: ${pcText}\n` +
+    `สลิป: ${slipImg ? "แนบรูปสลิปมาในอีเมลนี้แล้ว" : "ไม่ได้แนบรูปสลิป (เช็กแอปธนาคาร)"}\n\n` +
+    `กดอนุมัติจากมือถือ (ได้ 24 ชม. แม้ปิดคอม): ${ADMIN_PANEL_URL}`;
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:22px;background:#0c1220;color:#f3f7ff;border-radius:16px;border:1px solid #263554;">
+      <div style="font-size:13px;font-weight:700;color:#fbbf24;letter-spacing:0.04em;margin-bottom:4px;">🔔 PAYMENT SLIP ALERT · ${escapeHtml(shop)} (Cloud 24/7)</div>
+      <div style="font-size:20px;font-weight:800;color:#ffffff;margin-bottom:14px;">ลูกค้าโอนเงิน ฿${Number(info.amount || 0)} รอตรวจสอบ!</div>
+      <div style="padding:14px 16px;border-radius:12px;background:#141e33;border:1px solid #29395a;font-size:14px;line-height:1.75;">
+        <div><strong>ผู้จอง:</strong> ${escapeHtml(info.playerName)} ${info.email ? `(${escapeHtml(info.email)})` : ""}</div>
+        ${info.contact ? `<div><strong>เบอร์โทร:</strong> ${escapeHtml(info.contact)}</div>` : ""}
+        <div><strong>วันที่:</strong> ${escapeHtml(info.date)}</div>
+        <div><strong>เวลา (${info.hoursCount} ชม.):</strong> <span style="color:#34d399;font-weight:700;">${escapeHtml(timeText)}</span></div>
+        <div><strong>ยอดเงิน:</strong> <span style="color:#fbbf24;font-weight:800;">฿${Number(info.amount || 0)}</span></div>
+        <div><strong>สถานะคอมเกม:</strong> <span style="color:${info.hostOnline ? "#34d399" : "#fde68a"};font-weight:700;">${pcText}</span></div>
+        <div><strong>รหัสจอง:</strong> ${escapeHtml(info.bookingId)}</div>
+      </div>
+      ${
+        slipImg
+          ? `<div style="margin:16px 0;text-align:center;">
+               <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">ภาพสลิปโอนเงินที่ลูกค้าแนบ:</div>
+               <img src="cid:slipimg" alt="Payment Slip" style="max-width:100%;max-height:420px;border-radius:12px;border:1px solid #334155;">
+             </div>`
+          : `<div style="margin:14px 0;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fcd34d;font-size:13px;">ลูกค้ายังไม่ได้แนบไฟล์สลิป — กรุณาเช็กยอดเข้าในแอปธนาคาร</div>`
+      }
+      <div style="text-align:center;margin-top:16px;">
+        <a href="${ADMIN_PANEL_URL}" style="display:inline-block;padding:13px 24px;background:#10b981;color:#022c22;font-weight:800;font-size:15px;text-decoration:none;border-radius:12px;">เปิดหน้า Admin กดอนุมัติ (24 ชม.) ↗</a>
+      </div>
+    </div>
+  `;
+
+  return sendEmailSmtp({
+    to: targetEmail,
+    subject,
+    text,
+    html,
+    config: mailCfg,
+    attachments: slipImg
+      ? [
+          {
+            filename: `slip-${info.bookingId || "img"}.${slipImg.ext}`,
+            contentType: slipImg.mime,
+            base64Data: slipImg.base64Data,
+            cid: "slipimg",
+          },
+        ]
+      : [],
+  });
+}
+
+async function sendNtfyChannel(info: SlipAlertInfo, cfg: NotifyConfig) {
+  const topic = String(cfg.ntfyTopic || "").trim();
+  if (!cfg.ntfyEnabled) return { sent: false, reason: "DISABLED" };
+  if (!topic) return { sent: false, reason: "NO_TOPIC" };
+  const serverBase = String(cfg.ntfyServer || "https://ntfy.sh").replace(/\/+$/, "");
+  const timeText = formatHourRangesLabel(info.hours);
+  const slipImg = parseDataUrlImage(info.slipDataUrl);
+  const pcNote = info.hostOnline ? "PC เปิดอยู่" : "⚠️ PC ปิดอยู่ (อย่าลืมเปิดก่อนเวลา)";
+
+  const payload = {
+    topic,
+    title: `🚨 ลูกค้าจองคิว ฿${info.amount} (${info.playerName})`,
+    message: `รอบ: ${info.date} เวลา ${timeText}\n${pcNote}\n${slipImg ? "แนบรูปสลิปแล้ว • แตะเพื่อกดอนุมัติ" : "ไม่ได้แนบรูปสลิป • เช็กยอดแล้วกดอนุมัติ"}\nรหัส: ${info.bookingId}`,
+    priority: 5,
+    tags: ["rotating_light", "moneybag", "loud_sound"],
+    click: ADMIN_PANEL_URL,
+    actions: [
+      { action: "view", label: "เปิดหน้า Admin อนุมัติ", url: ADMIN_PANEL_URL, clear: true },
+    ],
+  };
+
+  try {
+    const r1 = await fetch(serverBase, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+
+    if (r1.ok && slipImg) {
+      await fetch(`${serverBase}/${encodeURIComponent(topic)}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": slipImg.mime,
+          Filename: `slip-${info.bookingId || "photo"}.${slipImg.ext}`,
+          Title: `Slip: ${Number(info.amount || 0)} THB`,
+          Priority: "4",
+          Click: ADMIN_PANEL_URL,
+        },
+        body: new Uint8Array(slipImg.buffer),
+      });
+    }
+
+    return { sent: r1.ok, reason: r1.ok ? "OK" : `NTFY_HTTP_${r1.status}` };
+  } catch (e) {
+    return { sent: false, reason: e instanceof Error ? e.message : "NTFY_ERROR" };
+  }
+}
+
+async function sendTelegramChannel(info: SlipAlertInfo, cfg: NotifyConfig) {
+  const token = String(cfg.telegramBotToken || "").trim();
+  const chatId = String(cfg.telegramChatId || "").trim();
+  if (!cfg.telegramEnabled) return { sent: false, reason: "DISABLED" };
+  if (!token || !chatId) return { sent: false, reason: "MISSING_TOKEN_OR_CHAT_ID" };
+
+  const timeText = formatHourRangesLabel(info.hours);
+  const slipImg = parseDataUrlImage(info.slipDataUrl);
+  const caption =
+    `🚨 <b>ลูกค้าจองคิวรอตรวจสลิป!</b>\n` +
+    `👤 ผู้จอง: <b>${escapeHtml(info.playerName)}</b>${info.email ? ` (${escapeHtml(info.email)})` : ""}\n` +
+    `📅 วันที่: ${escapeHtml(info.date)}\n` +
+    `🕒 เวลา (${info.hoursCount} ชม.): <b>${escapeHtml(timeText)}</b>\n` +
+    `💰 ยอดเงิน: <b>฿${Number(info.amount || 0)}</b>\n` +
+    `🖥 คอมเกม: ${info.hostOnline ? "เปิดอยู่แล้ว" : "ปิดอยู่ (อย่าลืมเปิดก่อนเวลา)"}\n` +
+    `👉 <a href="${ADMIN_PANEL_URL}">กดเพื่อเปิดหน้า Admin อนุมัติ (24 ชม.)</a>`;
+
+  try {
+    if (slipImg) {
+      const form = new FormData();
+      form.append("chat_id", chatId);
+      form.append("caption", caption);
+      form.append("parse_mode", "HTML");
+      form.append(
+        "photo",
+        new Blob([new Uint8Array(slipImg.buffer)], { type: slipImg.mime }),
+        `slip.${slipImg.ext}`
+      );
+      const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendPhoto`, {
+        method: "POST",
+        body: form,
+      });
+      return { sent: res.ok, reason: res.ok ? "OK" : `TG_${res.status}` };
+    }
+
+    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ chat_id: chatId, text: caption, parse_mode: "HTML" }),
+    });
+    return { sent: res.ok, reason: res.ok ? "OK" : `TG_${res.status}` };
+  } catch (e) {
+    return { sent: false, reason: e instanceof Error ? e.message : "TG_ERROR" };
+  }
+}
+
+async function sendDiscordChannel(info: SlipAlertInfo, cfg: NotifyConfig) {
+  const webhook = String(cfg.discordWebhookUrl || "").trim();
+  if (!cfg.discordEnabled) return { sent: false, reason: "DISABLED" };
+  if (!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//i.test(webhook)) {
+    return { sent: false, reason: "INVALID_WEBHOOK_URL" };
+  }
+
+  const timeText = formatHourRangesLabel(info.hours);
+  const slipImg = parseDataUrlImage(info.slipDataUrl);
+  const embed: Record<string, unknown> = {
+    title: `🚨 ลูกค้าจองคิว ฿${info.amount} รอตรวจสอบสลิป!`,
+    url: ADMIN_PANEL_URL,
+    color: 16098851,
+    fields: [
+      { name: "ผู้จอง", value: `${info.playerName}${info.email ? ` (${info.email})` : ""}`, inline: true },
+      { name: "ยอดชำระ", value: `฿${info.amount}`, inline: true },
+      { name: "วัน / เวลา", value: `${info.date} • ${timeText} (${info.hoursCount} ชม.)`, inline: false },
+      { name: "คอมเกม", value: info.hostOnline ? "🟢 เปิดอยู่แล้ว" : "🌙 ปิดอยู่ (อย่าลืมเปิดก่อนเวลา)", inline: false },
+    ],
+    footer: { text: `Booking ID: ${info.bookingId}` },
+    timestamp: new Date().toISOString(),
+  };
+  if (slipImg) embed.image = { url: `attachment://slip.${slipImg.ext}` };
+
+  try {
+    const form = new FormData();
+    form.append(
+      "payload_json",
+      JSON.stringify({
+        content: "@here มีลูกค้าจองคิว/ส่งสลิปใหม่ กรุณาตรวจสอบและกดอนุมัติ!",
+        embeds: [embed],
+      })
+    );
+    if (slipImg) {
+      form.append(
+        "files[0]",
+        new Blob([new Uint8Array(slipImg.buffer)], { type: slipImg.mime }),
+        `slip.${slipImg.ext}`
+      );
+    }
+    const res = await fetch(webhook, { method: "POST", body: form });
+    return { sent: res.ok, reason: res.ok ? "OK" : `DISCORD_${res.status}` };
+  } catch (e) {
+    return { sent: false, reason: e instanceof Error ? e.message : "DISCORD_ERROR" };
+  }
+}
+
+export async function notifyAdminNewSlipAll(
+  info: SlipAlertInfo,
+  cfg: NotifyConfig,
+  mailCfg: MailConfig,
+  onlyChannel?: string
+) {
+  const tasks: Record<string, Promise<{ sent: boolean; reason?: string }>> = {};
+  if (!onlyChannel || onlyChannel === "all" || onlyChannel === "email") {
+    tasks.email = sendAdminEmailChannel(info, cfg, mailCfg);
+  }
+  if (!onlyChannel || onlyChannel === "all" || onlyChannel === "ntfy") {
+    tasks.ntfy = sendNtfyChannel(info, cfg);
+  }
+  if (!onlyChannel || onlyChannel === "all" || onlyChannel === "telegram") {
+    tasks.telegram = sendTelegramChannel(info, cfg);
+  }
+  if (!onlyChannel || onlyChannel === "all" || onlyChannel === "discord") {
+    tasks.discord = sendDiscordChannel(info, cfg);
+  }
+
+  const keys = Object.keys(tasks);
+  const settled = await Promise.all(
+    keys.map((k) => tasks[k].catch((e: Error) => ({ sent: false, reason: e.message })))
+  );
+  const summary: Record<string, { sent: boolean; reason?: string }> = {};
+  keys.forEach((k, i) => {
+    summary[k] = settled[i];
+  });
+  return summary;
+}

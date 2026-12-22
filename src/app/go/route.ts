@@ -1,20 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getQueueFullStatus, resolveStreamUrl } from "@/lib/queue-full-store";
+import { getQueueFullStatus } from "@/lib/queue-full-store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const { queueFull } = await getQueueFullStatus();
 
+  // Route customers to our 24/7 Cloud Home page (works even when the gaming PC is off!)
   const destination = queueFull
     ? new URL("/queue-full", req.url)
-    : new URL("/home.html", resolveStreamUrl()).toString();
+    : new URL("/home", req.url);
 
-  const res = NextResponse.redirect(destination, 307);
-  res.headers.set(
+  const response = NextResponse.redirect(destination, { status: 302 });
+  response.headers.set(
     "Cache-Control",
     "no-store, no-cache, must-revalidate, proxy-revalidate"
   );
-  res.headers.set("Pragma", "no-cache");
-  return res;
+  response.headers.set("Pragma", "no-cache");
+  response.headers.set("Expires", "0");
+  return response;
 }

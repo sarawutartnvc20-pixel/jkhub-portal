@@ -300,6 +300,15 @@ export default function AdminSwitchPage() {
                 </div>
               )}
 
+              {/* Quick link to 24/7 Cloud Booking & Slip Admin */}
+              <a
+                href="/schedule?admin=1"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-3 text-sm font-bold text-cyan-200 transition hover:bg-cyan-500/25"
+              >
+                📅 เปิดหน้าจัดการคิว 24 ชม. &amp; ตรวจสลิป (Cloud Admin)
+                <ExternalLink className="h-4 w-4" />
+              </a>
+
               {/* Main Switch Card */}
               <div
                 className={`rounded-2xl border p-5 transition ${
@@ -318,7 +327,7 @@ export default function AdminSwitchPage() {
                     <p className="mt-1 text-xs font-light leading-relaxed text-slate-300">
                       {queueFull
                         ? "ลูกค้าที่กดเข้าห้องเล่นเกมจะถูกส่งไปหน้าแจ้งคิวเต็ม + ปุ่มติดต่อ Facebook"
-                        : "ลูกค้าที่กดเข้าห้องเล่นเกมจะเด้งไปหน้าหลัก Home (play-jkhub.duckdns.org/home.html)"}
+                        : "ลูกค้าที่กดเข้าห้องเล่นเกมจะไปหน้าหลัก Home (jkhub.duckdns.org/home) — ออนไลน์ 24 ชม. แม้ปิดคอมเกม"}
                     </p>
                   </div>
 
@@ -363,7 +372,7 @@ export default function AdminSwitchPage() {
                 >
                   {queueFull
                     ? "→ https://jkhub.duckdns.org/queue-full"
-                    : "→ https://play-jkhub.duckdns.org/home.html"}
+                    : "→ https://jkhub.duckdns.org/home"}
                 </div>
                 {updatedAt && (
                   <div className="mt-1.5 text-[11px] text-slate-500">

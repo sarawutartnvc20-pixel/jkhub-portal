@@ -1,0 +1,2846 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>JKHub Cloud Gaming — เล่น GTA VI ผ่านเบราว์เซอร์ได้ทันที</title>
+  <meta name="description" content="JKHub Cloud Gaming เล่น GTA VI ผ่านเบราว์เซอร์ jkhub.duckdns.org โดยตรง ไม่ต้องลงโปรแกรมเพิ่ม เริ่มต้น 39 บาท/ชม. สะสมครบ 10 ชม. ฟรี 1 ชม.">
+  <meta property="og:title" content="JKHub Cloud Gaming — เล่น GTA VI ผ่านเบราว์เซอร์ได้ทันที">
+  <meta property="og:description" content="เปิดเว็บเล่นได้เลยทั้งคอม มือถือ และแท็บเล็ต • 1 ชม. ฿39 / 6 ชม. ฿210 / 10 ชม. ฿300 + แถมฟรี 1 ชม.">
+  <meta property="og:image" content="https://jkhub.duckdns.org/assets/hero-gta6-xmas.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#050712">
+  <link rel="icon" href="/moonlight.svg" sizes="any" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap">
+  <style>
+    /* ========================================================================
+       JKHub Full Showcase Hub — Preview Prototype
+       Design Language: Midnight Vice Cockpit (matches joykeyhub.css)
+       ======================================================================== */
+    :root {
+      --bg-0: #020308;
+      --bg-1: #050712;
+      --bg-2: #0b0f24;
+      --surface: rgba(13, 18, 38, 0.78);
+      --surface-hi: rgba(19, 27, 56, 0.88);
+      --ln: rgba(255, 255, 255, 0.09);
+      --ln-hi: rgba(255, 255, 255, 0.18);
+      --ink: #f8fafc;
+      --mut: #a7b8d4;
+      --fnt: #6d7f9e;
+
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --violet: #a855f7;
+      --indigo: #6366f1;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-0);
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 calc(84px + var(--safe-bottom));
+      max-width: 100%;
+      font-family: "Kanit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 300;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 560px at 10% -6%, rgba(34, 211, 238, 0.14), transparent 58%),
+        radial-gradient(950px 520px at 90% -4%, rgba(244, 114, 182, 0.14), transparent 55%),
+        radial-gradient(800px 500px at 50% 42%, rgba(99, 102, 241, 0.08), transparent 62%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 900px, var(--bg-0) 100%);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .tech {
+      font-family: "Chakra Petch", "Kanit", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .wrap {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+    }
+
+    .grad-vice {
+      background: linear-gradient(95deg, #22d3ee 0%, #818cf8 48%, #f472b6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .grad-gold {
+      background: linear-gradient(95deg, #fde047 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Preview ribbon */
+    .preview-ribbon {
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(168, 85, 247, 0.18), rgba(244, 114, 182, 0.16));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      padding: 7px 14px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-ribbon strong { color: var(--cyan); font-weight: 600; }
+    .preview-ribbon button {
+      all: unset;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--mut);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 99px;
+      padding: 1px 9px;
+    }
+    .preview-ribbon button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+
+    /* Sticky Top Nav (matches pasted-image-1.png structure!) */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      padding-top: var(--safe-top);
+      background: rgba(5, 7, 18, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .top-nav-in {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 22px rgba(244, 114, 182, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      background: #0b0f24;
+    }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-name { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.15; }
+    .brand-sub { display: block; font-size: 11px; color: var(--mut); font-weight: 400; }
+
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      position: relative;
+      padding: 8px 14px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--mut);
+      text-decoration: none;
+      border-radius: 10px;
+      transition: color 0.16s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+    .nav-link.active { color: #fff; font-weight: 600; }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 2px;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile hamburger menu */
+    .mob-menu-btn {
+      all: unset;
+      display: none;
+      cursor: pointer;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ln-hi);
+      color: #fff;
+      font-size: 13px;
+    }
+    @media (max-width: 860px) {
+      .top-nav-in {
+        height: auto;
+        min-height: 60px;
+        flex-wrap: wrap;
+        padding: 10px 0;
+        gap: 8px 10px;
+      }
+      .brand { min-width: 0; flex: 1 1 auto; }
+      .brand-name { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .brand-sub { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { padding: 7px 12px; font-size: 13.5px; }
+      .nav-cta .hide-sm { display: none; }
+      .mob-menu-btn { display: none; }
+    }
+    @media (max-width: 480px) {
+      .nav-cta .btn-primary {
+        padding: 7px 11px;
+        font-size: 12.5px;
+        border-radius: 9px;
+      }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-sub { display: none; }
+    }
+
+    /* Global Grid Blowout Guard & Mobile Typography Polish */
+    .hero-grid > *,
+    .modes-grid > *,
+    .flow-grid > *,
+    .bento-grid > *,
+    .price-grid > *,
+    .loyalty-box > *,
+    .contact-faq-grid > *,
+    .sig-metrics > *,
+    .url-bar,
+    .browser-mock,
+    .lab-shell,
+    .stamp-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .url-bar span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 30px 0 34px; }
+      .hero h1 { font-size: clamp(28px, 8.2vw, 38px); line-height: 1.12; }
+      .hero-lead { font-size: 15px; line-height: 1.6; }
+      .hero-ctas { gap: 8px; }
+      .hero-ctas .btn { flex: 1 1 auto; padding: 10px 14px; font-size: 13.5px; }
+      .live-badge { font-size: 12px; padding: 5px 12px; max-width: 100%; }
+      .device-marquee { height: 78px; }
+      .dm-word { font-size: 24px; }
+      .lab-shell { padding: 18px 14px; }
+      .mode-card { padding: 20px 16px; }
+      .flow-card { padding: 16px; }
+      .p-card { padding: 22px 18px; }
+      .stamp-grid { gap: 5px; }
+      .stamp-cell { font-size: 11.5px; border-radius: 10px; }
+      .stamp-cell .sc-price { font-size: 8.5px; }
+    }
+    .mob-drawer {
+      display: none;
+      padding: 8px 16px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(5, 7, 18, 0.96);
+    }
+    .mob-drawer.open { display: grid; gap: 4px; }
+    .mob-drawer a {
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--mut);
+    }
+    .mob-drawer a.active {
+      color: #fff;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+    }
+
+    /* Quick Jump Sub-nav */
+    .sub-nav {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(5, 7, 18, 0.48);
+    }
+    .sub-nav-in {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 10px 0;
+    }
+    .sub-nav-in::-webkit-scrollbar { display: none; }
+    .sub-nav a {
+      font-size: 13.5px;
+      color: var(--mut);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .sub-nav a:hover { color: #fff; }
+    .sub-nav a.hot { color: var(--gold); font-weight: 500; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.975); }
+    .btn-sm { padding: 8px 14px; font-size: 13.5px; border-radius: 10px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #6366f1 55%, #ec4899 100%);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(236, 72, 153, 0.36); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      color: #022c22;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28);
+    }
+    .btn-emerald:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--ln-hi);
+      color: #fff;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.32); }
+
+    .btn-fb {
+      background: #1877f2;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(24, 119, 242, 0.35);
+    }
+    .btn-fb:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    /* ========================================================================
+       HERO
+       ======================================================================== */
+    .hero {
+      padding: 68px 0 60px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(95deg, rgba(4, 7, 19, 0.9) 0%, rgba(7, 11, 28, 0.72) 46%, rgba(8, 12, 32, 0.56) 72%, rgba(4, 7, 19, 0.82) 100%),
+        linear-gradient(180deg, rgba(5, 7, 18, 0.62) 0%, rgba(5, 7, 18, 0.14) 24%, rgba(5, 7, 18, 0.25) 72%, #050712 100%),
+        url("/assets/hero-gta6-xmas.jpg") center 24% / cover no-repeat;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 110px;
+      background: linear-gradient(180deg, rgba(5, 7, 18, 0) 0%, #050712 100%);
+      pointer-events: none;
+    }
+    .hero > .wrap {
+      position: relative;
+      z-index: 2;
+    }
+    .hero h1,
+    .hero .hero-lead,
+    .hero .device-strip {
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+    }
+    .hero .f-card {
+      background: rgba(8, 12, 28, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .hero { padding: 40px 0 36px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      font-size: 13px;
+      color: #d1fae5;
+      margin-bottom: 18px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .hero-lead {
+      margin: 0 0 22px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--mut);
+      max-width: 540px;
+    }
+    .hero-lead strong { color: #fff; font-weight: 500; }
+
+    .price-anchor {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .anchor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--ln);
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .anchor-chip b { color: var(--cyan); font-weight: 600; }
+    .anchor-chip.gold {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.09);
+    }
+    .anchor-chip.gold b { color: var(--gold); }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .hero-ctas .btn {
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    .device-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 12.5px;
+      color: var(--fnt);
+    }
+    .device-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--mut);
+    }
+
+    /* Hero Browser Stream Showcase Frame */
+    .hero-stage {
+      position: relative;
+    }
+    .browser-mock {
+      border-radius: 18px;
+      background: #0a1024;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(34, 211, 238, 0.12),
+        0 0 70px rgba(99, 102, 241, 0.2);
+      overflow: hidden;
+    }
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .win-dots { display: flex; gap: 6px; }
+    .win-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+    .win-dots i:nth-child(1) { background: #fb7185; }
+    .win-dots i:nth-child(2) { background: #fbbf24; }
+    .win-dots i:nth-child(3) { background: #34d399; }
+
+    .url-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-family: "Chakra Petch", sans-serif;
+    }
+    .url-bar .lock { color: var(--emerald); font-size: 11px; }
+    .live-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+      letter-spacing: 0.06em;
+    }
+    .browser-screen {
+      position: relative;
+      aspect-ratio: 1280 / 594;
+      overflow: hidden;
+      background: #04060e;
+    }
+    .browser-screen img,
+    .browser-screen video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #04060e;
+    }
+    .video-toggle-btn {
+      all: unset;
+      cursor: pointer;
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .video-toggle-btn:hover {
+      background: rgba(2, 6, 23, 0.9);
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+    .stream-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-chip {
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-chip b { color: var(--emerald); }
+    .stream-hud-bot {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 26px 14px 12px;
+      background: linear-gradient(180deg, transparent, rgba(2, 3, 8, 0.88));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .stream-sub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      font-size: 12px;
+      color: #cffafe;
+      font-weight: 500;
+    }
+
+    .float-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 520px) {
+      .float-cards { grid-template-columns: 1fr; }
+    }
+    .f-card {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--ln);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .f-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .f-title { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+    .f-sub { font-size: 11px; color: var(--mut); }
+
+    /* ========================================================================
+       Section Framework
+       ======================================================================== */
+    section.sec { padding: 72px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+    @media (max-width: 640px) { section.sec { padding: 52px 0; } }
+
+    .sec-head { max-width: 680px; margin-bottom: 34px; }
+    .sec-eye {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .sec-eye.pink { color: var(--pink); }
+    .sec-eye.gold { color: var(--gold); }
+    .sec-eye.emerald { color: var(--emerald); }
+    .sec-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.6vw, 38px);
+      line-height: 1.16;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .sec-head p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--mut);
+    }
+
+    /* ========================================================================
+       2 Play Modes Comparison (Browser Direct vs JoyKeyHub)
+       ======================================================================== */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) { .modes-grid { grid-template-columns: 1fr; } }
+
+    .mode-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 26px;
+      background: var(--surface);
+      border: 1px solid var(--ln);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .mode-card.browser {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.1), rgba(11, 15, 36, 0.92) 55%);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+    .mode-card.pc {
+      background: linear-gradient(155deg, rgba(168, 85, 247, 0.11), rgba(11, 15, 36, 0.92) 55%);
+      border-color: rgba(168, 85, 247, 0.3);
+    }
+    .mode-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .mode-card.browser .mode-tag { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.32); }
+    .mode-card.pc .mode-tag { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.35); }
+    .mode-card h3 { margin: 10px 0 8px; font-size: 22px; font-weight: 700; }
+    .mode-card p { margin: 0 0 14px; font-size: 14.5px; color: var(--mut); line-height: 1.6; }
+
+    .mode-list {
+      margin: 0; padding: 0; list-style: none;
+      display: grid; gap: 8px;
+      font-size: 14px; color: #e2e8f0;
+    }
+    .mode-list li { display: flex; align-items: flex-start; gap: 9px; }
+    .mode-list .ck {
+      width: 18px; height: 18px; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; margin-top: 2px; flex-shrink: 0;
+    }
+    .mode-card.browser .ck { background: rgba(52, 211, 153, 0.18); color: var(--emerald); }
+    .mode-card.pc .ck { background: rgba(192, 132, 252, 0.2); color: #e9d5ff; }
+
+    .hw-mini {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+      overflow: visible;
+    }
+    .hw-mini img {
+      height: 78px;
+      width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+      cursor: zoom-in;
+      transform-origin: center center;
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1.15), filter 0.25s ease;
+      position: relative;
+      z-index: 1;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    .hw-mini img:hover,
+    .hw-mini img:active,
+    .hw-mini img.zoomed {
+      transform: scale(1.62) translateY(-6px);
+      filter: drop-shadow(0 18px 34px rgba(34, 211, 238, 0.42)) drop-shadow(0 0 18px rgba(168, 85, 247, 0.35));
+      z-index: 25;
+    }
+    @media (max-width: 640px) {
+      .hw-mini img:active,
+      .hw-mini img.zoomed {
+        transform: scale(1.42) translateY(-4px);
+      }
+    }
+    .mode-card.pc { overflow: visible; }
+
+    /* Infinite Left-Scrolling Text Marquee (no icons/images, large centered text) */
+    .device-marquee {
+      position: relative;
+      height: 98px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.68);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .dm-track {
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      width: max-content;
+      padding-right: 44px;
+      animation: dmScroll 18s linear infinite;
+      will-change: transform;
+    }
+    .device-marquee:hover .dm-track { animation-play-state: paused; }
+    .dm-word {
+      font-family: "Chakra Petch", "Kanit", sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      line-height: 1;
+      background: linear-gradient(95deg, #f8fafc 10%, #6ee7b7 55%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .dm-sep {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.7);
+      flex-shrink: 0;
+    }
+    @keyframes dmScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ========================================================================
+       3-Step Booking Flow (Custom UI Mockups!)
+       ======================================================================== */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .flow-grid { grid-template-columns: 1fr; } }
+
+    .flow-card {
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--ln);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .flow-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .flow-mock {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #060b1c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .flow-card h3 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+    .flow-card p { margin: 0; font-size: 13.5px; color: var(--mut); line-height: 1.55; }
+
+    /* Step 1 Mock Timetable + Cursor Click Animation */
+    .mock-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      position: relative;
+    }
+    .mslot {
+      position: relative;
+      padding: 8px 6px;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.16s ease, box-shadow 0.25s ease, color 0.25s ease;
+    }
+    .mslot span { display: block; font-size: 10px; font-weight: 400; opacity: 0.85; }
+    .mslot.busy { background: rgba(71, 85, 105, 0.28); color: #94a3b8; border-color: rgba(148, 163, 184, 0.15); }
+    .mslot.free { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+    .mslot.pick {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(99, 102, 241, 0.38));
+      color: #fff;
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.32);
+    }
+    .mslot.anim-press {
+      transform: scale(0.92);
+    }
+
+    /* Animated Cursor Arrow & Click Ripple inside Step 1 & Step 3 */
+    .demo-cursor {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      z-index: 10;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
+      transform-origin: 3px 2px;
+      left: 0;
+      top: 0;
+    }
+    .demo-ripple {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: rgba(34, 211, 238, 0.25);
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+    }
+    .demo-ripple.pop {
+      animation: ripplePop 0.65s ease-out forwards;
+    }
+    @keyframes ripplePop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+    }
+
+    /* Step 1 Cursor glides from bottom-right -> 20:00 -> click -> 21:00 -> click -> reset */
+    .cursor-step1 {
+      animation: curStep1 5.4s cubic-bezier(0.35, 0.05, 0.25, 1) infinite;
+    }
+    @keyframes curStep1 {
+      0%   { left: 88%; top: 88%; transform: scale(1); opacity: 0; }
+      8%   { opacity: 1; }
+      24%  { left: 79%; top: 44%; transform: scale(1); }
+      30%  { left: 79%; top: 44%; transform: scale(0.8); }
+      36%  { left: 79%; top: 44%; transform: scale(1); }
+      52%  { left: 20%; top: 75%; transform: scale(1); }
+      58%  { left: 20%; top: 75%; transform: scale(0.8); }
+      64%  { left: 20%; top: 75%; transform: scale(1); }
+      86%  { left: 20%; top: 75%; opacity: 1; }
+      100% { left: 88%; top: 88%; opacity: 0; }
+    }
+    .slot-a {
+      animation: slotAState 5.4s ease infinite;
+    }
+    @keyframes slotAState {
+      0%, 29% {
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.35);
+        box-shadow: none;
+        transform: scale(1);
+      }
+      32% { transform: scale(0.92); }
+      36%, 90% {
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(99, 102, 241, 0.4));
+        color: #fff;
+        border-color: #22d3ee;
+        box-shadow: 0 0 16px rgba(34, 211, 238, 0.34);
+        transform: scale(1);
+      }
+      100% {
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.35);
+        box-shadow: none;
+      }
+    }
+    .slot-a .st-free { animation: txtHideA 5.4s steps(1) infinite; }
+    .slot-a .st-pick { animation: txtShowA 5.4s steps(1) infinite; }
+    @keyframes txtHideA { 0%, 31% { display: block; } 32%, 90% { display: none; } 91%, 100% { display: block; } }
+    @keyframes txtShowA { 0%, 31% { display: none; } 32%, 90% { display: block; } 91%, 100% { display: none; } }
+
+    .slot-b {
+      animation: slotBState 5.4s ease infinite;
+    }
+    @keyframes slotBState {
+      0%, 57% {
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.35);
+        box-shadow: none;
+        transform: scale(1);
+      }
+      60% { transform: scale(0.92); }
+      64%, 90% {
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(99, 102, 241, 0.4));
+        color: #fff;
+        border-color: #22d3ee;
+        box-shadow: 0 0 16px rgba(34, 211, 238, 0.34);
+        transform: scale(1);
+      }
+      100% {
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.35);
+        box-shadow: none;
+      }
+    }
+    .slot-b .st-free { animation: txtHideB 5.4s steps(1) infinite; }
+    .slot-b .st-pick { animation: txtShowB 5.4s steps(1) infinite; }
+    @keyframes txtHideB { 0%, 59% { display: block; } 60%, 90% { display: none; } 91%, 100% { display: block; } }
+    @keyframes txtShowB { 0%, 59% { display: none; } 60%, 90% { display: block; } 91%, 100% { display: none; } }
+
+    .rip-a { left: 79%; top: 44%; animation: ripA 5.4s ease-out infinite; }
+    @keyframes ripA {
+      0%, 29% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      31% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      46%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+    }
+    .rip-b { left: 20%; top: 75%; animation: ripB 5.4s ease-out infinite; }
+    @keyframes ripB {
+      0%, 57% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      59% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      74%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+    }
+
+    /* Step 2 Mock PromptPay QR */
+    .mock-qr-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .mock-qr-svg {
+      width: 78px;
+      height: 78px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px;
+      flex-shrink: 0;
+    }
+    .mock-qr-info { font-size: 12px; line-height: 1.45; }
+    .mock-qr-info .pp-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      background: #1a3b8b;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-bottom: 4px;
+    }
+    .mock-qr-info b { display: block; font-size: 16px; color: var(--emerald); }
+
+    /* Step 3 Mock Ready Launch + Cursor Click Animation */
+    .mock-ready {
+      position: relative;
+      padding: 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mock-ready-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .mock-ready-btn {
+      position: relative;
+      width: 100%;
+      padding: 9px;
+      border-radius: 9px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #022c22;
+      background: linear-gradient(135deg, #34d399, #22d3ee);
+      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.3);
+      animation: playBtnPress 3.6s ease infinite;
+    }
+    @keyframes playBtnPress {
+      0%, 44% { transform: scale(1); filter: brightness(1); box-shadow: 0 6px 18px rgba(52, 211, 153, 0.3); }
+      50% { transform: scale(0.93); filter: brightness(1.18); box-shadow: 0 0 26px rgba(52, 211, 153, 0.72); }
+      58%, 100% { transform: scale(1); filter: brightness(1.06); box-shadow: 0 6px 22px rgba(34, 211, 238, 0.45); }
+    }
+    .cursor-step3 {
+      animation: curStep3 3.6s cubic-bezier(0.35, 0.05, 0.25, 1) infinite;
+    }
+    @keyframes curStep3 {
+      0%   { left: 88%; top: 14%; transform: scale(1); opacity: 0; }
+      12%  { opacity: 1; }
+      38%  { left: 56%; top: 69%; transform: scale(1); }
+      46%  { left: 56%; top: 69%; transform: scale(0.76); }
+      55%  { left: 56%; top: 69%; transform: scale(1); }
+      82%  { left: 56%; top: 69%; opacity: 1; }
+      100% { left: 88%; top: 14%; opacity: 0; }
+    }
+    .rip-play {
+      left: 56%;
+      top: 69%;
+      border-color: #ffffff;
+      background: rgba(52, 211, 153, 0.32);
+      animation: ripPlay 3.6s ease-out infinite;
+    }
+    @keyframes ripPlay {
+      0%, 45% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      48% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.5); }
+    }
+
+    /* ========================================================================
+       JKHUB SIGNAL LAB — Original Telemetry Speed & Stream Analyzer
+       (Completely distinct from semicircular speedometer dials!)
+       ======================================================================== */
+    .lab-shell {
+      border-radius: 24px;
+      padding: 26px;
+      background:
+        radial-gradient(600px 280px at 0% 0%, rgba(34, 211, 238, 0.12), transparent 60%),
+        radial-gradient(500px 260px at 100% 100%, rgba(168, 85, 247, 0.12), transparent 60%),
+        rgba(8, 12, 28, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    }
+    .lab-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 22px;
+    }
+    .lab-id {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .lab-id-badge {
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .lab-status-txt { font-size: 13.5px; color: var(--mut); }
+
+    /* Signal Lab Verdict Summary Banner */
+    .lab-verdict-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(34, 211, 238, 0.08));
+      animation: verdictIn 0.3s ease;
+    }
+    .lab-verdict-box.show { display: block; }
+    .lab-verdict-box.tier-good {
+      border-color: rgba(34, 211, 238, 0.42);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(99, 102, 241, 0.1));
+    }
+    .lab-verdict-box.tier-warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.13), rgba(244, 114, 182, 0.08));
+    }
+    .lab-verdict-box.tier-low {
+      border-color: rgba(251, 113, 133, 0.45);
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.14), rgba(15, 23, 42, 0.65));
+    }
+    .lv-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: #fff;
+    }
+    .lv-desc {
+      font-size: 14px;
+      color: #dbeafe;
+      margin: 0;
+      line-height: 1.55;
+    }
+    @keyframes verdictIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 4-Metric Segmented LED Meter Grid (JKHub Telemetry Style) */
+    .sig-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 24px;
+      margin: 18px 0 22px;
+    }
+    @media (max-width: 600px) { .sig-metrics { grid-template-columns: 1fr; gap: 14px; } }
+
+    .sig-card {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(4, 7, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .sig-card.running {
+      border-color: rgba(34, 211, 238, 0.5);
+      background: rgba(34, 211, 238, 0.06);
+    }
+    .sig-card.done {
+      border-color: rgba(52, 211, 153, 0.36);
+    }
+    .sig-lbl {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mut);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sig-state {
+      font-size: 11px;
+      color: var(--fnt);
+    }
+    .sig-card.running .sig-state { color: var(--cyan); }
+    .sig-card.done .sig-state { color: var(--emerald); }
+
+    .sig-val {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .sig-val strong {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+    }
+    .sig-val small {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--mut);
+    }
+
+    .sig-segs {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+    .sig-segs i {
+      display: block;
+      height: 8px;
+      border-radius: 2px;
+      transform: skewX(-18deg);
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.22s ease, box-shadow 0.22s ease;
+    }
+    .sig-segs i.on-cyan {
+      background: linear-gradient(90deg, #06b6d4, #22d3ee);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
+    }
+    .sig-segs i.on-pink {
+      background: linear-gradient(90deg, #a855f7, #f472b6);
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.5);
+    }
+    .sig-segs i.on-emerald {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+    }
+    .sig-segs i.on-gold {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    }
+
+    .sig-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .sig-note {
+      font-size: 13px;
+      color: var(--fnt);
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .lab-wave-box {
+      border-radius: 16px;
+      background: #040712;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .lab-wave-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--mut);
+      margin-bottom: 8px;
+    }
+    #signal-canvas {
+      width: 100%;
+      height: 118px;
+      display: block;
+      border-radius: 10px;
+    }
+
+    /* 3-Stage Diagnostic Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 560px) { .pipeline { grid-template-columns: 1fr; } }
+
+    .pipe-step {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .pipe-step.running {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.09);
+    }
+    .pipe-step.done {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .pipe-step .p-lbl { font-size: 11px; color: var(--fnt); display: flex; justify-content: space-between; }
+    .pipe-step .p-val { font-size: 26px; font-weight: 700; margin: 4px 0 1px; color: #fff; }
+    .pipe-step .p-val small { font-size: 13px; font-weight: 400; color: var(--mut); margin-left: 3px; }
+    .pipe-step .p-sub { font-size: 11.5px; color: var(--mut); }
+
+    .device-check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .dc-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--mut);
+    }
+    .dc-pill b { color: #e2e8f0; font-weight: 500; }
+    .dc-pill.ok b { color: var(--emerald); }
+
+    /* Preset Recommendation Matrix */
+    .matrix-title { font-size: 13px; color: var(--mut); margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .preset-list { display: grid; gap: 9px; }
+    .preset-item {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .preset-item strong { display: block; font-size: 15px; font-weight: 600; }
+    .preset-item span { font-size: 12px; color: var(--mut); }
+    .preset-badge {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--fnt);
+      white-space: nowrap;
+    }
+    .preset-item.best {
+      border-color: var(--emerald);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(34, 211, 238, 0.1));
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.18);
+    }
+    .preset-item.best .preset-badge {
+      background: var(--emerald);
+      color: #022c22;
+    }
+    .preset-item.ok {
+      border-color: rgba(34, 211, 238, 0.25);
+    }
+    .preset-item.ok .preset-badge { color: var(--cyan); background: rgba(34, 211, 238, 0.12); }
+
+    .lab-verdict {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.07);
+      border: 1px dashed rgba(34, 211, 238, 0.3);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* ========================================================================
+       Exclusive Features Bento (Uses REAL /assets/* images!)
+       ======================================================================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 820px) { .bento-grid { grid-template-columns: 1fr; } }
+
+    .bento-card {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--ln);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .bento-card:hover { transform: translateY(-3px); border-color: rgba(34, 211, 238, 0.35); }
+    .bento-media {
+      aspect-ratio: 16 / 9;
+      background: #04060e;
+      overflow: hidden;
+      position: relative;
+    }
+    .bento-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+    .bento-card:hover .bento-media img { transform: scale(1.03); }
+    .bento-chip {
+      position: absolute;
+      top: 12px; left: 12px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--cyan);
+      backdrop-filter: blur(8px);
+    }
+    .bento-chip.pink { color: var(--pink); }
+    .bento-chip.gold { color: var(--gold); }
+    .bento-body { padding: 18px 20px 20px; }
+    .bento-body h3 { margin: 0 0 6px; font-size: 19px; font-weight: 600; }
+    .bento-body p { margin: 0; font-size: 14px; color: var(--mut); line-height: 1.58; }
+
+    /* ========================================================================
+       Pricing Packages (1 hr 39 / 6 hrs 210 / 10 hrs 300)
+       ======================================================================== */
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) { .price-grid { grid-template-columns: 1fr; } }
+
+    .p-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 26px 24px;
+      background: var(--surface);
+      border: 1px solid var(--ln);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .p-card.best {
+      background: linear-gradient(160deg, rgba(34, 211, 238, 0.14), rgba(99, 102, 241, 0.14) 48%, rgba(244, 114, 182, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.52);
+      box-shadow: 0 18px 50px rgba(99, 102, 241, 0.25);
+    }
+    .p-ribbon {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      color: #020617;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.35);
+    }
+    .p-name { font-size: 12.5px; font-weight: 600; color: var(--cyan); }
+    .p-hours { font-size: 26px; font-weight: 700; margin: 4px 0 8px; }
+    .p-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .p-price strong { font-size: 46px; font-weight: 700; line-height: 1; }
+    .p-price span { font-size: 16px; color: var(--mut); }
+    .p-rate {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+    .p-rate.save { background: rgba(52, 211, 153, 0.14); color: var(--emerald); }
+    .p-feats {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--mut);
+    }
+    .p-feats li strong { color: #fff; font-weight: 500; }
+
+    .price-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--mut);
+    }
+
+    /* ========================================================================
+       10+1 Stamp Card (Interactive Preview!)
+       ======================================================================== */
+    .loyalty-box {
+      border-radius: 24px;
+      padding: 28px;
+      background:
+        radial-gradient(500px 260px at 95% 10%, rgba(251, 191, 36, 0.14), transparent 60%),
+        linear-gradient(155deg, rgba(19, 27, 56, 0.9), rgba(6, 9, 22, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .loyalty-box { grid-template-columns: 1fr; padding: 22px; } }
+
+    .loyalty-copy h3 { margin: 8px 0 10px; font-size: clamp(24px, 3vw, 32px); line-height: 1.18; }
+    .loyalty-copy p { margin: 0 0 18px; color: var(--mut); font-size: 15px; line-height: 1.65; }
+    .demo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .demo-btn {
+      all: unset;
+      cursor: pointer;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--ln-hi);
+      transition: all 0.15s ease;
+    }
+    .demo-btn:hover { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.5); }
+
+    .stamp-card {
+      border-radius: 20px;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .stamp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .stamp-head .sh-lbl { font-size: 12px; color: var(--gold); font-weight: 700; }
+    .stamp-head .sh-cnt { font-size: 15px; font-weight: 700; }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 480px) { .stamp-grid { gap: 6px; } }
+
+    .stamp-cell {
+      all: unset;
+      box-sizing: border-box;
+      cursor: pointer;
+      aspect-ratio: 1 / 1;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fnt);
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1.2), border-color 0.2s ease, background 0.22s ease, box-shadow 0.22s ease, color 0.2s ease;
+      position: relative;
+    }
+    .stamp-cell:hover {
+      border-color: rgba(34, 211, 238, 0.65);
+      background: rgba(34, 211, 238, 0.09);
+      color: #e2e8f0;
+      transform: translateY(-2px);
+    }
+    .stamp-cell:active { transform: scale(0.93); }
+    .stamp-cell small { font-size: 9.5px; font-weight: 400; opacity: 0.9; }
+    .stamp-cell .sc-price { font-size: 9.5px; color: #94a3b8; font-weight: 500; margin-top: 2px; }
+    .stamp-cell.on {
+      border-style: solid;
+      border-color: rgba(34, 211, 238, 0.72);
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.24), rgba(99, 102, 241, 0.34));
+      color: #fff;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.26);
+      transform: scale(1.03);
+    }
+    .stamp-cell.on .sc-price { color: #a5f3fc; }
+    .stamp-cell.on.tier-6 {
+      border-color: rgba(52, 211, 153, 0.78);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.26), rgba(34, 211, 238, 0.28));
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.32);
+    }
+    .stamp-cell.on.tier-10 {
+      border-color: #34d399;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.38), rgba(6, 182, 212, 0.34));
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.48);
+    }
+    .stamp-cell.pop-anim {
+      animation: stampPop 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.35);
+    }
+    @keyframes stampPop {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1.03); }
+    }
+    .stamp-price-preview {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      font-size: 13.5px;
+    }
+    .stamp-price-preview strong { font-size: 20px; font-weight: 700; color: #22d3ee; }
+    .stamp-price-preview .sp-save {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .stamp-price-preview .sp-old {
+      text-decoration: line-through;
+      color: #64748b;
+      font-size: 13px;
+      margin-left: 4px;
+    }
+    .reward-bar {
+      padding: 12px 15px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--mut);
+      transition: all 0.28s ease;
+    }
+    .reward-bar.unlocked {
+      border-color: #34d399;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(34, 211, 238, 0.18));
+      color: #ecfdf5;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.34);
+    }
+    .reward-pill {
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--fnt);
+      white-space: nowrap;
+      transition: all 0.28s ease;
+    }
+    .reward-bar.unlocked .reward-pill {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      color: #022c22;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.55);
+    }
+
+    /* ========================================================================
+       Contact (Facebook Only) & FAQ
+       ======================================================================== */
+    .contact-faq-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .contact-faq-grid { grid-template-columns: 1fr; } }
+
+    .fb-card {
+      border-radius: 22px;
+      padding: 26px;
+      background: linear-gradient(155deg, rgba(24, 119, 242, 0.18), rgba(11, 15, 36, 0.95) 60%);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+    .fb-card h3 { margin: 8px 0 8px; font-size: 24px; }
+    .fb-card p { margin: 0 0 18px; font-size: 14.5px; color: var(--mut); line-height: 1.6; }
+    .fb-points { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13.5px; color: #e2e8f0; }
+
+    .faq-list { display: grid; gap: 10px; }
+    details.faq {
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--ln);
+      padding: 0;
+      overflow: hidden;
+    }
+    details.faq[open] { border-color: rgba(34, 211, 238, 0.35); }
+    details.faq summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: "+"; font-size: 20px; color: var(--cyan); line-height: 1; }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq .faq-a {
+      padding: 0 18px 16px;
+      font-size: 14px;
+      color: var(--mut);
+      line-height: 1.65;
+    }
+
+    /* Closing CTA */
+    .closing {
+      padding: 72px 0 36px;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .closing h2 { margin: 0 0 12px; font-size: clamp(30px, 4.4vw, 48px); font-weight: 700; line-height: 1.12; }
+    .closing p { margin: 0 auto 26px; max-width: 520px; font-size: 16px; color: var(--mut); }
+    .closing-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+    /* Footer */
+    footer.ft {
+      margin-top: 32px;
+      padding: 24px 0 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      color: var(--fnt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer.ft .ft-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    footer.ft a { color: var(--mut); text-decoration: none; }
+    footer.ft a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- Global Sticky Header -->
+  <header class="top-nav">
+    <div class="wrap top-nav-in">
+      <a class="brand" href="#hero">
+        <span class="brand-mark"><img src="/assets/jkhub-logo.png" alt="JOY KEY HUB Logo"></span>
+        <span>
+          <span class="brand-name">JKHub Cloud Gaming</span>
+          <span class="brand-sub">Play Direct in Browser</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a class="nav-link active" href="/home">หน้าหลัก</a>
+        <a class="nav-link" href="/schedule">ตารางจองคิว 24 ชม.</a>
+        <a class="nav-link" href="/joykeyhub">โปรแกรม JoyKeyHub</a>
+      </nav>
+
+      <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm hide-sm" href="https://www.facebook.com/sarawut.khunwiset.25/" target="_blank" rel="noopener">ติดต่อเฟสแอดมิน</a>
+        <a class="btn btn-primary btn-sm" href="/schedule">จองคิวเล่นเลย →</a>
+        <button class="mob-menu-btn" id="mob-menu-btn" type="button" aria-label="Toggle Menu">☰ เมนู</button>
+      </div>
+    </div>
+
+    <div class="mob-drawer" id="mob-drawer">
+      <a class="active" href="/home">หน้าหลัก</a>
+      <a href="/schedule">ตารางจองคิว 24 ชม.</a>
+      <a href="/joykeyhub">โปรแกรม JoyKeyHub</a>
+      <a href="https://www.facebook.com/sarawut.khunwiset.25/" target="_blank" rel="noopener">ติดต่อแอดมิน (Facebook)</a>
+    </div>
+  </header>
+
+  <!-- Quick Section Jump Bar -->
+  <div class="sub-nav">
+    <div class="wrap sub-nav-in">
+      <a href="#play-modes">เล่นผ่านเว็บ vs PC</a>
+      <a href="#how-it-works">ขั้นตอน 3 สเต็ป</a>
+      <a href="#signal-lab" class="hot">✦ เช็คสัญญาณเน็ต</a>
+      <a href="#features">จุดเด่น JKHub</a>
+      <a href="#pricing">ราคาแพ็กเกจ</a>
+      <a href="#loyalty">สะสม 10 ฟรี 1</a>
+      <a href="#contact-faq">ติดต่อ & FAQ</a>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="live-badge" id="live-badge">
+          <span class="live-dot"></span>
+          <span id="live-badge-text">พร้อมเปิดให้บริการผ่านเว็บ • jkhub.duckdns.org</span>
+        </div>
+
+        <h1>
+          เล่น GTA VI<br>
+          <span class="grad-vice">ผ่านเบราว์เซอร์ได้ทันที</span><br>
+          ไม่ต้องลงโปรแกรมเพิ่ม
+        </h1>
+
+        <p class="hero-lead">
+          แค่เปิด <strong>jkhub.duckdns.org</strong> เลือกคิวว่าง สแกน QR พร้อมเพย์ ถึงเวลาก็<strong>กดเข้าเล่นบนเว็บได้เลย</strong>
+          ส่วนใครถนัดคีย์บอร์ด+เมาส์ ทางร้านมีโปรแกรม <strong>JoyKeyHub ฟรี</strong> เปิดใช้ปุ๊บเล่นกับเบราว์เซอร์ได้ทันที
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/schedule">▶ ดูตารางจองคิว 24 ชม.</a>
+          <a class="btn btn-ghost" href="#signal-lab">เช็คสัญญาณเน็ต</a>
+          <a class="btn btn-ghost" href="/joykeyhub">⌨️ โหลด JoyKeyHub ฟรี</a>
+        </div>
+
+        <div class="device-strip">
+          <span>🌐 Chrome / Edge / Safari</span>
+          <span>💻 Windows / Mac</span>
+          <span>📱 Android / iPhone / iPad</span>
+          <span>🎮 จอยเกม & คีย์บอร์ด+เมาส์</span>
+        </div>
+      </div>
+
+      <!-- Bespoke Browser Stream Frame (Visual Centerpiece) -->
+      <div class="hero-stage">
+        <div class="browser-mock">
+          <div class="browser-bar">
+            <div class="win-dots"><i></i><i></i><i></i></div>
+            <div class="url-bar">
+              <span class="lock">🔒</span>
+              <span>https://jkhub.duckdns.org</span>
+            </div>
+            <span class="live-pill tech">WEB STREAM</span>
+          </div>
+          <div class="browser-screen">
+            <video id="hero-demo-video" src="/assets/hero-stream.mp4" poster="/assets/hero-stream-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="วิดีโอตัวอย่างการเล่นเกมผ่านเบราว์เซอร์ JKHub"></video>
+            <button type="button" class="video-toggle-btn" id="hero-vid-toggle">❚❚ หยุดชั่วคราว</button>
+          </div>
+        </div>
+
+        <div class="float-cards">
+          <div class="f-card">
+            <div class="f-ico">🌐</div>
+            <div>
+              <div class="f-title">เปิดเว็บเล่นเลย</div>
+              <div class="f-sub">ไม่ต้องลง Moonlight</div>
+            </div>
+          </div>
+          <div class="f-card">
+            <div class="f-ico">📱</div>
+            <div>
+              <div class="f-title">สแกน QR จองไว</div>
+              <div class="f-sub">พร้อมเพย์ทุกธนาคาร</div>
+            </div>
+          </div>
+          <div class="f-card">
+            <div class="f-ico">⌨️</div>
+            <div>
+              <div class="f-title">JoyKeyHub ฟรี</div>
+              <div class="f-sub">กดเริ่มแล้วเล่นทันที</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: 2 PLAY MODES -->
+  <section class="sec" id="play-modes">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eye tech">FLEXIBLE PLAY MODES</div>
+        <h2>2 วิธีเล่น เลือกให้ตรงอุปกรณ์ที่มี</h2>
+        <p>ไม่มีคอมแรงก็เล่นได้ อยากใช้คีย์บอร์ด+เมาส์บน PC ก็พร้อมรองรับทันที</p>
+      </div>
+
+      <div class="modes-grid">
+        <!-- Direct Browser Mode -->
+        <article class="mode-card browser">
+          <div>
+            <span class="mode-tag">🌐 ไม่ต้องลงโปรแกรมใดๆ</span>
+            <h3>เล่นผ่านเบราว์เซอร์โดยตรง</h3>
+            <p>เปิดเว็บ <strong>jkhub.duckdns.org</strong> แล้วกดเข้าเล่นได้เลยทันที ไม่ต้องโหลดตัวติดตั้ง ไม่เปลืองพื้นที่เครื่อง ใช้ได้ทั้งคอม มือถือ และแท็บเล็ต</p>
+            <ul class="mode-list">
+              <li><span class="ck">✓</span><span>รองรับ Chrome, Edge, Safari บน Windows, Mac, Android, iPhone, iPad</span></li>
+              <li><span class="ck">✓</span><span>ต่อจอย PS5 / Xbox / Bluetooth เล่นผ่านเว็บได้ทันที หรือใช้ปุ่มสัมผัสมือถือ</span></li>
+              <li><span class="ck">✓</span><span>ปรับความละเอียด, Bitrate, Ping/FPS และเต็มจอได้ในหน้าสตรีมเลย</span></li>
+            </ul>
+          </div>
+          <div class="device-marquee" aria-label="อุปกรณ์ที่รองรับ">
+            <div class="dm-track">
+              <span class="dm-word">PC / Mac</span><span class="dm-sep"></span>
+              <span class="dm-word">Windows</span><span class="dm-sep"></span>
+              <span class="dm-word">Android</span><span class="dm-sep"></span>
+              <span class="dm-word">iPhone</span><span class="dm-sep"></span>
+              <span class="dm-word">iPad</span><span class="dm-sep"></span>
+              <span class="dm-word">Chrome · Edge · Safari</span><span class="dm-sep"></span>
+              <span class="dm-word">PC / Mac</span><span class="dm-sep"></span>
+              <span class="dm-word">Windows</span><span class="dm-sep"></span>
+              <span class="dm-word">Android</span><span class="dm-sep"></span>
+              <span class="dm-word">iPhone</span><span class="dm-sep"></span>
+              <span class="dm-word">iPad</span><span class="dm-sep"></span>
+              <span class="dm-word">Chrome · Edge · Safari</span><span class="dm-sep"></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- JoyKeyHub Companion Mode -->
+        <article class="mode-card pc">
+          <div>
+            <span class="mode-tag">⌨️ ฟรีสำหรับสายคีย์บอร์ด + เมาส์</span>
+            <h3>จับคู่ JoyKeyHub กับเบราว์เซอร์</h3>
+            <p>สำหรับผู้เล่นคอมที่ไม่มีจอย แค่เปิดไฟล์ <strong>JoyKeyHub.exe</strong> แล้วกดเริ่มใช้งาน ก็คุมเกมผ่านหน้าเบราว์เซอร์ด้วยคีย์บอร์ด+เมาส์ได้ทันที</p>
+            <ul class="mode-list">
+              <li><span class="ck">✓</span><span>ไฟล์เดียว ไม่ต้องติดตั้งซับซ้อน ฟรีสำหรับลูกค้า JKHub</span></li>
+              <li><span class="ck">✓</span><span>โหมดขับรถ <strong>[F2]</strong> + โหมดจับตัวอักษร <strong>[F6]</strong> + ผังปุ่มโปร่งใส <strong>[F8]</strong></span></li>
+              <li><span class="ck">✓</span><span>ฟังก์ชันเฉพาะ: โหมดช่วยสะเดาะกุญแจ (Alt + WASD + เมาส์)</span></li>
+            </ul>
+          </div>
+          <div style="display:grid;gap:12px;">
+            <div class="hw-mini">
+              <img src="/assets/kb_gta6.png" alt="Keyboard support">
+              <img src="/assets/mouse_gta6.png" alt="Mouse support">
+            </div>
+            <a class="btn btn-ghost btn-sm" href="/joykeyhub" style="width:100%;">ดูรายละเอียด &amp; ดาวน์โหลด JoyKeyHub →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 3-STEP BOOKING FLOW (Custom UI Mockups!) -->
+  <section class="sec" id="how-it-works">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eye emerald tech">BOOK • SCAN • PLAY</div>
+        <h2>จองคิว สแกนคิวอาร์ ถึงคิวกดเล่นได้เลย</h2>
+        <p>ไม่ต้องทักแชทรอคิวนาน เช็กชั่วโมงว่างจริงบนหน้าเว็บแล้วล็อกเวลาได้ด้วยตัวเองใน 3 ขั้นตอน</p>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-card">
+          <div class="flow-num tech">STEP 01 · PICK SLOT</div>
+          <div class="flow-mock">
+            <div style="font-size:11.5px;color:#94a3b8;display:flex;justify-content:space-between;">
+              <span>ตารางเวลาวันนี้</span><span style="color:#34d399;">● อัปเดตสด</span>
+            </div>
+            <div class="mock-slots tnum">
+              <div class="mslot busy">18:00<span>มีคิวแล้ว</span></div>
+              <div class="mslot free">19:00<span>ว่าง ฿39</span></div>
+              <div class="mslot slot-a">20:00<span class="st-free">ว่าง ฿39</span><span class="st-pick">เลือกแล้ว ✓</span></div>
+              <div class="mslot slot-b">21:00<span class="st-free">ว่าง ฿39</span><span class="st-pick">เลือกแล้ว ✓</span></div>
+              <div class="mslot free">22:00<span>ว่าง ฿39</span></div>
+              <div class="mslot free">23:00<span>ว่าง ฿39</span></div>
+            </div>
+            <span class="demo-ripple rip-a" aria-hidden="true"></span>
+            <span class="demo-ripple rip-b" aria-hidden="true"></span>
+            <svg class="demo-cursor cursor-step1" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 2 L4 19 L8.6 14.8 L11.8 21.5 L14.4 20.3 L11.2 13.7 L17.6 13.7 Z" fill="#ffffff" stroke="#060b1c" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3>1. เลือกชั่วโมงว่าง (สีเขียว)</h3>
+            <p>เปิดหน้าตารางจองคิว 24 ชม. แตะเลือกเวลาที่ต้องการเล่นได้ต่อเนื่องหลายชั่วโมง</p>
+          </div>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-num tech" style="color:var(--pink);">STEP 02 · SCAN QR</div>
+          <div class="flow-mock">
+            <div class="mock-qr-box">
+              <!-- Stylized decorative PromptPay QR graphic -->
+              <svg class="mock-qr-svg" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="2" y="2" width="18" height="18" fill="#0f172a"/><rect x="5" y="5" width="12" height="12" fill="#fff"/><rect x="8" y="8" width="6" height="6" fill="#0f172a"/>
+                <rect x="44" y="2" width="18" height="18" fill="#0f172a"/><rect x="47" y="5" width="12" height="12" fill="#fff"/><rect x="50" y="8" width="6" height="6" fill="#0f172a"/>
+                <rect x="2" y="44" width="18" height="18" fill="#0f172a"/><rect x="5" y="47" width="12" height="12" fill="#fff"/><rect x="8" y="50" width="6" height="6" fill="#0f172a"/>
+                <rect x="26" y="6" width="5" height="5" fill="#0f172a"/><rect x="35" y="6" width="4" height="8" fill="#0f172a"/>
+                <rect x="24" y="18" width="8" height="4" fill="#0f172a"/><rect x="36" y="22" width="5" height="10" fill="#0f172a"/>
+                <rect x="6" y="26" width="10" height="4" fill="#0f172a"/><rect x="22" y="28" width="8" height="8" fill="#1a3b8b"/>
+                <rect x="46" y="26" width="6" height="6" fill="#0f172a"/><rect x="56" y="30" width="5" height="10" fill="#0f172a"/>
+                <rect x="12" y="34" width="6" height="5" fill="#0f172a"/><rect x="26" y="44" width="6" height="6" fill="#0f172a"/>
+                <rect x="36" y="40" width="8" height="5" fill="#0f172a"/><rect x="48" y="46" width="10" height="4" fill="#0f172a"/>
+                <rect x="26" y="54" width="12" height="5" fill="#0f172a"/><rect x="44" y="54" width="6" height="6" fill="#0f172a"/>
+                <rect x="54" y="54" width="7" height="7" fill="#0f172a"/>
+              </svg>
+              <div class="mock-qr-info">
+                <span class="pp-tag">PromptPay QR</span>
+                <div style="color:#cbd5e1;">ยอดชำระตามชั่วโมงที่เลือก</div>
+                <b class="tnum">฿39 / ฿210 / ฿300</b>
+                <div style="color:#94a3b8;font-size:11px;">แนบสลิปแล้วรอแอดมินยืนยัน</div>
+              </div>
+            </div>
+            <div style="font-size:11.5px;color:#fbbf24;text-align:center;">🔔 มีระบบแจ้งเตือนก่อนถึงคิว 10 นาที</div>
+          </div>
+          <div>
+            <h3>2. สแกน QR พร้อมเพย์ &amp; แนบสลิป</h3>
+            <p>รองรับทุกแอปธนาคาร ไม่ต้องใช้บัตรเครดิต ล็อกอินสมาชิกด้วย Email OTP เพื่อเก็บสิทธิ์ข้ามเครื่องได้</p>
+          </div>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-num tech" style="color:var(--emerald);">STEP 03 · PLAY NOW</div>
+          <div class="flow-mock">
+            <div class="mock-ready">
+              <div class="mock-ready-top">
+                <span style="color:#6ee7b7;font-weight:600;">● ถึงคิวของคุณแล้ว!</span>
+                <span class="tnum" style="color:#e2e8f0;">เหลือ 00:59:42</span>
+              </div>
+              <div style="font-size:13px;color:#cbd5e1;">GTA VI • เล่นผ่านเบราว์เซอร์ได้ทันที</div>
+              <div class="mock-ready-btn">▶ เข้าเล่นเกมเลย</div>
+            </div>
+            <span class="demo-ripple rip-play" aria-hidden="true"></span>
+            <svg class="demo-cursor cursor-step3" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 2 L4 19 L8.6 14.8 L11.8 21.5 L14.4 20.3 L11.2 13.7 L17.6 13.7 Z" fill="#ffffff" stroke="#060b1c" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3>3. ถึงเวลากดเข้าเล่นได้เลย</h3>
+            <p>ปุ่มเข้าเล่นจะเด้งขึ้นมาอัตโนมัติบนหน้าเว็บ กดครั้งเดียวภาพเกมขึ้นทันที ไม่ต้องกรอก PIN เอง</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: JKHUB SIGNAL LAB (4-Metric Telemetry Analyzer) -->
+  <section class="sec" id="signal-lab">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eye tech">JKHUB SIGNAL LAB</div>
+        <h2>ตรวจสัญญาณเน็ตก่อนเข้าเล่น</h2>
+        <p>กดปุ่มเดียวเช็กความเร็วรับ-ส่งข้อมูล ความหน่วงถึงร้าน และความนิ่งของสัญญาณจากอุปกรณ์ที่คุณใช้เล่นจริง</p>
+      </div>
+
+      <div class="lab-shell">
+        <div class="lab-topbar">
+          <div class="lab-id">
+            <span class="lab-id-badge tech">SIGNAL MONITOR</span>
+            <span class="lab-status-txt" id="lab-status">พร้อมทดสอบการเชื่อมต่อของคุณ</span>
+          </div>
+          <span id="wave-mode" class="tech" style="font-size:11.5px;color:var(--cyan);">STANDBY</span>
+        </div>
+
+        <div class="lab-wave-box" style="margin-bottom:0;">
+          <canvas id="signal-canvas" width="960" height="96" style="height:82px;"></canvas>
+        </div>
+
+        <div class="lab-verdict-box" id="lab-verdict-box" aria-live="polite">
+          <h3 class="lv-title" id="lv-title"></h3>
+          <p class="lv-desc" id="lv-desc"></p>
+        </div>
+
+        <div class="sig-metrics tnum">
+          <div class="sig-card" id="card-dl">
+            <div class="sig-lbl"><span>ความเร็วรับภาพ (RX)</span><span class="sig-state" id="st-dl">รอตรวจ</span></div>
+            <div class="sig-val"><strong id="val-dl">—</strong><small>Mbps</small></div>
+            <div class="sig-segs" id="seg-dl"></div>
+          </div>
+
+          <div class="sig-card" id="card-ul">
+            <div class="sig-lbl"><span>ความเร็วส่งปุ่ม (TX)</span><span class="sig-state" id="st-ul">รอตรวจ</span></div>
+            <div class="sig-val"><strong id="val-ul">—</strong><small>Mbps</small></div>
+            <div class="sig-segs" id="seg-ul"></div>
+          </div>
+
+          <div class="sig-card" id="card-ping">
+            <div class="sig-lbl"><span>การตอบสนอง (Ping)</span><span class="sig-state" id="st-ping">รอตรวจ</span></div>
+            <div class="sig-val"><strong id="val-ping">—</strong><small>ms</small></div>
+            <div class="sig-segs" id="seg-ping"></div>
+          </div>
+
+          <div class="sig-card" id="card-jit">
+            <div class="sig-lbl"><span>ความนิ่งสัญญาณ (Jitter)</span><span class="sig-state" id="st-jit">รอตรวจ</span></div>
+            <div class="sig-val"><strong id="val-jit">—</strong><small>ms</small></div>
+            <div class="sig-segs" id="seg-jit"></div>
+          </div>
+        </div>
+
+        <div class="sig-actions">
+          <button class="btn btn-primary" id="run-signal-btn" type="button">เริ่มเช็กสัญญาณ</button>
+          <span class="sig-note" id="lab-note">ค่าที่ได้เป็นข้อมูลเบื้องต้นตามสภาพเน็ตและอุปกรณ์ขณะทดสอบ</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: EXCLUSIVE FEATURES (Real /assets/* photos!) -->
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eye pink tech">ONLY AT JKHUB</div>
+        <h2>จุดเด่นที่ทำให้เล่นสนุกและง่ายกว่าเดิม</h2>
+        <p>ครบทั้งซับไทย โหมดจับภาพปุ่ม และตัวช่วยคุมเกมสำหรับคนที่เล่นด้วยคีย์บอร์ด+เมาส์</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card">
+          <div class="bento-media">
+            <img src="/assets/jkh-thai-sub.jpg" alt="ซับไทยของทางร้าน ขึ้นทันทีในเกม" loading="lazy">
+            <span class="bento-chip gold">CC · ซับไทยในตัว</span>
+          </div>
+          <div class="bento-body">
+            <h3>ซับไทยขึ้นทันที อินครบทุกฉาก</h3>
+            <p>ระบบแปลไทยของทางร้านพร้อมใช้งานทันที ไม่ต้องติดตั้งเพิ่ม อ่านเนื้อเรื่องสบายตาไม่มีหลุดบทสนทนาสำคัญ</p>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-media">
+            <img src="/assets/jkh-auto-button-scan.jpg" alt="โหมดจับภาพปุ่ม F6" loading="lazy">
+            <span class="bento-chip">NEW · [F6] SCAN</span>
+          </div>
+          <div class="bento-body">
+            <h3>โหมดจับภาพปุ่ม [F6]</h3>
+            <p>ในเกมขึ้นสัญลักษณ์ △ ○ × □ กด <strong>F6</strong> ปุ๊บ แปลเป็นปุ่มคีย์บอร์ดให้เห็นทับในเกมแบบเรียลไทม์ ไม่ต้องเดาปุ่ม</p>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-media">
+            <img src="/assets/jkh-no-controller.jpg" alt="ไม่มีจอยก็เล่นได้ด้วยคีย์บอร์ดและเมาส์" loading="lazy">
+            <span class="bento-chip pink">PC · KB + MOUSE</span>
+          </div>
+          <div class="bento-body">
+            <h3>ไม่มีจอยก็เล่นลื่นด้วย JoyKeyHub</h3>
+            <p>แปลงคีย์บอร์ดและเมาส์เป็นจอยจริง พร้อมโหมดเดินเท้า/ขับรถ <strong>[F2]</strong> และผังปุ่มโปร่งใส <strong>[F8]</strong></p>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-media">
+            <img src="/assets/jkh-lockpicking.jpg" alt="โหมดช่วยสะเดาะกุญแจ" loading="lazy">
+            <span class="bento-chip gold">ASSIST · LOCKPICK</span>
+          </div>
+          <div class="bento-body">
+            <h3>โหมดช่วยสะเดาะกุญแจ</h3>
+            <p>กด <strong>Alt ค้าง + WASD + เลื่อนเมาส์</strong> ล็อกอนาล็อกให้นิ่ง คุมมินิเกมที่ปกติยากบนคีย์บอร์ดได้ง่ายขึ้นเยอะ</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: PRICING PACKAGES -->
+  <section class="sec" id="pricing">
+    <div class="wrap">
+      <div class="sec-head" style="text-align:center;margin-left:auto;margin-right:auto;">
+        <div class="sec-eye tech" style="justify-content:center;">TRANSPARENT PRICING</div>
+        <h2>แพ็กเกจราคา / โปรโมชั่นร้าน</h2>
+        <p>เลือกเล่นตามเวลาที่คุณสะดวก ยิ่งจองยาว ชั่วโมงละยิ่งถูกลง</p>
+      </div>
+
+      <div class="price-grid tnum">
+        <!-- 1 Hour -->
+        <article class="p-card">
+          <div>
+            <div class="p-name tech">SINGLE SESSION</div>
+            <div class="p-hours">1 ชั่วโมง</div>
+            <div class="p-price"><strong>฿39</strong><span>/ แพ็ก</span></div>
+            <div class="p-rate">ชั่วโมงละ ฿39 (ราคาปกติ)</div>
+            <ul class="p-feats">
+              <li>✓ เล่นผ่านเบราว์เซอร์ได้ทันที</li>
+              <li>✓ ซับไทย + โปรแกรม JoyKeyHub ฟรี</li>
+              <li>✓ นับรวมชั่วโมงสะสม <strong>10 ฟรี 1</strong></li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="/schedule" style="width:100%;">เลือกจอง 1 ชั่วโมง</a>
+        </article>
+
+        <!-- 6 Hours -->
+        <article class="p-card">
+          <div>
+            <div class="p-name tech" style="color:var(--pink);">LONG SESSION</div>
+            <div class="p-hours">6 ชั่วโมง</div>
+            <div class="p-price"><strong>฿210</strong><span>/ แพ็ก</span></div>
+            <div class="p-rate save">ชั่วโมงละ ฿35 · ประหยัด ฿24</div>
+            <ul class="p-feats">
+              <li>✓ เหมาะกับสายลุยเนื้อเรื่องยาวๆ</li>
+              <li>✓ เล่นต่อเนื่องไม่ตัดจนครบเวลา</li>
+              <li>✓ นับรวมชั่วโมงสะสม <strong>10 ฟรี 1</strong></li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="/schedule" style="width:100%;">เลือกจอง 6 ชั่วโมง</a>
+        </article>
+
+        <!-- 10 Hours -->
+        <article class="p-card best">
+          <span class="p-ribbon">คุ้มที่สุด ★</span>
+          <div>
+            <div class="p-name tech">FULL PASS 10+1</div>
+            <div class="p-hours">10 ชั่วโมง</div>
+            <div class="p-price"><strong>฿300</strong><span>/ แพ็ก</span></div>
+            <div class="p-rate save">ชั่วโมงละ ฿30 · ประหยัด ฿90</div>
+            <ul class="p-feats">
+              <li>✓ ราคาต่อชั่วโมงถูกที่สุดของร้าน</li>
+              <li>✓ <strong>ครบ 10 ชม. รับฟรีอีก 1 ชม. ทันที!</strong></li>
+              <li>✓ ตกจริง ~<strong>฿27.3 / ชม.</strong> เมื่อรวมชั่วโมงแถม</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="/schedule" style="width:100%;">จองแพ็ก 10 ชม. สุดคุ้ม →</a>
+        </article>
+      </div>
+
+      <p class="price-note">ชำระผ่าน PromptPay QR ทุกธนาคาร • มีบัญชีเกมพร้อมเล่นในเครื่อง • แจ้งเตือนก่อนถึงคิว 10 นาที</p>
+    </div>
+  </section>
+
+  <!-- SECTION 6: 10+1 LOYALTY STAMP CARD (Replaces 10-rank system!) -->
+  <section class="sec" id="loyalty">
+    <div class="wrap">
+      <div class="loyalty-box">
+        <div class="loyalty-copy">
+          <div class="sec-eye gold tech">SIMPLE REWARD • 10 + 1</div>
+          <h3>สะสมครบ <span class="grad-gold">10 ชั่วโมง</span><br>รับเล่นฟรีทันที 1 ชั่วโมง</h3>
+          <p>ไม่ต้องไต่แรงก์ซับซ้อน ยิ่งเล่นก็ยิ่งสะสมชั่วโมงได้อัตโนมัติ พอครบ 10 ช่องเมื่อไหร่ รับสิทธิ์เข้าเล่นฟรีเพิ่มอีก <strong>1 ชั่วโมงเต็ม</strong> ใช้ต่อเนื่องหรือเก็บไว้รอบหน้าก็ได้</p>
+          <div style="font-size:12.5px;color:var(--fnt);margin-bottom:10px;">ลองกดเลือกช่องชั่วโมงด้านขวา หรือกดปุ่มลัดเพื่อคำนวณราคาทันที:</div>
+          <div class="demo-btns">
+            <button class="demo-btn" type="button" data-set="1">1 ชม. (฿39)</button>
+            <button class="demo-btn" type="button" data-set="6">6 ชม. (฿210)</button>
+            <button class="demo-btn" type="button" data-set="10">10 ชม. (฿300 + ฟรี 1)</button>
+            <button class="demo-btn" type="button" data-reset="1">รีเซ็ต</button>
+          </div>
+        </div>
+
+        <div class="stamp-card">
+          <div class="stamp-head tnum">
+            <span class="sh-lbl tech">JKHUB PLAY PASS · 10+1</span>
+            <span class="sh-cnt" id="stamp-count">0 / 10 ชม.</span>
+          </div>
+          <div class="stamp-grid tnum" id="stamp-grid"></div>
+          <div class="stamp-price-preview tnum" id="stamp-price-preview">
+            <span>แตะช่องชั่วโมงด้านบนเพื่อลองคำนวณราคา</span>
+            <strong>฿—</strong>
+          </div>
+          <div class="reward-bar" id="reward-bar">
+            <span id="reward-text">ขาดอีก 10 ชม. จะได้รับชั่วโมงฟรี</span>
+            <span class="reward-pill" id="reward-pill">+1 ชม. ฟรี</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: CONTACT (Facebook Only — No Discord!) & FAQ -->
+  <section class="sec" id="contact-faq">
+    <div class="wrap contact-faq-grid">
+      <div class="fb-card">
+        <div class="sec-eye tech" style="color:#93c5fd;">DIRECT ADMIN SUPPORT</div>
+        <h3>สงสัยตรงไหน ทักเฟสแอดมินได้โดยตรง</h3>
+        <p>ทักแชท Facebook ส่วนตัวของแอดมินได้เลย ตอบไว ช่วยเช็กคิว แนะนำการตั้งค่า หรือแก้ปัญหาการเข้าเล่นให้แบบตัวต่อตัว</p>
+        <ul class="fb-points">
+          <li>✓ สอบถามคิวว่าง / จองแพ็กเหมา 6 ชม. หรือ 10 ชม.</li>
+          <li>✓ ขอความช่วยเหลือเรื่องเน็ต ภาพกระตุก หรือ JoyKeyHub</li>
+          <li>✓ แจ้งปัญหาการโอนเงิน / สลิป / ใช้สิทธิ์ฟรี 1 ชม.</li>
+        </ul>
+        <a class="btn btn-fb" href="https://www.facebook.com/sarawut.khunwiset.25/" target="_blank" rel="noopener" style="width:100%;">ทักแชท Facebook แอดมิน →</a>
+      </div>
+
+      <div>
+        <div class="sec-head" style="margin-bottom:18px;">
+          <div class="sec-eye tech">FAQ</div>
+          <h2 style="font-size:26px;margin-bottom:6px;">คำถามที่พบบ่อย</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq" open>
+            <summary>ต้องดาวน์โหลดหรือติดตั้งโปรแกรมก่อนเล่นไหม?</summary>
+            <div class="faq-a">ไม่จำเป็นครับ สามารถเปิดเว็บ <strong>jkhub.duckdns.org</strong> เล่นผ่านเบราว์เซอร์ได้โดยตรงเลย (แนะนำ Chrome / Edge / Safari) ยกเว้นถ้าต้องการเล่นด้วยคีย์บอร์ด+เมาส์บน PC สามารถโหลด <strong>JoyKeyHub</strong> ของทางร้านไปใช้ฟรีได้</div>
+          </details>
+          <details class="faq">
+            <summary>จองคิวยังไง และจ่ายเงินช่องทางไหน?</summary>
+            <div class="faq-a">กดไปที่แท็บ <strong>ตารางจองคิว 24 ชม.</strong> เลือกชั่วโมงว่าง (สีเขียว) แล้วสแกน QR พร้อมเพย์แนบสลิปได้เลย พอแอดมินกดยืนยัน ถึงเวลาก็จะมีปุ่มเข้าเล่นเด้งให้บนหน้าเว็บทันที</div>
+          </details>
+          <details class="faq">
+            <summary>โปรโมชันสะสมครบ 10 ชม. ฟรี 1 ชม. คิดยังไง?</summary>
+            <div class="faq-a">เล่นสะสมครบ 10 ชั่วโมง (จะจองทีละ 1 ชม. หรือจองเหมาแพ็ก 10 ชม. ฿300 ก็ได้) รับสิทธิ์เล่นฟรีเพิ่มอีก <strong>1 ชั่วโมงทันที</strong></div>
+          </details>
+          <details class="faq">
+            <summary>เน็ตแบบไหนถึงเล่นลื่น?</summary>
+            <div class="faq-a">สามารถกดเช็กความเร็วรับภาพ (RX), ความเร็วส่งปุ่ม (TX), การตอบสนอง (Ping) และความนิ่งสัญญาณ (Jitter) ได้ที่โซน <strong>JKHub Signal Lab</strong> ด้านบน หากไม่แน่ใจทักแชท Facebook แอดมินช่วยดูค่าให้ได้เลยครับ</div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="closing">
+    <div class="wrap">
+      <h2>พร้อมลุยแล้วหรือยัง?<br><span class="grad-vice">เปิดเว็บแล้วเข้าเล่นได้เลย</span></h2>
+      <p>เลือกชั่วโมงว่างในตาราง 24 ชม. สแกน QR พร้อมเพย์ แล้วเจอกันในเกมครับ</p>
+      <div class="closing-ctas">
+        <a class="btn btn-primary" href="/schedule">▶ ไปตารางจองคิว 24 ชม.</a>
+        <a class="btn btn-ghost" href="/joykeyhub">⌨️ โปรแกรม JoyKeyHub ฟรี</a>
+        <a class="btn btn-ghost" href="https://www.facebook.com/sarawut.khunwiset.25/" target="_blank" rel="noopener">ทักเฟสแอดมิน</a>
+      </div>
+
+      <footer class="ft">
+        <span>© JKHub Cloud Gaming · jkhub.duckdns.org</span>
+        <div class="ft-links">
+          <a href="#hero">หน้าหลัก</a>
+          <a href="/schedule">ตารางจองคิว 24 ชม.</a>
+          <a href="/joykeyhub">โปรแกรม JoyKeyHub</a>
+          <a href="https://www.facebook.com/sarawut.khunwiset.25/" target="_blank" rel="noopener">Facebook แอดมิน</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. Mobile Drawer Toggle
+         ---------------------------------------------------------------------- */
+      const mobBtn = document.getElementById("mob-menu-btn");
+      const mobDrawer = document.getElementById("mob-drawer");
+      if (mobBtn && mobDrawer) {
+        mobBtn.addEventListener("click", () => mobDrawer.classList.toggle("open"));
+        mobDrawer.querySelectorAll("a").forEach((a) => {
+          a.addEventListener("click", () => mobDrawer.classList.remove("open"));
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         2. Live Status Probe from /api/jkhub/state (graceful fallback)
+         ---------------------------------------------------------------------- */
+      async function probeLiveStatus() {
+        const el = document.getElementById("live-badge-text");
+        if (!el || location.protocol === "file:") return;
+        try {
+          const res = await fetch("/api/jkhub/state", { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          const online = Number(data.onlineClients || 1);
+          el.textContent = `ออนไลน์สด ${online} คน • เล่นผ่านเว็บได้ทันที`;
+          if (data.member) {
+            const lh = Math.max(0, Number(data.member.loyaltyHours || 0));
+            const fh = Math.max(0, Number(data.member.freeHours || 0));
+            if (typeof window.__syncRealLoyalty === "function") {
+              window.__syncRealLoyalty(lh, fh, data.member.displayName || "สมาชิก");
+            }
+          }
+        } catch (_) {}
+      }
+      probeLiveStatus();
+
+      /* ----------------------------------------------------------------------
+         3. Interactive 10+1 Hour Selector & Live Package Price Calculator
+         ---------------------------------------------------------------------- */
+      const stampGrid = document.getElementById("stamp-grid");
+      const stampCount = document.getElementById("stamp-count");
+      const stampPricePreview = document.getElementById("stamp-price-preview");
+      const rewardBar = document.getElementById("reward-bar");
+      const rewardText = document.getElementById("reward-text");
+      const rewardPill = document.getElementById("reward-pill");
+      let hours = 3; // start with 3 filled so preview looks alive
+
+      function calcPreviewPrice(n) {
+        if (n <= 0) return { total: 0, regular: 0, savings: 0, rate: 0 };
+        const regular = n * 39;
+        let total = regular;
+        if (n >= 10) total = n * 30;
+        else if (n >= 6) total = Math.min(n * 35, 300);
+        return {
+          total,
+          regular,
+          savings: Math.max(0, regular - total),
+          rate: Math.round((total / n) * 10) / 10,
+        };
+      }
+
+      function renderStamps(animateUpTo) {
+        const filled = Math.min(10, hours % 10 === 0 && hours > 0 ? 10 : hours % 10);
+        const freeEarned = Math.floor(hours / 10);
+        const tierCls = filled >= 10 ? " tier-10" : filled >= 6 ? " tier-6" : "";
+        stampGrid.innerHTML = "";
+        for (let i = 1; i <= 10; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isOn = i <= filled;
+          const p = calcPreviewPrice(i);
+          btn.className = "stamp-cell" + (isOn ? ` on${tierCls}` : "");
+          if (isOn && animateUpTo) {
+            btn.style.animationDelay = `${(i - 1) * 32}ms`;
+            btn.classList.add("pop-anim");
+          }
+          btn.innerHTML = `<span>${isOn ? "✓" : String(i).padStart(2, "0")}</span><small>${i} ชม.</small><span class="sc-price">฿${p.total}</span>`;
+          btn.setAttribute("aria-label", `เลือก ${i} ชั่วโมง ราคา ${p.total} บาท`);
+          btn.addEventListener("click", () => {
+            hours = i;
+            renderStamps(true);
+          });
+          stampGrid.appendChild(btn);
+        }
+
+        stampCount.textContent = freeEarned > 0 && filled < 10
+          ? `สะสมรวม ${hours} ชม. (รอบใหม่ ${filled}/10)`
+          : `${filled} / 10 ชม.`;
+
+        if (stampPricePreview) {
+          if (filled === 0) {
+            stampPricePreview.innerHTML = `<span>แตะช่องชั่วโมงด้านบนเพื่อลองคำนวณราคา</span><strong>฿0</strong>`;
+          } else {
+            const p = calcPreviewPrice(filled);
+            const saveHtml = p.savings > 0
+              ? ` <span class="sp-old">฿${p.regular}</span> <span class="sp-save">ประหยัด ฿${p.savings}</span>`
+              : "";
+            const rateHtml = filled >= 10
+              ? `แพ็กคุ้มสุด ฿30/ชม.`
+              : filled >= 6
+              ? `แพ็กประหยัด ฿35/ชม.`
+              : `ชั่วโมงละ ฿39`;
+            stampPricePreview.innerHTML = `<span>เลือก <b>${filled} ชม.</b> · ${rateHtml}${saveHtml}</span><strong style="color:${filled >= 10 ? "#34d399" : filled >= 6 ? "#6ee7b7" : "#22d3ee"};">฿${p.total}</strong>`;
+          }
+        }
+
+        if (freeEarned > 0) {
+          rewardBar.classList.add("unlocked");
+          rewardText.innerHTML = `🎉 ครบ 10 ชม. แล้ว! รับสิทธิ์เล่นฟรี <strong>${freeEarned} ชม.</strong> กดเข้าได้ทันที`;
+          rewardPill.textContent = `✓ +${freeEarned} ชม. ฟรี`;
+        } else {
+          rewardBar.classList.remove("unlocked");
+          rewardText.textContent = `ขาดอีก ${10 - filled} ชม. จะได้รับชั่วโมงฟรี`;
+          rewardPill.textContent = "+1 ชม. ฟรี";
+        }
+      }
+      document.querySelectorAll(".demo-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.reset) hours = 0;
+          else if (btn.dataset.set) hours = Number(btn.dataset.set);
+          else hours += Number(btn.dataset.add || 0);
+          renderStamps(true);
+        });
+      });
+      window.__syncRealLoyalty = function (loyaltyHrs, freeHrs, name) {
+        hours = Math.max(0, loyaltyHrs) + Math.max(0, freeHrs) * 10;
+        renderStamps(false);
+        const note = document.querySelector(".loyalty-copy p");
+        if (note && freeHrs > 0) {
+          note.innerHTML = `บัญชี <strong>${String(name).replace(/[<>&]/g, "")}</strong> มีสิทธิ์เล่นฟรีคงเหลือ <strong>${freeHrs} ชั่วโมง</strong> — กดเลือก 1 ชั่วโมงว่างในตารางจองแล้วใช้สิทธิ์เข้าเล่นได้ทันทีโดยไม่ต้องรอแอดมินอนุมัติ!`;
+        } else if (note) {
+          note.innerHTML = `บัญชี <strong>${String(name).replace(/[<>&]/g, "")}</strong> สะสมอยู่ <strong>${loyaltyHrs}/10 ชั่วโมง</strong> — อีก ${Math.max(1, 10 - loyaltyHrs)} ชม. จะได้รับสิทธิ์เล่นฟรี 1 ชั่วโมงทันที!`;
+        }
+      };
+      renderStamps(false);
+
+      /* ----------------------------------------------------------------------
+         4. Hero Demo Video Play/Pause Toggle
+         ---------------------------------------------------------------------- */
+      const heroVid = document.getElementById("hero-demo-video");
+      const heroVidBtn = document.getElementById("hero-vid-toggle");
+      if (heroVid && heroVidBtn) {
+        heroVidBtn.addEventListener("click", () => {
+          if (heroVid.paused) {
+            heroVid.play().catch(() => {});
+            heroVidBtn.textContent = "❚❚ หยุดชั่วคราว";
+          } else {
+            heroVid.pause();
+            heroVidBtn.textContent = "▶ เล่นวิดีโอ";
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. JKHub Signal Lab — 4-Metric Segmented LED Bars + Live Waveform
+         ---------------------------------------------------------------------- */
+      const canvas = document.getElementById("signal-canvas");
+      const ctx = canvas.getContext("2d");
+      let samples = Array.from({ length: 64 }, () => 0.14);
+      let waveActive = false;
+
+      function drawWave() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(148,163,184,0.09)";
+        ctx.lineWidth = 1;
+        const midY = Math.round(h / 2);
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+        const barW = w / samples.length;
+        for (let i = 0; i < samples.length; i++) {
+          const v = Math.max(0.08, Math.min(0.95, samples[i]));
+          const bh = v * (h - 14);
+          const x = i * barW + 2;
+          const y = h - bh - 7;
+          const grad = ctx.createLinearGradient(0, y, 0, h - 7);
+          if (waveActive) {
+            grad.addColorStop(0, "#22d3ee");
+            grad.addColorStop(0.55, "#818cf8");
+            grad.addColorStop(1, "rgba(244,114,182,0.28)");
+          } else {
+            grad.addColorStop(0, "rgba(34,211,238,0.52)");
+            grad.addColorStop(1, "rgba(99,102,241,0.12)");
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x, y, Math.max(3, barW - 4), bh, 3);
+          ctx.fill();
+        }
+      }
+      function pushSample(val) {
+        samples.shift();
+        samples.push(val);
+        drawWave();
+      }
+      drawWave();
+
+      setInterval(() => {
+        if (!waveActive) {
+          pushSample(0.11 + Math.random() * 0.08);
+        }
+      }, 220);
+
+      // Build 10 slanted LED segments inside each of the 4 metric cards
+      const segContainers = {
+        dl: document.getElementById("seg-dl"),
+        ul: document.getElementById("seg-ul"),
+        ping: document.getElementById("seg-ping"),
+        jit: document.getElementById("seg-jit"),
+      };
+      Object.values(segContainers).forEach((box) => {
+        if (!box) return;
+        box.innerHTML = Array.from({ length: 10 }, () => "<i></i>").join("");
+      });
+      function setSegs(key, count, toneClass) {
+        const box = segContainers[key];
+        if (!box) return;
+        const n = Math.max(0, Math.min(10, Math.round(count)));
+        [...box.children].forEach((el, idx) => {
+          el.className = idx < n ? toneClass : "";
+        });
+      }
+
+      const runBtn = document.getElementById("run-signal-btn");
+      const labStatus = document.getElementById("lab-status");
+      const labNote = document.getElementById("lab-note");
+      const waveMode = document.getElementById("wave-mode");
+      const cardDl = document.getElementById("card-dl");
+      const cardUl = document.getElementById("card-ul");
+      const cardPing = document.getElementById("card-ping");
+      const cardJit = document.getElementById("card-jit");
+      const valDl = document.getElementById("val-dl");
+      const valUl = document.getElementById("val-ul");
+      const valPing = document.getElementById("val-ping");
+      const valJit = document.getElementById("val-jit");
+      const stDl = document.getElementById("st-dl");
+      const stUl = document.getElementById("st-ul");
+      const stPing = document.getElementById("st-ping");
+      const stJit = document.getElementById("st-jit");
+
+      async function measurePingSamples() {
+        const times = [];
+        const pingUrl = location.protocol === "file:" ? "https://1.1.1.1/cdn-cgi/trace" : "/moonlight.svg";
+        for (let i = 0; i < 6; i++) {
+          const t0 = performance.now();
+          try {
+            await fetch(`${pingUrl}?t=${Date.now()}_${i}`, { cache: "no-store", mode: "no-cors" });
+          } catch (_) {}
+          const dt = Math.max(3, Math.round(performance.now() - t0));
+          times.push(dt);
+          pushSample(Math.min(0.9, 0.25 + (60 / (dt + 20)) * 0.38 + Math.random() * 0.1));
+          setSegs("ping", Math.max(2, 10 - Math.floor(dt / 12)), "on-emerald");
+          await new Promise((r) => setTimeout(r, 90));
+        }
+        const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+        const diffs = times.slice(1).map((v, idx) => Math.abs(v - times[idx]));
+        const jitter = diffs.length ? Math.round(diffs.reduce((a, b) => a + b, 0) / diffs.length) : 2;
+        return { avg, jitter };
+      }
+
+      async function measureDownload() {
+        const bytes = 5_000_000;
+        const url = `https://speed.cloudflare.com/__down?bytes=${bytes}&cb=${Date.now()}`;
+        const t0 = performance.now();
+        let gotBytes = 0;
+        const pulse = setInterval(() => pushSample(0.45 + Math.random() * 0.42), 110);
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+          if (res.ok && res.body) {
+            const reader = res.body.getReader();
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              gotBytes += value.byteLength;
+              const sec = Math.max(0.08, (performance.now() - t0) / 1000);
+              const liveMbps = (gotBytes * 8) / sec / 1_000_000;
+              valDl.textContent = Math.round(liveMbps);
+              setSegs("dl", Math.min(10, Math.ceil(liveMbps / 15)), "on-cyan");
+            }
+            clearTimeout(timer);
+          }
+        } catch (_) {
+        } finally {
+          clearInterval(pulse);
+        }
+        const elapsed = Math.max(0.1, (performance.now() - t0) / 1000);
+        if (gotBytes > 100_000) return Math.round((gotBytes * 8) / elapsed / 1_000_000);
+        return null;
+      }
+
+      async function measureUpload() {
+        const sizeBytes = 1_500_000;
+        const payload = new Uint8Array(sizeBytes);
+        const url = `https://speed.cloudflare.com/__up?cb=${Date.now()}`;
+        const t0 = performance.now();
+        const pulse = setInterval(() => pushSample(0.38 + Math.random() * 0.44), 110);
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const res = await fetch(url, { method: "POST", body: payload, cache: "no-store", signal: ctrl.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const elapsed = Math.max(0.08, (performance.now() - t0) / 1000);
+            return Math.round((sizeBytes * 8) / elapsed / 1_000_000);
+          }
+        } catch (_) {
+        } finally {
+          clearInterval(pulse);
+        }
+        return null;
+      }
+
+      let testing = false;
+      runBtn.addEventListener("click", async () => {
+        if (testing) return;
+        testing = true;
+        waveActive = true;
+        runBtn.disabled = true;
+        runBtn.textContent = "กำลังทดสอบ...";
+        waveMode.textContent = "ANALYZING";
+
+        [cardDl, cardUl, cardPing, cardJit].forEach((c) => c.classList.remove("running", "done"));
+        ["dl", "ul", "ping", "jit"].forEach((k) => setSegs(k, 0, ""));
+        valDl.textContent = "—";
+        valUl.textContent = "—";
+        valPing.textContent = "—";
+        valJit.textContent = "—";
+        stDl.textContent = "รอคิว";
+        stUl.textContent = "รอคิว";
+        stPing.textContent = "กำลังวัด";
+        stJit.textContent = "รอคิว";
+
+        // 1. Ping & Jitter
+        const verdictBox = document.getElementById("lab-verdict-box");
+        const lvTitle = document.getElementById("lv-title");
+        const lvDesc = document.getElementById("lv-desc");
+        if (verdictBox) verdictBox.className = "lab-verdict-box";
+
+        labStatus.textContent = "กำลังเช็กการตอบสนอง (Ping) และความนิ่งสัญญาณ...";
+        cardPing.classList.add("running");
+        const { avg, jitter } = await measurePingSamples();
+        cardPing.classList.remove("running");
+        cardPing.classList.add("done");
+        cardJit.classList.add("done");
+        valPing.textContent = avg;
+        valJit.textContent = jitter;
+        setSegs("ping", Math.max(2, 10 - Math.floor(avg / 10)), "on-emerald");
+        setSegs("jit", Math.max(2, 10 - Math.floor(jitter / 4)), "on-gold");
+        stPing.textContent = "เสร็จแล้ว";
+        stJit.textContent = "เสร็จแล้ว";
+
+        // 2. RX (Download)
+        labStatus.textContent = "กำลังเช็กความเร็วรับภาพ (RX)...";
+        cardDl.classList.add("running");
+        stDl.textContent = "กำลังเช็ก";
+        const dlMbps = await measureDownload();
+        cardDl.classList.remove("running");
+        cardDl.classList.add("done");
+        if (dlMbps !== null) {
+          valDl.textContent = dlMbps;
+          setSegs("dl", Math.min(10, Math.max(1, Math.ceil(dlMbps / 15))), "on-cyan");
+          stDl.textContent = "เสร็จแล้ว";
+        } else {
+          valDl.textContent = "—";
+          stDl.textContent = "วัดไม่ได้";
+        }
+
+        // 3. TX (Upload)
+        labStatus.textContent = "กำลังเช็กความเร็วส่งปุ่ม (TX)...";
+        cardUl.classList.add("running");
+        stUl.textContent = "กำลังเช็ก";
+        const ulMbps = await measureUpload();
+        cardUl.classList.remove("running");
+        cardUl.classList.add("done");
+        if (ulMbps !== null) {
+          valUl.textContent = ulMbps;
+          setSegs("ul", Math.min(10, Math.max(1, Math.ceil(ulMbps / 15))), "on-pink");
+          stUl.textContent = "เสร็จแล้ว";
+        } else {
+          valUl.textContent = "—";
+          stUl.textContent = "วัดไม่ได้";
+        }
+
+        // Original JKHub readiness verdict (no copied phrasing!)
+        if (verdictBox && lvTitle && lvDesc) {
+          const rx = dlMbps !== null ? dlMbps : 0;
+          let cls = "lab-verdict-box show";
+          if (dlMbps === null) {
+            cls += " tier-good";
+            lvTitle.textContent = "เช็กการตอบสนองเรียบร้อยแล้ว";
+            lvDesc.textContent = `การตอบสนอง ~${avg} ms · ความนิ่ง ${jitter} ms — เบราว์เซอร์บล็อกการวัดความเร็วรับ-ส่งภายนอก ลองเปิดผ่าน Chrome หรือ Edge เพื่อดูค่าครบทุกช่องครับ`;
+          } else if (rx >= 45 && avg <= 35 && jitter <= 12) {
+            lvTitle.textContent = "🔥 สัญญาณพร้อมลุย ลื่นสุดๆ";
+            lvDesc.textContent = "เส้นทางเชื่อมต่อดีมาก กดปุ่มติดมือ ภาพคมนิ่ง เหมาะกับการเข้าเล่นบนเบราว์เซอร์แบบยาวๆ ได้ทันที (กดปรับความละเอียดและบิตเรตได้ที่ปุ่ม ⚙ ตั้งค่า ในห้องเกม)";
+          } else if (rx >= 20 && avg <= 65 && jitter <= 25) {
+            cls += " tier-good";
+            lvTitle.textContent = "✅ เข้าเล่นผ่านเบราว์เซอร์ได้สบาย";
+            lvDesc.textContent = "ความเร็วรับ-ส่งเพียงพอสำหรับเล่นทั่วไป หากอยากให้ตอบสนองไวขึ้น แนะนำเกาะ Wi-Fi 5GHz หรือเสียบสาย LAN ก่อนเข้าห้องเกมครับ";
+          } else if (rx >= 10 || avg <= 110) {
+            cls += " tier-warn";
+            lvTitle.textContent = "⚡ เข้าเล่นได้ แต่อาจหน่วงเป็นจังหวะ";
+            lvDesc.textContent = "ในฉากขับรถเร็วหรือบู๊หนักๆ อาจรู้สึกภาพตามคำสั่งช้าลงเล็กน้อย ลองปิดแอปที่กินเน็ตอยู่ หรือลดบิตเรตในปุ่ม ⚙ ตั้งค่า ระหว่างเล่นจะช่วยให้ลื่นขึ้นมากครับ";
+          } else {
+            cls += " tier-low";
+            lvTitle.textContent = "⚠️ สัญญาณค่อนข้างไม่นิ่ง";
+            lvDesc.textContent = "แนะนำสลับมาใช้เน็ตบ้านหรือ 5G ที่มีสัญญาณแรงกว่านี้ หรือทักแชท Facebook แอดมินให้ช่วยเช็กและแนะนำค่าตั้งที่เหมาะกับเน็ตของคุณได้เลยครับ";
+          }
+          verdictBox.className = cls;
+        }
+
+        labStatus.textContent = "เช็กสัญญาณครบแล้ว";
+        labNote.textContent = "อัปเดตผลล่าสุดเรียบร้อย — กดเช็กซ้ำได้ทุกเมื่อ";
+        waveMode.textContent = "COMPLETE";
+        waveActive = false;
+        runBtn.disabled = false;
+        runBtn.textContent = "เช็กสัญญาณอีกครั้ง";
+        testing = false;
+      });
+
+      /* ----------------------------------------------------------------------
+         6. Touch Press-and-Hold Zoom for Keyboard & Mouse preview
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".hw-mini img").forEach((img) => {
+        img.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "touch") img.classList.add("zoomed");
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach((evt) => {
+          img.addEventListener(evt, () => img.classList.remove("zoomed"));
+        });
+        img.addEventListener("contextmenu", (e) => e.preventDefault());
+      });
+    })();
+  </script>
+  <script src="/xmas-snow.js?v=5"></script>
+</body>
+</html>
