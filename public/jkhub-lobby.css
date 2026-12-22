@@ -1,7 +1,7 @@
 /* ==========================================================================
-   JKHub Cloud Gaming — Production-Grade Design System (v3)
-   Font Pairing: Inter (Latin/Numbers + tabular-nums) + IBM Plex Sans Thai
-   Dark Surface Elevation + Semantic Color Tokens
+   JKHub Cloud Gaming — Production-Grade Design System
+   Font Pairing: Kanit (Thai/UI) + Chakra Petch (Numbers/Tech)
+   Matches /home and /joykeyhub typography 100%
    ========================================================================== */
 
 :root {
@@ -66,7 +66,10 @@
   display: none !important;
 }
 
-.jk-tnum {
+#jkhub-app .jk-tnum,
+#jkhub-app .jk-clock-pill,
+#jkhub-app .jk-slot-time {
+  font-family: "Chakra Petch", "Kanit", sans-serif;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
@@ -361,10 +364,10 @@
   display: block;
 }
 
-.jk-brand-title {
-  font-size: 16.5px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+#jkhub-app .jk-brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--jk-text-1);
 }
 
@@ -394,6 +397,7 @@
 }
 
 .jk-clock-pill {
+  font-family: "Chakra Petch", "Kanit", sans-serif;
   padding: 7px 13px;
   border-radius: 999px;
   background: var(--jk-s2);
@@ -550,7 +554,7 @@
 
 .jk-kpi-val {
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--jk-text-1);
 }
 
@@ -575,7 +579,7 @@
 
 .jk-admin-title {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: #ddd6fe;
 }
 
@@ -742,7 +746,7 @@
 .jk-section-title {
   margin: 0;
   font-size: 18.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.015em;
   color: #fff;
 }
@@ -912,6 +916,7 @@
 }
 
 .jk-slot-time {
+  font-family: "Chakra Petch", "Kanit", sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -920,7 +925,7 @@
 
 .jk-now-badge {
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--jk-brand);
@@ -1067,7 +1072,7 @@
 
 .jk-modal-title {
   font-size: 17.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.015em;
   color: #fff;
 }
@@ -1149,7 +1154,7 @@
   background: #113566;
   color: #fff;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   margin-bottom: 10px;
 }
@@ -1622,7 +1627,7 @@
 
 .jk-member-name {
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff;
   display: flex;
   align-items: center;
