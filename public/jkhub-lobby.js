@@ -39,13 +39,45 @@
     return { hours: n, total, effectiveRate, regularTotal, savings, bonusFreeHours, tierLabel };
   }
 
+  function getAvailableDates() {
+    if (state.data && Array.isArray(state.data.dates) && state.data.dates.length) {
+      return state.data.dates;
+    }
+    const baseMs = serverNow();
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(baseMs + 7 * 3600 * 1000 + i * 86400 * 1000);
+      return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+    });
+  }
+
+  function getThaiWeekdayShort(dateStr) {
+    const [y, m, day] = String(dateStr || "").split("-").map(Number);
+    if (!y || !m || !day) return "";
+    const names = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+    return names[new Date(Date.UTC(y, m - 1, day)).getUTCDay()] || "";
+  }
+
+  function formatDateLabel(dateStr) {
+    if (!state.data) return formatThaiDate(dateStr);
+    if (dateStr === state.data.today) return "วันนี้";
+    if (dateStr === state.data.tomorrow) return "พรุ่งนี้";
+    return `${getThaiWeekdayShort(dateStr)} ${formatThaiDate(dateStr)}`;
+  }
+
+  function getNextDateStr(dateStr) {
+    const [y, m, day] = String(dateStr || "").split("-").map(Number);
+    if (!y || !m || !day) return state.data?.tomorrow || dateStr;
+    const next = new Date(Date.UTC(y, m - 1, day + 1));
+    return `${next.getUTCFullYear()}-${pad2(next.getUTCMonth() + 1)}-${pad2(next.getUTCDate())}`;
+  }
+
   async function redeemFreeHourSlot(dateStr, hour) {
     if (!state.member) {
       showToast("กรุณาเข้าสู่ระบบสมาชิกก่อนใช้สิทธิ์ชั่วโมงฟรี", 3500);
       openMemberAuthModal("login");
       return;
     }
-    if (!confirm(`ยืนยันใช้สิทธิ์เล่นฟรี 1 ชั่วโมง ในช่วง ${dateStr === state.data.today ? "วันนี้" : "พรุ่งนี้"} ${formatHourRange(hour)}? (เข้าเล่นได้ทันที ไม่ต้องรออนุมัติ)`)) {
+    if (!confirm(`ยืนยันใช้สิทธิ์เล่นฟรี 1 ชั่วโมง ในช่วง ${formatDateLabel(dateStr)} ${formatHourRange(hour)}? (เข้าเล่นได้ทันที ไม่ต้องรออนุมัติ)`)) {
       return;
     }
     const r = await api("/redeem-free-hour", {
@@ -481,7 +513,8 @@
       if ("member" in snap) state.member = snap.member;
     }
     state.data = snap;
-    if (!state.selectedDate || (state.selectedDate !== snap.today && state.selectedDate !== snap.tomorrow)) {
+    const validDates = Array.isArray(snap.dates) && snap.dates.length ? snap.dates : [snap.today, snap.tomorrow];
+    if (!state.selectedDate || !validDates.includes(state.selectedDate)) {
       state.selectedDate = snap.today;
     }
 
@@ -600,7 +633,7 @@
     let d = b.dateStr, h = b.hour, endMs = slotEndEpochMs(d, h), endHour = (h + 1) % 24, count = 1;
     for (let step = 1; step <= 12; step++) {
       let nh = h + 1, nd = d;
-      if (nh >= 24) { nh = 0; nd = state.data.tomorrow; }
+      if (nh >= 24) { nh = 0; nd = getNextDateStr(d); }
       const next = getSlot(nd, nh);
       if (isSlotMine(next) && (next.status === "CONFIRMED" || next.status === "PLAYING")) {
         d = nd; h = nh; endMs = slotEndEpochMs(d, h); endHour = (h + 1) % 24; count++;
@@ -613,7 +646,7 @@
     if (!state.data || !state.data.bookings) return [];
     const b = getBangkokParts();
     const out = [];
-    for (const d of [state.data.today, state.data.tomorrow]) {
+    for (const d of getAvailableDates()) {
       const dayMap = state.data.bookings[d] || {};
       for (let h = 0; h < 24; h++) {
         if (d === b.dateStr && h < b.hour) continue;
@@ -627,7 +660,7 @@
   function findNextFreeSlot() {
     if (!state.data) return null;
     const b = getBangkokParts();
-    for (const d of [state.data.today, state.data.tomorrow]) {
+    for (const d of getAvailableDates()) {
       const startH = d === b.dateStr ? b.hour : 0;
       for (let h = startH; h < 24; h++) {
         if (!getSlot(d, h)) return { date: d, hour: h };
@@ -652,7 +685,7 @@
   function getPendingBookingsForAdmin() {
     if (!state.data || !state.data.bookings) return [];
     const byId = new Map();
-    for (const d of [state.data.today, state.data.tomorrow]) {
+    for (const d of getAvailableDates()) {
       const dayMap = state.data.bookings[d] || {};
       for (let h = 0; h < 24; h++) {
         const s = dayMap[String(h)];
@@ -1215,7 +1248,7 @@
 
           <div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--jk-border);font-size:13px;line-height:1.65;margin-bottom:12px;">
             <div><strong>บัญชีผู้จอง:</strong> <span style="color:#ddd6fe;font-weight:700;">${esc(displayName)}</span> ${state.member ? `<span style="color:var(--jk-text-3);">(${esc(state.member.email)})</span>` : ""}</div>
-            <div><strong>วันที่:</strong> ${dateStr === state.data.today ? "วันนี้" : "พรุ่งนี้"} (${formatThaiDate(dateStr)})</div>
+            <div><strong>วันที่:</strong> ${formatDateLabel(dateStr)} (${formatThaiDate(dateStr)})</div>
             <div><strong>ช่วงเวลา (${hours.length} ชม.):</strong> <span class="jk-tnum" style="color:#34d399;font-weight:700;">${timeLabels}</span></div>
             <div><strong>ยอดชำระ:</strong> <span class="jk-tnum" style="color:#fbbf24;font-weight:800;font-size:15px;">฿${amount}</span> ${pricing.savings > 0 ? `<span class="jk-tnum" style="margin-left:6px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">${esc(pricing.tierLabel)} · ประหยัด ฿${pricing.savings}</span>` : (qrInfo.autoApprove ? "(อนุมัติอัตโนมัติ)" : "(แนบสลิปเพื่อให้แอดมินอนุมัติ)")}</div>
             ${projectedFree > 0 ? `<div style="margin-top:6px;padding:6px 10px;border-radius:9px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:12.5px;font-weight:700;">🎁 เมื่อแอดมินอนุมัติรอบนี้ บัญชีของคุณจะได้รับสิทธิ์เล่นฟรี +${projectedFree} ชม. ทันที! (กดใช้เข้าเล่นได้เลยไม่ต้องรออนุมัติ)</div>` : ""}
@@ -1476,10 +1509,9 @@
               <input id="jk-as-custom-name" type="text" placeholder="เช่น บอล, อาร์ต">
             </div>
             <div class="jk-field">
-              <label>วันที่</label>
-              <div class="jk-tabs" style="margin-bottom:0;">
-                <button type="button" class="jk-tab-btn ${targetDate === d.today ? "active" : ""}" data-adate="${d.today}">วันนี้ (${formatThaiDate(d.today)})</button>
-                <button type="button" class="jk-tab-btn ${targetDate === d.tomorrow ? "active" : ""}" data-adate="${d.tomorrow}">พรุ่งนี้ (${formatThaiDate(d.tomorrow)})</button>
+              <label>วันที่ (จองล่วงหน้าได้ 7 วัน)</label>
+              <div class="jk-tabs" style="margin-bottom:0;flex-wrap:wrap;gap:6px;">
+                ${getAvailableDates().map((dt) => `<button type="button" class="jk-tab-btn ${targetDate === dt ? "active" : ""}" data-adate="${dt}" style="flex:0 0 auto;padding:6px 10px;">${formatDateLabel(dt)}</button>`).join("")}
               </div>
             </div>
             <div class="jk-field">
@@ -2024,13 +2056,10 @@
     const price = Number(d.settings?.pricePerHour || 0);
     const gameName = d.catalog?.defaultGameTitle || "GTA VI";
 
-    if (IS_CLOUD_MODE && d.hostOnline === false) {
-      // Show subtle standby banner without blocking booking!
-    }
-    const standbyStrip = IS_CLOUD_MODE
+    const pcPill = IS_CLOUD_MODE
       ? (d.hostOnline
-          ? `<div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.4);color:#a7f3d0;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;"><span style="width:9px;height:9px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981;flex-shrink:0;"></span><span>เครื่องเกมหลักเปิดออนไลน์พร้อมเล่นแล้ว (Cloud 24/7 Sync)</span></div>`
-          : `<div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:rgba(245,158,11,0.11);border:1px solid rgba(251,191,36,0.38);color:#fde68a;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;"><span style="width:9px;height:9px;border-radius:50%;background:#fbbf24;flex-shrink:0;"></span><span>🌙 เครื่องเกมกำลังพัก (Standby) — จองคิวและแนบสลิปล่วงหน้าได้ 24 ชม. แอดมินจะได้รับแจ้งเตือนทันทีและเปิดเครื่องให้ก่อนเวลาเล่น</span></div>`)
+          ? `<span class="jk-pc-pill on"><span class="jk-pc-dot"></span>PC พร้อมเล่น</span>`
+          : `<span class="jk-pc-pill off"><span class="jk-pc-dot"></span>PC พักอยู่ · จองล่วงหน้าได้ 7 วัน</span>`)
       : "";
 
     if (myWin) {
@@ -2038,16 +2067,18 @@
       const rangeStr = `${pad2(myWin.startHour)}:00 – ${pad2(myWin.endHour)}:00`;
       const pcOfflineForWin = IS_CLOUD_MODE && !d.hostOnline && !state.isAdmin;
       return `
-        ${standbyStrip}
         <section class="jk-hero ${pcOfflineForWin ? "pending" : "ready"}">
           <div class="jk-hero-row">
-            <div>
-              <div class="jk-pill ${pcOfflineForWin ? "amber" : "emerald"} jk-tnum">${pcOfflineForWin ? `⏳ ถึงเวลาจองของคุณแล้ว • รอแอดมินเปิดเครื่องเกม` : `● ถึงเวลาเล่นของคุณแล้ว • ${rangeStr} (${myWin.count} ชม.)`}</div>
-              <h1 class="jk-hero-h1">${pcOfflineForWin ? `คิว ${esc(gameName)} ของคุณพร้อมแล้ว!` : `พร้อมเข้าเล่น ${esc(gameName)} ได้ทันที!`}</h1>
-              <p class="jk-hero-p">เวลาคงเหลือทั้งหมด <strong id="jk-hero-remain" class="jk-tnum" style="color:${pcOfflineForWin ? "#fbbf24" : "#34d399"};font-size:15px;">${remainStr}</strong> น. (เล่นต่อเนื่องไม่ตัดจนครบ ${pad2(myWin.endHour)}:00 น.)</p>
+            <div class="jk-hero-main">
+              <div class="jk-hero-badges">
+                <span class="jk-pill ${pcOfflineForWin ? "amber" : "emerald"} jk-tnum">${pcOfflineForWin ? "ถึงเวลาจองของคุณแล้ว · รอเปิดเครื่อง" : `● ถึงเวลาเล่น · ${rangeStr} (${myWin.count} ชม.)`}</span>
+                ${pcPill}
+              </div>
+              <h1 class="jk-hero-h1">${pcOfflineForWin ? `คิว ${esc(gameName)} พร้อมแล้ว` : `เข้าเล่น ${esc(gameName)} ได้ทันที`}</h1>
+              <p class="jk-hero-p">เวลาคงเหลือ <strong id="jk-hero-remain" class="jk-tnum" style="color:${pcOfflineForWin ? "#fbbf24" : "#34d399"};">${remainStr}</strong> น. (ต่อเนื่องจน ${pad2(myWin.endHour)}:00 น.)</p>
             </div>
             <div class="jk-hero-cta">
-              <button id="jk-btn-play-now" class="jk-btn-play" type="button" ${pcOfflineForWin ? `style="opacity:0.85;"` : ""}>${pcOfflineForWin ? "↻ เช็กสถานะเครื่องเกม" : "▶ กดเข้าเล่นเกมเลย"}</button>
+              <button id="jk-btn-play-now" class="jk-btn-play" type="button">${pcOfflineForWin ? "↻ เช็กสถานะเครื่อง" : "▶ เข้าเล่นเกมเลย"}</button>
             </div>
           </div>
         </section>
@@ -2057,16 +2088,18 @@
     const myPending = myUpcoming.find((x) => x.status === "PENDING");
     if (myPending) {
       return `
-        ${standbyStrip}
         <section class="jk-hero pending">
           <div class="jk-hero-row">
-            <div>
-              <div class="jk-pill amber">⏳ ส่งสลิปแล้ว • รอแอดมินตรวจสอบ</div>
-              <h1 class="jk-hero-h1 jk-tnum">คิวของคุณ: ${myPending.date === d.today ? "วันนี้" : "พรุ่งนี้"} ${formatHourRange(myPending.hour)}</h1>
-              <p class="jk-hero-p">เมื่อแอดมินกดอนุมัติ ปุ่ม "เข้าเล่นเกมเลย" จะปรากฏทันทีและระบบจะแจ้งเตือนก่อนถึงคิว 10 นาที</p>
+            <div class="jk-hero-main">
+              <div class="jk-hero-badges">
+                <span class="jk-pill amber">⏳ ส่งสลิปแล้ว · รอตรวจสอบ</span>
+                ${pcPill}
+              </div>
+              <h1 class="jk-hero-h1">คิวของคุณ: ${formatDateLabel(myPending.date)} <span class="jk-tnum">${formatHourRange(myPending.hour)}</span></h1>
+              <p class="jk-hero-p">เมื่ออนุมัติแล้ว ปุ่มเข้าเล่นเกมจะเปิดให้ทันที พร้อมแจ้งเตือนก่อนถึงคิว</p>
             </div>
             <div class="jk-hero-cta">
-              <button id="jk-btn-cancel-mine" class="jk-btn-danger" data-bid="${esc(myPending.bookingId)}" type="button">ยกเลิกการจอง</button>
+              <button id="jk-btn-cancel-mine" class="jk-btn-danger" data-bid="${esc(myPending.bookingId)}" type="button">ยกเลิกคิวนี้</button>
             </div>
           </div>
         </section>
@@ -2075,17 +2108,19 @@
 
     if (!curSlot) {
       return `
-        ${standbyStrip}
         <section class="jk-hero ready">
           <div class="jk-hero-row">
-            <div>
-              <div class="jk-pill emerald jk-tnum">● Available Now • ชั่วโมงนี้ว่าง (${formatHourRange(b.hour)})</div>
-              <h1 class="jk-hero-h1">เข้าเล่น ${esc(gameName)} ชั่วโมงนี้ได้เลย • <span class="jk-tnum" style="color:#34d399;">${price > 0 ? `฿${price}/ชม.` : "ฟรี"}</span></h1>
-              <p class="jk-hero-p">${esc(d.settings?.notice || "")}</p>
+            <div class="jk-hero-main">
+              <div class="jk-hero-badges">
+                <span class="jk-pill emerald jk-tnum">● ว่างตอนนี้ · ${formatHourRange(b.hour)}</span>
+                ${pcPill}
+              </div>
+              <h1 class="jk-hero-h1">จองคิว ${esc(gameName)} <span class="jk-tnum jk-hero-price">${price > 0 ? `฿${price}/ชม.` : "ฟรี"}</span></h1>
+              <p class="jk-hero-p">เลือกชั่วโมงว่างด้านล่าง · จองล่วงหน้าได้สูงสุด <strong>7 วัน</strong> · 6 ชม. <strong>฿${calculatePackagePrice(6, price).total}</strong> · 10 ชม. <strong>฿${calculatePackagePrice(10, price).total} + ฟรี 1 ชม.</strong></p>
             </div>
             <div class="jk-hero-cta">
-              <button id="jk-btn-book-now" class="jk-btn-play" type="button">⚡ จองและเข้าเล่นชั่วโมงนี้ (${price > 0 ? `฿${price}` : "ฟรี"})</button>
-              ${state.isAdmin ? `<button id="jk-btn-admin-play" class="jk-btn-primary" type="button">▶ เข้าเล่นทันที (Admin)</button>` : ""}
+              <button id="jk-btn-book-now" class="jk-btn-play" type="button">⚡ จองชั่วโมงนี้ (${price > 0 ? `฿${price}` : "ฟรี"})</button>
+              ${state.isAdmin ? `<button id="jk-btn-admin-play" class="jk-btn-primary" type="button">▶ เล่นทันที (Admin)</button>` : ""}
             </div>
           </div>
         </section>
@@ -2094,17 +2129,19 @@
 
     const nextFree = findNextFreeSlot();
     return `
-      ${standbyStrip}
       <section class="jk-hero busy">
         <div class="jk-hero-row">
-          <div>
-            <div class="jk-pill rose jk-tnum">● Occupied • ชั่วโมงนี้กำลังมีผู้เล่นใช้งาน (${formatHourRange(b.hour)})</div>
-            <h1 class="jk-hero-h1">${nextFree ? `ชั่วโมงว่างถัดไป: ${nextFree.date === d.today ? "วันนี้" : "พรุ่งนี้"} <span class="jk-tnum" style="color:#34d399;">${formatHourRange(nextFree.hour)}</span>` : "คิววันนี้และพรุ่งนี้เต็มทั้งหมด"}</h1>
-            <p class="jk-hero-p">เลือกจองชั่วโมงว่าง (สีเขียว) ล่วงหน้าได้เลย ระบบจะแจ้งเตือนทางอีเมลและหน้าเว็บก่อนถึงคิว 10 นาที</p>
+          <div class="jk-hero-main">
+            <div class="jk-hero-badges">
+              <span class="jk-pill rose jk-tnum">● กำลังมีผู้เล่น · ${formatHourRange(b.hour)}</span>
+              ${pcPill}
+            </div>
+            <h1 class="jk-hero-h1">${nextFree ? `ว่างถัดไป ${formatDateLabel(nextFree.date)} <span class="jk-tnum" style="color:#34d399;">${formatHourRange(nextFree.hour)}</span>` : "คิว 7 วันนี้เต็มทั้งหมด"}</h1>
+            <p class="jk-hero-p">เลือกจองล่วงหน้าได้สูงสุด <strong>7 วัน</strong> จากแถบวันที่ด้านล่าง</p>
           </div>
           <div class="jk-hero-cta">
-            ${nextFree ? `<button id="jk-btn-book-next" class="jk-btn-primary jk-tnum" data-date="${nextFree.date}" data-hour="${nextFree.hour}" type="button">จองชั่วโมงว่างถัดไป (${pad2(nextFree.hour)}:00)</button>` : ""}
-            ${state.isAdmin ? `<button id="jk-btn-admin-play" class="jk-btn" type="button">▶ เข้าเล่น (Admin)</button>` : ""}
+            ${nextFree ? `<button id="jk-btn-book-next" class="jk-btn-primary jk-tnum" data-date="${nextFree.date}" data-hour="${nextFree.hour}" type="button">จอง ${pad2(nextFree.hour)}:00 น.</button>` : ""}
+            ${state.isAdmin ? `<button id="jk-btn-admin-play" class="jk-btn" type="button">▶ เล่น (Admin)</button>` : ""}
           </div>
         </div>
       </section>
@@ -2216,10 +2253,10 @@
     const d = state.data;
     if (!d) return "";
     const b = getBangkokParts();
-    const curDate = state.selectedDate || d.today;
+    const dates = getAvailableDates();
+    const curDate = dates.includes(state.selectedDate) ? state.selectedDate : d.today;
     const price = Number(d.settings?.pricePerHour || 0);
     const stats = getDayStats(curDate);
-    const nextFree = findNextFreeSlot();
     const cells = [];
 
     for (let h = 0; h < 24; h++) {
@@ -2229,95 +2266,92 @@
       const isSelected = state.selectedHours.includes(h);
 
       let cls = "free";
-      let statusText = "● ว่าง";
-      let subText = "กดเพื่อจองชั่วโมงนี้";
+      let statusText = "ว่าง";
       let rightBadge = price > 0 ? `<span class="jk-price-badge jk-tnum">฿${price}</span>` : `<span class="jk-price-badge">ฟรี</span>`;
 
       if (isNow) rightBadge = `<span class="jk-now-badge">ตอนนี้</span>`;
 
       if (isPast) {
         cls = "past";
-        statusText = "เลยเวลาแล้ว";
-        subText = slot ? esc(slot.playerName) : "—";
+        statusText = "เลยเวลา";
         rightBadge = "";
       } else if (slot) {
         const mine = isSlotMine(slot);
         if (mine && (slot.status === "CONFIRMED" || slot.status === "PLAYING")) {
           cls = "mine";
-          statusText = isNow ? "▶ เข้าเล่นได้เลย!" : "★ คิวของคุณแล้ว";
-          subText = isNow ? "คลิกเพื่อเข้าสตรีมเกม" : `จองแล้ว · ${esc(slot.playerName)}`;
+          statusText = isNow ? "▶ เข้าเล่นเลย" : "★ คิวของคุณ";
+          rightBadge = "";
         } else if (slot.status === "PENDING") {
           cls = "pending";
-          statusText = mine ? "⏳ รอตรวจสลิป (คุณ)" : "⏳ รอตรวจสลิป";
-          subText = esc(slot.playerName);
+          statusText = mine ? "รอตรวจสลิป" : "รอตรวจสอบ";
+          rightBadge = state.isAdmin ? `<span class="jk-slot-owner">${esc(slot.playerName)}</span>` : "";
         } else {
           cls = "booked";
-          statusText = slot.status === "PLAYING" ? "● กำลังเล่นอยู่" : "🔒 จองแล้ว";
-          subText = state.isAdmin ? `${esc(slot.playerName)} (คลิกเคลียร์)` : `ผู้เล่น · ${esc(slot.playerName)}`;
+          statusText = slot.status === "PLAYING" ? "กำลังเล่น" : "จองแล้ว";
+          rightBadge = `<span class="jk-slot-owner">${esc(slot.playerName)}</span>`;
         }
       } else if (isSelected) {
         cls = "free selected";
-        statusText = "✓ เลือกชั่วโมงนี้แล้ว";
-        subText = "กดซ้ำเพื่อยกเลิก";
+        statusText = "✓ เลือกแล้ว";
+        rightBadge = price > 0 ? `<span class="jk-price-badge jk-tnum sel">฿${price}</span>` : "";
       }
 
       cells.push(`
-        <div class="jk-slot ${cls} ${isNow ? "is-now" : ""}" data-hour="${h}" data-state="${cls.split(" ")[0]}">
+        <button type="button" class="jk-slot ${cls} ${isNow ? "is-now" : ""}" data-hour="${h}" data-state="${cls.split(" ")[0]}">
           <div class="jk-slot-top">
-            <span class="jk-slot-time jk-tnum">${pad2(h)}:00–${pad2((h + 1) % 24)}:00</span>
+            <span class="jk-slot-time jk-tnum">${pad2(h)}:00</span>
+            <span class="jk-slot-end jk-tnum">– ${pad2((h + 1) % 24)}:00</span>
             ${rightBadge}
           </div>
-          <div class="jk-slot-status">${statusText}</div>
-          <div class="jk-slot-sub">${subText}</div>
-        </div>
+          <div class="jk-slot-status">
+            <span class="jk-st-dot"></span>
+            <span>${statusText}</span>
+          </div>
+        </button>
       `);
     }
 
+    const dayTabsHtml = dates.map((dt) => {
+      const ds = getDayStats(dt);
+      const isToday = dt === d.today;
+      const isTomorrow = dt === d.tomorrow;
+      const topLbl = isToday ? "วันนี้" : isTomorrow ? "พรุ่งนี้" : getThaiWeekdayShort(dt);
+      return `
+        <button class="jk-day-pill ${curDate === dt ? "active" : ""}" data-tab-date="${dt}" type="button">
+          <span class="jk-dp-top">${topLbl}</span>
+          <span class="jk-dp-date jk-tnum">${formatThaiDate(dt)}</span>
+          <span class="jk-dp-free jk-tnum ${ds.free === 0 ? "full" : ""}">${ds.free > 0 ? `ว่าง ${ds.free}` : "เต็ม"}</span>
+        </button>
+      `;
+    }).join("");
+
     return `
-      <div class="jk-kpi-row">
-        <div class="jk-kpi">
-          <div class="jk-kpi-label">ชั่วโมงว่างที่เลือกได้ (${curDate === d.today ? "วันนี้" : "พรุ่งนี้"})</div>
-          <div class="jk-kpi-val jk-tnum" style="color:var(--jk-emerald-hi);">${stats.free} ชั่วโมง</div>
-        </div>
-        <div class="jk-kpi">
-          <div class="jk-kpi-label">ชั่วโมงที่ถูกจอง / กำลังเล่น</div>
-          <div class="jk-kpi-val jk-tnum" style="color:var(--jk-rose-hi);">${stats.booked} ชั่วโมง</div>
-        </div>
-        <div class="jk-kpi">
-          <div class="jk-kpi-label">ชั่วโมงว่างถัดไป</div>
-          <div class="jk-kpi-val jk-tnum" style="color:#93c5fd;">${nextFree ? `${nextFree.date === d.today ? "วันนี้" : "พรุ่งนี้"} ${pad2(nextFree.hour)}:00 น.` : "เต็มชั่วคราว"}</div>
-        </div>
-        <div class="jk-kpi">
-          <div class="jk-kpi-label">อัตราค่าบริการ</div>
-          <div class="jk-kpi-val jk-tnum">${price > 0 ? `฿${price} / ชั่วโมง` : "เปิดทดลองฟรี"}</div>
-        </div>
-      </div>
-
       <section class="jk-board">
-        <div class="jk-section-bar">
+        <div class="jk-board-head">
           <div>
-            <h2 class="jk-section-title">ตารางเวลา 24 ชั่วโมง (24-Hour Schedule)</h2>
-            <div class="jk-section-sub">เลือกช่วงเวลาสีเขียวได้หลายชั่วโมงติดกัน — ระบบต่อเวลาให้อัตโนมัติไม่เด้งออกระหว่างชั่วโมง</div>
+            <h2 class="jk-section-title">เลือกวันและเวลาที่ต้องการเล่น</h2>
+            <div class="jk-section-sub jk-tnum">${formatDateLabel(curDate)} (${formatThaiDate(curDate)}) · ว่าง <b style="color:#34d399;">${stats.free}</b> ชม. · จองแล้ว <b style="color:#fb7185;">${stats.booked}</b> ชม.</div>
           </div>
-          <div class="jk-date-tabs">
-            <button class="jk-date-tab ${curDate === d.today ? "active" : ""}" data-tab-date="${d.today}" type="button">วันนี้ (${formatThaiDate(d.today)})</button>
-            <button class="jk-date-tab ${curDate === d.tomorrow ? "active" : ""}" data-tab-date="${d.tomorrow}" type="button">พรุ่งนี้ (${formatThaiDate(d.tomorrow)})</button>
+          <div class="jk-legend">
+            <span class="jk-leg-item"><span class="jk-leg-dot free"></span>ว่าง</span>
+            <span class="jk-leg-item"><span class="jk-leg-dot mine"></span>คิวของคุณ</span>
+            <span class="jk-leg-item"><span class="jk-leg-dot pending"></span>รอตรวจ</span>
+            <span class="jk-leg-item"><span class="jk-leg-dot booked"></span>จองแล้ว</span>
+            <span class="jk-leg-item"><span class="jk-leg-dot past"></span>เลยเวลา</span>
           </div>
         </div>
 
-        <div class="jk-legend">
-          <span class="jk-leg-item"><span class="jk-leg-dot free"></span>ว่าง (Available)</span>
-          <span class="jk-leg-item"><span class="jk-leg-dot mine"></span>คิวของคุณ (Your Slot)</span>
-          <span class="jk-leg-item"><span class="jk-leg-dot pending"></span>รอตรวจสลิป (Pending)</span>
-          <span class="jk-leg-item"><span class="jk-leg-dot booked"></span>จองแล้ว / กำลังเล่น (Booked)</span>
-          <span class="jk-leg-item"><span class="jk-leg-dot past"></span>เลยเวลาแล้ว (Past)</span>
+        <div class="jk-day-strip" role="tablist" aria-label="เลือกวันจองล่วงหน้า 7 วัน">
+          ${dayTabsHtml}
         </div>
 
-        <div class="jk-promo-strip jk-tnum">
-          <span class="jk-promo-pill">1–5 ชม. <b>฿${price}/ชม.</b></span>
-          <span class="jk-promo-pill save">6 ชม. <b>฿${calculatePackagePrice(6, price).total}</b> (฿${calculatePackagePrice(6, price).effectiveRate}/ชม.)</span>
-          <span class="jk-promo-pill best">10 ชม. <b>฿${calculatePackagePrice(10, price).total}</b> (฿${calculatePackagePrice(10, price).effectiveRate}/ชม. + ฟรี 1 ชม.!)</span>
-          ${state.member ? `<span class="jk-promo-pill pass">🎫 สะสม <b>${Number(state.member.loyaltyHours || 0)}/10</b> ชม.${Number(state.member.freeHours || 0) > 0 ? ` · 🎁 เล่นฟรีได้ <b>${Number(state.member.freeHours)}</b> ชม. (กดเลือก 1 ชม. แล้วใช้ทันที)` : ""}</span>` : ""}
+        <div class="jk-promo-bar jk-tnum">
+          <div class="jk-promo-items">
+            <span class="jk-pp">1–5 ชม. <b>฿${price}/ชม.</b></span>
+            <span class="jk-pp save">6 ชม. <b>฿${calculatePackagePrice(6, price).total}</b></span>
+            <span class="jk-pp best">10 ชม. <b>฿${calculatePackagePrice(10, price).total} + ฟรี 1 ชม.</b></span>
+          </div>
+          ${state.member ? `<span class="jk-pp pass">🎫 สะสม <b>${Number(state.member.loyaltyHours || 0)}/10</b> ชม.${Number(state.member.freeHours || 0) > 0 ? ` · 🎁 ฟรี <b>${Number(state.member.freeHours)}</b> ชม.` : ""}</span>` : ""}
         </div>
 
         <div class="jk-slot-grid">${cells.join("")}</div>
@@ -2331,14 +2365,14 @@
         <div class="jk-jkh-teaser-left">
           <img class="jk-jkh-teaser-thumb" src="/assets/jkh-no-controller.jpg" alt="JoyKeyHub ไม่ต้องมีจอยก็เล่นได้" loading="lazy">
           <div>
-            <div class="jk-jkh-teaser-tag">✦ โปรแกรมเฉพาะของทางร้าน · PC คีย์บอร์ด + เมาส์ & ซับไทย</div>
-            <h3 class="jk-jkh-teaser-h3">ไม่ต้องมีจอยก็เล่นได้ + ซับไทย + โหมดจับภาพปุ่ม [F6]</h3>
-            <p class="jk-jkh-teaser-p">สำหรับผู้เล่นคอมพิวเตอร์ ดูคู่มือ ผังปุ่มทั้งหมด ฟีเจอร์ใหม่ล่าสุด และดาวน์โหลด JoyKeyHub v1.0.5 ฟรี</p>
+            <div class="jk-jkh-teaser-tag">JoyKeyHub · ฟรีสำหรับลูกค้า</div>
+            <h3 class="jk-jkh-teaser-h3">เล่นด้วยคีย์บอร์ด + เมาส์ได้ ไม่ต้องมีจอย</h3>
+            <p class="jk-jkh-teaser-p">พร้อมโหมดขับรถ [F2] · โหมดจับตัวอักษร [F6] · ผังปุ่มโปร่งใส [F8]</p>
           </div>
         </div>
         <div class="jk-jkh-teaser-actions">
-          <a class="jk-teaser-primary" href="/joykeyhub.html">ดูรายละเอียดโปรแกรม →</a>
-          <a id="jk-teaser-dl" class="jk-teaser-dl" href="/api/jkhub/download/JoyKeyHub.exe" download="JoyKeyHub.exe">⬇ โหลดฟรี (71 MB)</a>
+          <a class="jk-teaser-primary" href="${JOYKEYHUB_URL}">ดูรายละเอียด →</a>
+          <a id="jk-teaser-dl" class="jk-teaser-dl" href="/api/jkhub/download/JoyKeyHub.exe" download="JoyKeyHub.exe">⬇ โหลดฟรี</a>
         </div>
       </section>
     `;

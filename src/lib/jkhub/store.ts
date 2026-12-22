@@ -461,12 +461,13 @@ export async function buildSnapshot(
   const now = Date.now();
   const today = getDateStrOffset(0, now);
   const tomorrow = getDateStrOffset(1, now);
+  const dates = Array.from({ length: 7 }, (_, i) => getDateStrOffset(i, now));
   const isAdmin = !!adminObj;
 
   const cleanBookings: Record<string, Record<string, Partial<BookingSlot>>> = {};
   const pendingMap = new Map<string, PendingBookingSummary>();
 
-  for (const d of [today, tomorrow]) {
+  for (const d of dates) {
     const dayMap = bookings[d] || {};
     cleanBookings[d] = {};
     for (const hKey of Object.keys(dayMap)) {
@@ -526,6 +527,8 @@ export async function buildSnapshot(
     serverTime: now,
     today,
     tomorrow,
+    dates,
+    maxBookingDays: 7,
     currentHour: getBangkokParts(now).hour,
     onlineClients: 1,
     hostOnline: hostStatus.online,

@@ -1878,3 +1878,426 @@
   color: rgba(235, 248, 255, 0.95);
   filter: drop-shadow(0 0 4px rgba(186, 230, 253, 0.58));
 }
+
+/* ==========================================================================
+   Clean & Minimalist Schedule Redesign (v4) + 7-Day Selector Strip
+   ========================================================================== */
+#jkhub-app .jk-wrap {
+  max-width: 1120px;
+  padding: 20px 20px 44px;
+}
+
+/* Compact Unified Hero */
+#jkhub-app .jk-hero {
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(13, 20, 38, 0.88), rgba(9, 13, 27, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+}
+#jkhub-app .jk-hero.ready {
+  background:
+    radial-gradient(600px 220px at 0% 0%, rgba(16, 185, 129, 0.14), transparent 65%),
+    linear-gradient(135deg, rgba(11, 18, 34, 0.92), rgba(8, 12, 24, 0.95));
+  border-color: rgba(52, 211, 153, 0.24);
+}
+#jkhub-app .jk-hero.pending {
+  background:
+    radial-gradient(600px 220px at 0% 0%, rgba(245, 158, 11, 0.14), transparent 65%),
+    linear-gradient(135deg, rgba(14, 18, 32, 0.92), rgba(8, 12, 24, 0.95));
+  border-color: rgba(251, 191, 36, 0.28);
+}
+#jkhub-app .jk-hero.busy {
+  background:
+    radial-gradient(600px 220px at 0% 0%, rgba(244, 63, 94, 0.12), transparent 65%),
+    linear-gradient(135deg, rgba(14, 18, 32, 0.92), rgba(8, 12, 24, 0.95));
+  border-color: rgba(244, 63, 94, 0.24);
+}
+#jkhub-app .jk-hero-main {
+  min-width: 0;
+}
+#jkhub-app .jk-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#jkhub-app .jk-hero-h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+#jkhub-app .jk-hero-price {
+  color: #34d399;
+  font-weight: 700;
+  margin-left: 6px;
+}
+#jkhub-app .jk-hero-p {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 300;
+  color: #a7b8d4;
+}
+#jkhub-app .jk-hero-p strong {
+  color: #f8fafc;
+  font-weight: 500;
+}
+
+#jkhub-app .jk-pc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+}
+#jkhub-app .jk-pc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+#jkhub-app .jk-pc-pill.on {
+  color: #a7f3d0;
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+}
+#jkhub-app .jk-pc-pill.on .jk-pc-dot {
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+#jkhub-app .jk-pc-pill.off {
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.32);
+  background: rgba(245, 158, 11, 0.09);
+}
+#jkhub-app .jk-pc-pill.off .jk-pc-dot {
+  background: #fbbf24;
+}
+
+/* Main Clean Board */
+#jkhub-app .jk-board {
+  padding: 22px 22px 24px;
+  border-radius: 22px;
+  background: rgba(9, 14, 27, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.35);
+}
+
+#jkhub-app .jk-board-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+#jkhub-app .jk-section-title {
+  margin: 0 0 3px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+#jkhub-app .jk-section-sub {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+#jkhub-app .jk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+#jkhub-app .jk-leg-item {
+  font-size: 12px;
+  color: #94a3b8;
+  gap: 6px;
+}
+
+/* 7-Day Horizontal Selector Strip */
+#jkhub-app .jk-day-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#jkhub-app .jk-day-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease;
+}
+#jkhub-app .jk-day-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(148, 163, 184, 0.34);
+  transform: translateY(-1px);
+}
+#jkhub-app .jk-day-pill.active {
+  background: linear-gradient(145deg, rgba(34, 211, 238, 0.16), rgba(99, 102, 241, 0.18));
+  border-color: rgba(34, 211, 238, 0.65);
+  box-shadow: 0 8px 20px rgba(34, 211, 238, 0.14);
+  color: #ffffff;
+}
+#jkhub-app .jk-dp-top {
+  font-size: 12px;
+  font-weight: 500;
+  color: inherit;
+  line-height: 1.2;
+}
+#jkhub-app .jk-day-pill.active .jk-dp-top {
+  color: #67e8f9;
+  font-weight: 600;
+}
+#jkhub-app .jk-dp-date {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+#jkhub-app .jk-dp-free {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #34d399;
+}
+#jkhub-app .jk-dp-free.full {
+  color: #fb7185;
+}
+
+/* Slim Unified Pricing Bar */
+#jkhub-app .jk-promo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+#jkhub-app .jk-promo-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#jkhub-app .jk-pp {
+  font-size: 12px;
+  font-weight: 400;
+  color: #94a3b8;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+#jkhub-app .jk-pp b { color: #f8fafc; font-weight: 700; }
+#jkhub-app .jk-pp.save { color: #a7f3d0; background: rgba(16, 185, 129, 0.1); border-color: rgba(52, 211, 153, 0.28); }
+#jkhub-app .jk-pp.save b { color: #34d399; }
+#jkhub-app .jk-pp.best { color: #bae6fd; background: rgba(34, 211, 238, 0.1); border-color: rgba(34, 211, 238, 0.3); }
+#jkhub-app .jk-pp.best b { color: #22d3ee; }
+#jkhub-app .jk-pp.pass { color: #fde68a; background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.34); }
+#jkhub-app .jk-pp.pass b { color: #fbbf24; }
+
+/* Ultra-Clean 24h Slot Grid */
+#jkhub-app .jk-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#jkhub-app .jk-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  min-height: 76px;
+  border-radius: 14px;
+  text-align: left;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+#jkhub-app .jk-slot-top {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  width: 100%;
+}
+#jkhub-app .jk-slot-time {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+#jkhub-app .jk-slot-end {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  margin-right: auto;
+}
+#jkhub-app .jk-slot-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+#jkhub-app .jk-st-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  flex-shrink: 0;
+}
+#jkhub-app .jk-price-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+#jkhub-app .jk-price-badge.sel {
+  color: #022c22;
+  background: #34d399;
+  border-color: #34d399;
+}
+#jkhub-app .jk-slot-owner {
+  font-size: 11px;
+  color: #cbd5e1;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Slot Semantic States (Calm, crisp, scannable!) */
+#jkhub-app .jk-slot.free {
+  background: rgba(16, 185, 129, 0.045);
+  border-color: rgba(52, 211, 153, 0.2);
+}
+#jkhub-app .jk-slot.free .jk-st-dot { background: #10b981; }
+#jkhub-app .jk-slot.free .jk-slot-status { color: #6ee7b7; }
+#jkhub-app .jk-slot.free:hover {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.58);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(16, 185, 129, 0.14);
+}
+#jkhub-app .jk-slot.free.selected {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.2));
+  border-color: #34d399;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 10px 24px rgba(16, 185, 129, 0.2);
+}
+#jkhub-app .jk-slot.free.selected .jk-slot-status { color: #ecfdf5; font-weight: 600; }
+#jkhub-app .jk-slot.mine {
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(167, 139, 250, 0.45);
+}
+#jkhub-app .jk-slot.mine .jk-st-dot { background: #a78bfa; }
+#jkhub-app .jk-slot.mine .jk-slot-status { color: #ddd6fe; }
+#jkhub-app .jk-slot.pending {
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(251, 191, 36, 0.34);
+}
+#jkhub-app .jk-slot.pending .jk-st-dot { background: #fbbf24; }
+#jkhub-app .jk-slot.pending .jk-slot-status { color: #fde68a; }
+#jkhub-app .jk-slot.booked {
+  background: rgba(244, 63, 94, 0.075);
+  border-color: rgba(244, 63, 94, 0.22);
+  cursor: default;
+}
+#jkhub-app .jk-slot.booked .jk-st-dot { background: #f43f5e; }
+#jkhub-app .jk-slot.booked .jk-slot-status { color: #fda4af; }
+#jkhub-app .jk-slot.past {
+  background: rgba(15, 23, 42, 0.28);
+  border-color: rgba(148, 163, 184, 0.07);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#jkhub-app .jk-slot.past .jk-st-dot { background: #475569; }
+#jkhub-app .jk-slot.is-now {
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.65);
+}
+
+/* Slim Teaser Footer Card */
+#jkhub-app .jk-jkh-teaser {
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: rgba(11, 17, 32, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 920px) {
+  #jkhub-app .jk-slot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #jkhub-app .jk-day-strip {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  #jkhub-app .jk-day-strip::-webkit-scrollbar { display: none; }
+  #jkhub-app .jk-day-pill {
+    flex: 0 0 92px;
+  }
+}
+
+@media (max-width: 580px) {
+  #jkhub-app .jk-wrap {
+    padding: 14px 12px 36px;
+  }
+  #jkhub-app .jk-hero {
+    padding: 16px;
+  }
+  #jkhub-app .jk-board {
+    padding: 16px 12px;
+    border-radius: 18px;
+  }
+  #jkhub-app .jk-slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #jkhub-app .jk-slot {
+    padding: 11px 12px;
+    min-height: 68px;
+  }
+  #jkhub-app .jk-slot-time {
+    font-size: 15px;
+  }
+  #jkhub-app .jk-slot-end {
+    font-size: 11px;
+  }
+  #jkhub-app .jk-day-pill {
+    flex: 0 0 82px;
+    padding: 8px 6px;
+  }
+}

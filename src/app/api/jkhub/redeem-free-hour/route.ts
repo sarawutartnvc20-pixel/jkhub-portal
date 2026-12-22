@@ -57,9 +57,12 @@ export async function POST(req: Request) {
 
     const dateStr = String(body.date || "");
     const today = getDateStrOffset(0);
-    const tomorrow = getDateStrOffset(1);
-    if (dateStr !== today && dateStr !== tomorrow) {
-      return NextResponse.json({ ok: false, message: "วันที่ไม่ถูกต้อง" }, { status: 400 });
+    const allowedDates = Array.from({ length: 7 }, (_, i) => getDateStrOffset(i));
+    if (!allowedDates.includes(dateStr)) {
+      return NextResponse.json(
+        { ok: false, message: "จองล่วงหน้าได้สูงสุด 7 วันนับจากวันนี้" },
+        { status: 400 }
+      );
     }
 
     const hour = Number(body.hour);
