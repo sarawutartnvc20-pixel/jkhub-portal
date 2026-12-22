@@ -513,4 +513,91 @@
       }
     });
   }
+
+  /* 6. Animated Mouse Cursor & Click Ripple for Setup Steps 01–04 */
+  const cursorDemos = Array.from(document.querySelectorAll("[data-cursor-demo]"));
+  if (cursorDemos.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const CURSOR_SVG =
+      '<svg class="step-cursor" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M5 3l14 10-6.5 1.3L16 21l-2.6 1.2-3.5-6.6L5 20V3z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>' +
+      "</svg>";
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    cursorDemos.forEach((box, boxIdx) => {
+      const targets = Array.from(box.querySelectorAll("[data-step-target]")).sort(
+        (a, b) => Number(a.dataset.stepTarget || 0) - Number(b.dataset.stepTarget || 0)
+      );
+      if (!targets.length) return;
+
+      const wrap = document.createElement("div");
+      wrap.innerHTML = CURSOR_SVG;
+      const cursor = wrap.firstChild;
+      const ripple = document.createElement("span");
+      ripple.className = "step-cursor-ripple";
+      box.appendChild(ripple);
+      box.appendChild(cursor);
+
+      let running = true;
+      const moveCursorTo = (x, y, scale, instant) => {
+        cursor.classList.toggle("pressing", Boolean(instant));
+        cursor.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      };
+
+      const fireRipple = (x, y, color) => {
+        ripple.className = "step-cursor-ripple " + (color || "cyan");
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        void ripple.offsetWidth;
+        ripple.classList.add("pop");
+      };
+
+      const runLoop = async () => {
+        await sleep(300 + boxIdx * 420);
+        while (running) {
+          const bw = box.clientWidth;
+          const bh = box.clientHeight;
+          if (!bw || !bh) {
+            await sleep(500);
+            continue;
+          }
+          // Start near bottom-right corner
+          cursor.style.opacity = "0";
+          moveCursorTo(bw - 34, bh - 24, 1, true);
+          await sleep(160);
+          cursor.style.opacity = "1";
+
+          for (const el of targets) {
+            const br = box.getBoundingClientRect();
+            const tr = el.getBoundingClientRect();
+            const tx = tr.left - br.left + Math.min(tr.width * 0.56, tr.width - 14);
+            const ty = tr.top - br.top + tr.height * 0.52;
+
+            // Glide cursor onto target
+            moveCursorTo(tx, ty, 1, false);
+            await sleep(720);
+            el.classList.add("step-hover");
+
+            // Click press down!
+            moveCursorTo(tx, ty + 2, 0.78, true);
+            el.classList.add("step-pressed");
+            fireRipple(tx, ty, el.dataset.ripple || "cyan");
+            await sleep(220);
+
+            // Release click
+            moveCursorTo(tx, ty, 1, true);
+            await sleep(200);
+            el.classList.remove("step-pressed", "step-hover");
+            await sleep(360);
+          }
+
+          await sleep(950);
+          cursor.style.opacity = "0";
+          await sleep(520);
+        }
+      };
+
+      runLoop();
+    });
+  }
 })();

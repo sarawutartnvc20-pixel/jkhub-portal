@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Kanit:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/joykeyhub.css?v=5">
+  <link rel="stylesheet" href="/joykeyhub.css?v=6">
 </head>
 <body>
 
@@ -294,11 +294,11 @@
             <p>กดปุ่มดาวน์โหลดด้านบนแล้วดับเบิลคลิกเปิดไฟล์ หาก Windows แสดงหน้าต่างเตือนสีฟ้า (SmartScreen) เพราะเป็นโปรแกรมที่ทางร้านพัฒนาเอง ให้คลิก <strong>More info (ข้อมูลเพิ่มเติม)</strong> แล้วกด <strong>Run anyway (เรียกใช้ต่อไป)</strong></p>
           </div>
           <div class="step-mock">
-            <div class="mock-win smartscreen">
+            <div class="mock-win smartscreen" data-cursor-demo="step1">
               <div class="mock-win-title">Windows protected your PC</div>
-              <div class="mock-win-sub">Microsoft Defender SmartScreen prevented an unrecognized app from starting.<br><u style="color:#fde047;font-weight:500;">More info (ข้อมูลเพิ่มเติม)</u></div>
+              <div class="mock-win-sub">Microsoft Defender SmartScreen prevented an unrecognized app from starting.<br><u class="step-link-target" data-step-target="1" data-ripple="gold" style="color:#fde047;font-weight:500;">More info (ข้อมูลเพิ่มเติม)</u></div>
               <div class="mock-win-actions">
-                <span class="mock-btn-hi">Run anyway (เรียกใช้ต่อไป)</span>
+                <span class="mock-btn-hi" data-step-target="2" data-ripple="gold">Run anyway (เรียกใช้ต่อไป)</span>
                 <span class="mock-btn-dim">Don't run</span>
               </div>
             </div>
@@ -312,11 +312,11 @@
             <p>หากเครื่องของคุณยังไม่เคยมีไดรเวอร์จำลองจอย โปรแกรมจะขึ้นหน้าต่างติดตั้ง <strong>ViGEmBus</strong> ให้โดยอัตโนมัติ พร้อมตรวจสอบความถูกต้องด้วยค่าแฮช <strong>SHA-256</strong> ก่อนติดตั้ง</p>
           </div>
           <div class="step-mock">
-            <div class="mock-win">
+            <div class="mock-win" data-cursor-demo="step2">
               <div class="mock-win-title">ตัวช่วยติดตั้งไดรเวอร์จอยจำลอง (ViGEmBus)</div>
               <div class="mock-win-sub">ตรวจสอบระบบอัตโนมัติ • โหลดตรงจากคลังผู้พัฒนา + ยืนยัน SHA-256</div>
               <div class="mock-chip-row">
-                <span class="mock-chip green">✓ ViGEmBus v1.22.0 พร้อมใช้งาน</span>
+                <span class="mock-chip green" data-step-target="1" data-ripple="emerald">✓ ViGEmBus v1.22.0 พร้อมใช้งาน</span>
                 <span class="mock-chip">ติดตั้งครั้งเดียว ใช้ได้ตลอด</span>
               </div>
             </div>
@@ -330,13 +330,13 @@
             <p>ในโปรแกรม JoyKeyHub เลือกโหมดจอยเป็น <strong>PS5 / DualSense</strong> (หรือ Xbox) และเลือกแอปที่ใช้เล่นเป็นเบราว์เซอร์ (Chrome / Edge / Brave) จากนั้นกดปุ่ม <strong>เริ่มจำลองจอย</strong></p>
           </div>
           <div class="step-mock">
-            <div class="mock-win">
+            <div class="mock-win" data-cursor-demo="step3">
               <div class="mock-win-title">JoyKeyHub Studio v1.0.5</div>
               <div class="mock-win-sub">เลือกโหมดจอยและเบราว์เซอร์ที่เปิดหน้าเว็บ JKHub</div>
               <div class="mock-chip-row">
-                <span class="mock-chip active">PS5 / DualSense</span>
-                <span class="mock-chip active">Chrome / Edge / Brave</span>
-                <span class="mock-chip green">▶ เริ่มจำลองจอย</span>
+                <span class="mock-chip active" data-step-target="1" data-ripple="cyan">PS5 / DualSense</span>
+                <span class="mock-chip active" data-step-target="2" data-ripple="cyan">Chrome / Edge / Brave</span>
+                <span class="mock-chip green" data-step-target="3" data-ripple="emerald">▶ เริ่มจำลองจอย</span>
               </div>
             </div>
           </div>
@@ -349,11 +349,11 @@
             <p>เมื่อถึงเวลาที่คุณจองไว้ในตาราง 24 ชั่วโมง กดปุ่ม <strong>เข้าเล่นเกมเลย</strong> หน้าเว็บจะเชื่อมสัญญาณจอยจาก JoyKeyHub ให้ทันที พร้อม <strong>ซับไทยขึ้นโชว์ในเกมอัตโนมัติ</strong></p>
           </div>
           <div class="step-mock">
-            <div class="mock-win">
+            <div class="mock-win" data-cursor-demo="step4">
               <div class="mock-win-title">● ถึงเวลาเล่นของคุณแล้ว — พร้อมเข้าสตรีมเกม</div>
               <div class="mock-win-sub">จอย JoyKeyHub เชื่อมต่อแล้ว • ซับไทยเปิดใช้งานอัตโนมัติ • ภาพเต็มจอไร้ขอบดำ</div>
               <div class="mock-chip-row">
-                <span class="mock-chip green">▶ กดเข้าเล่นเกมเลย</span>
+                <span class="mock-chip green" data-step-target="1" data-ripple="emerald">▶ กดเข้าเล่นเกมเลย</span>
                 <span class="mock-chip">⚙ ตั้งค่าภาพในเกมได้ตลอด</span>
               </div>
             </div>
@@ -576,7 +576,7 @@
   </div>
 
   <div id="jkh-toast" role="status" aria-live="polite"></div>
-  <script src="/joykeyhub.js?v=2"></script>
+  <script src="/joykeyhub.js?v=3"></script>
   <script src="/xmas-snow.js?v=5"></script>
 </body>
 </html>

@@ -1266,11 +1266,90 @@ a { color: inherit; }
 
 /* Dark Glass Mini Mockups */
 .mock-win {
+  position: relative;
+  overflow: hidden;
   border-radius: 16px;
   padding: 20px 22px;
   background: linear-gradient(155deg, rgba(16, 23, 44, 0.92), rgba(9, 13, 26, 0.94));
   border: 1px solid rgba(148, 163, 184, 0.2);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* Animated Mouse Cursor & Click Ripple for Setup Steps 01–04 */
+.step-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.78));
+  transform-origin: 4px 2px;
+  transition: transform 0.68s cubic-bezier(0.28, 0.08, 0.22, 1), opacity 0.28s ease;
+  will-change: transform, opacity;
+}
+
+.step-cursor.pressing {
+  transition: transform 0.12s ease-out, opacity 0.2s ease;
+}
+
+.step-cursor-ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 11;
+  opacity: 0;
+  border: 2px solid #22d3ee;
+  background: rgba(34, 211, 238, 0.28);
+  transform: translate(-50%, -50%) scale(0.35);
+}
+
+.step-cursor-ripple.gold {
+  border-color: #fde047;
+  background: rgba(253, 224, 71, 0.3);
+}
+
+.step-cursor-ripple.emerald {
+  border-color: #34d399;
+  background: rgba(52, 211, 153, 0.32);
+}
+
+.step-cursor-ripple.pop {
+  animation: stepRipplePop 0.62s ease-out forwards;
+}
+
+@keyframes stepRipplePop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
+}
+
+[data-step-target] {
+  display: inline-block;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+[data-step-target].step-hover {
+  filter: brightness(1.12);
+}
+
+[data-step-target].step-pressed {
+  transform: scale(0.92) translateY(1px);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.5), 0 0 22px rgba(34, 211, 238, 0.38);
+}
+
+.mock-btn-hi.step-pressed,
+.step-link-target.step-pressed {
+  box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.72), 0 0 22px rgba(253, 224, 71, 0.5);
+}
+
+.mock-chip.green.step-pressed {
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.65), 0 0 24px rgba(52, 211, 153, 0.5);
 }
 
 .mock-win.smartscreen {
