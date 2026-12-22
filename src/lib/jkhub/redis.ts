@@ -36,4 +36,7 @@ export const RK = {
   mailConfig: "jkhub:v2:mail_config",
   notifyConfig: "jkhub:v2:notify_config",
   kickQueue: "jkhub:v2:kick_queue",
+  memberHistory: (memberId: string) => `jkhub:v2:mhist:${memberId}`,
+  coupons: "jkhub:v2:coupons",
+  reminderLock: "jkhub:v2:rem_lock",
 };

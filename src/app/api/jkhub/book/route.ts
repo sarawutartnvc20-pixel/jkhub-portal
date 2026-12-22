@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   applyLoyaltyAward,
   buildSnapshot,
+  consumeCouponUsage,
   getAuthenticatedAdmin,
   getAuthenticatedMember,
   getBookingsMap,
@@ -12,9 +13,11 @@ import {
   getMemberById,
   getNotifyConfig,
   getSettings,
+  recordMemberHistory,
   saveBookingsMap,
   saveMember,
   saveSlipImage,
+  validateCouponForBooking,
 } from "@/lib/jkhub/store";
 import {
   calculatePackagePrice,
@@ -53,6 +56,7 @@ export async function POST(req: Request) {
       ticketId?: string;
       slipDataUrl?: string | null;
       gameTitle?: string;
+      couponCode?: string;
     };
 
     const dateStr = String(body.date || "");
@@ -112,7 +116,28 @@ export async function POST(req: Request) {
     const ticketId = String(body.ticketId || crypto.randomBytes(12).toString("hex")).slice(0, 64);
 
     const pricing = calculatePackagePrice(hours.length, settings.pricePerHour);
-    const totalAmount = pricing.total;
+    let totalAmount = pricing.total;
+    let appliedCouponCode: string | null = null;
+    let discountAmount = 0;
+
+    if (body.couponCode && String(body.couponCode).trim()) {
+      const check = await validateCouponForBooking({
+        code: String(body.couponCode),
+        baseTotal: pricing.total,
+        hoursCount: hours.length,
+        member,
+      });
+      if (!check.valid || !check.code) {
+        return NextResponse.json(
+          { ok: false, message: check.reason || "โค้ดส่วนลดไม่สามารถใช้งานได้" },
+          { status: 400 }
+        );
+      }
+      appliedCouponCode = check.code;
+      discountAmount = check.discountAmount;
+      totalAmount = check.finalTotal;
+    }
+
     const rawSlip =
       typeof body.slipDataUrl === "string" && body.slipDataUrl.startsWith("data:image/")
         ? body.slipDataUrl.slice(0, 650000)
@@ -148,7 +173,11 @@ export async function POST(req: Request) {
         slipDataUrl: null,
         loyaltyAwarded: isInstant && totalAmount > 0,
         gameTitle,
+        couponCode: appliedCouponCode,
+        discountAmount,
         reminder10mSent: false,
+        adminReminder10mSent: false,
+        customerReminder10mSent: false,
         createdAt: now,
         expiresAt,
         lastHeartbeat: now,
@@ -156,6 +185,25 @@ export async function POST(req: Request) {
     });
 
     await saveBookingsMap(bookings);
+
+    if (appliedCouponCode) {
+      await consumeCouponUsage(appliedCouponCode, memberId);
+    }
+
+    await recordMemberHistory(memberId, {
+      bookingId,
+      date: dateStr,
+      hours,
+      hoursCount: hours.length,
+      amount: totalAmount,
+      discountAmount,
+      couponCode: appliedCouponCode,
+      paymentMethod: totalAmount <= 0 ? (appliedCouponCode ? "COUPON_FREE" : "FREE") : "PROMPTPAY",
+      gameTitle,
+      status,
+      createdAt: now,
+      updatedAt: now,
+    });
 
     if (memberId && isInstant) {
       const u = await getMemberById(memberId);
@@ -204,6 +252,8 @@ export async function POST(req: Request) {
       bookingId,
       status,
       amount: totalAmount,
+      discountAmount,
+      couponCode: appliedCouponCode,
       pricing,
       state: snap,
     });

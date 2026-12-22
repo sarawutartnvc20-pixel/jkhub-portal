@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getBridgeSecret, safeEqual } from "@/lib/jkhub/crypto";
-import { drainKickRequests, saveHostHeartbeat } from "@/lib/jkhub/store";
+import { checkAndSendUpcomingReminders, drainKickRequests, saveHostHeartbeat } from "@/lib/jkhub/store";
 import type { ActiveStreamItem, GameCatalog } from "@/lib/jkhub/types";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,7 @@ export async function POST(req: Request) {
       hostUrl: body.hostUrl,
     });
     const kickRequests = await drainKickRequests();
+    await checkAndSendUpcomingReminders(false).catch(() => {});
     return NextResponse.json({
       ok: true,
       serverTime: Date.now(),

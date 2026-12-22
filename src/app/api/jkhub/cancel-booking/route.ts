@@ -6,6 +6,7 @@ import {
   getBookingsMap,
   saveBookingsMap,
   slotOwnedBy,
+  updateMemberHistoryStatus,
 } from "@/lib/jkhub/store";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
     }
     const bookings = await getBookingsMap();
     let removed = 0;
+    let targetMemberId: string | null = null;
     for (const d of Object.keys(bookings)) {
       const dm = bookings[d];
       if (!dm) continue;
@@ -34,6 +36,7 @@ export async function POST(req: Request) {
         const s = dm[h];
         if (s && s.bookingId === bookingId) {
           if (admin || (slotOwnedBy(s, member?.id || null, body.ticketId) && s.status === "PENDING")) {
+            if (!targetMemberId && s.memberId) targetMemberId = s.memberId;
             delete dm[h];
             removed += 1;
           }
@@ -47,6 +50,7 @@ export async function POST(req: Request) {
       );
     }
     await saveBookingsMap(bookings);
+    await updateMemberHistoryStatus(targetMemberId, bookingId, "CANCELLED");
     return NextResponse.json({
       ok: true,
       state: await buildSnapshot(admin, member),

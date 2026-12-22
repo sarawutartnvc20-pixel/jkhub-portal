@@ -11,6 +11,7 @@ import {
   getMemberById,
   getNotifyConfig,
   getSettings,
+  recordMemberHistory,
   saveBookingsMap,
   saveMember,
 } from "@/lib/jkhub/store";
@@ -121,6 +122,19 @@ export async function POST(req: Request) {
       lastHeartbeat: now,
     };
     await saveBookingsMap(bookings);
+
+    await recordMemberHistory(u.id, {
+      bookingId,
+      date: dateStr,
+      hours: [hour],
+      hoursCount: 1,
+      amount: 0,
+      paymentMethod: "FREE_CREDIT",
+      gameTitle: String(body.gameTitle || catalog.defaultGameTitle || "GTA VI").slice(0, 64),
+      status: "CONFIRMED",
+      createdAt: now,
+      updatedAt: now,
+    });
 
     // Notify admin politely so they know to turn on the PC if it's currently sleeping!
     const [notifyCfg, mailCfg] = await Promise.all([getNotifyConfig(), getMailConfig()]);

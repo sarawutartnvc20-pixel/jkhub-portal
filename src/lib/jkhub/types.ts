@@ -48,10 +48,63 @@ export interface BookingSlot {
   hasSlip?: boolean;
   slipDataUrl?: string | null;
   gameTitle: string;
+  couponCode?: string | null;
+  discountAmount?: number;
   reminder10mSent?: boolean;
+  adminReminder10mSent?: boolean;
+  customerReminder10mSent?: boolean;
   createdAt: number;
   expiresAt: number | null;
   lastHeartbeat: number;
+}
+
+export interface MemberHistoryEntry {
+  bookingId: string;
+  date: string;
+  hours: number[];
+  hoursCount: number;
+  amount: number;
+  discountAmount?: number;
+  couponCode?: string | null;
+  paymentMethod?: string;
+  gameTitle: string;
+  status: "PENDING" | "CONFIRMED" | "PLAYING" | "REJECTED" | "CANCELLED";
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type CouponDiscountType = "FIXED" | "PERCENT";
+
+export interface CouponRecord {
+  code: string;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  maxDiscount: number; // 0 = no cap
+  minSpend: number;
+  minHours: number;
+  usageLimit: number; // 0 = unlimited
+  usedCount: number;
+  perMemberLimit: number; // 0 = unlimited
+  firstTimeOnly: boolean;
+  active: boolean;
+  expiresAt: number | null;
+  note: string;
+  createdAt: number;
+  usedBy: Record<string, number>;
+}
+
+export interface CouponValidationResult {
+  valid: boolean;
+  reason?: string;
+  code?: string;
+  discountAmount: number;
+  finalTotal: number;
+  coupon?: {
+    code: string;
+    discountType: CouponDiscountType;
+    discountValue: number;
+    note: string;
+  };
 }
 
 export interface MemberUser {

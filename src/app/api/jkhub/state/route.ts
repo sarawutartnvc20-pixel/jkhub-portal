@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   buildSnapshot,
+  checkAndSendUpcomingReminders,
   getAuthenticatedAdmin,
   getAuthenticatedMember,
 } from "@/lib/jkhub/store";
@@ -10,6 +11,8 @@ export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   try {
+    // Non-blocking T-10m reminder sweep guarded by a 45s Redis lock
+    await checkAndSendUpcomingReminders(false).catch(() => {});
     const [admin, member] = await Promise.all([
       getAuthenticatedAdmin(req),
       getAuthenticatedMember(req),

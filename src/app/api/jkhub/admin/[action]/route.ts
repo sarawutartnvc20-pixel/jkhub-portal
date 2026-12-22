@@ -10,10 +10,12 @@ import {
   applyLoyaltyAward,
   buildSnapshot,
   createAdminSession,
+  deleteCoupon,
   getAuthenticatedAdmin,
   getAuthenticatedMember,
   getBookingsMap,
   getCatalog,
+  getCoupon,
   getHostStatus,
   getMailConfig,
   getMemberByEmail,
@@ -21,18 +23,23 @@ import {
   getNotifyConfig,
   getSettings,
   listAllMembers,
+  listCoupons,
+  normalizeCouponCode,
   queueKickRequest,
+  recordMemberHistory,
   revokeAdminSession,
   saveBookingsMap,
+  saveCoupon,
   saveMailConfig,
   saveMember,
   saveNotifyConfig,
   saveSettings,
+  updateMemberHistoryStatus,
   verifyAdminCredentials,
 } from "@/lib/jkhub/store";
 import { calculatePackagePrice, getBangkokParts, getDateStrOffset } from "@/lib/jkhub/time";
 import { isSmtpConfigured, sendEmailSmtp } from "@/lib/jkhub/smtp";
-import { notifyAdminNewSlipAll } from "@/lib/jkhub/notify";
+import { notifyAdminNewSlipAll, sendCustomerBookingStatusEmail } from "@/lib/jkhub/notify";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -65,6 +72,11 @@ export async function GET(
         freeHours: Math.max(0, Number(u.freeHours || 0)),
       }));
     return NextResponse.json({ ok: true, members: list });
+  }
+
+  if (action === "coupons") {
+    const coupons = await listCoupons();
+    return NextResponse.json({ ok: true, coupons }, { headers: { "Cache-Control": "no-store" } });
   }
 
   return NextResponse.json({ ok: false, error: "NOT_FOUND" }, { status: 404 });
@@ -111,9 +123,22 @@ export async function POST(
 
     if (action === "approve") {
       const bookingId = String(body.bookingId || "");
-      const bookings = await getBookingsMap();
-      let approvedSlot: { memberId: string | null; amount: number } | null = null;
-      let approvedHoursCount = 0;
+      const [bookings, settings, hostStatus, mailCfg] = await Promise.all([
+        getBookingsMap(),
+        getSettings(),
+        getHostStatus(),
+        getMailConfig(),
+      ]);
+      let approvedSlot: {
+        memberId: string | null;
+        email: string;
+        playerName: string;
+        date: string;
+        amount: number;
+        discountAmount?: number;
+        couponCode?: string | null;
+      } | null = null;
+      const approvedHours: number[] = [];
       let shouldAwardLoyalty = false;
 
       for (const d of Object.keys(bookings)) {
@@ -122,9 +147,17 @@ export async function POST(
         for (const h of Object.keys(dm)) {
           const s = dm[h];
           if (s && s.bookingId === bookingId) {
-            approvedHoursCount += 1;
+            approvedHours.push(s.hour);
             if (!approvedSlot && s.status !== "CONFIRMED") {
-              approvedSlot = { memberId: s.memberId, amount: Number(s.amount || 0) };
+              approvedSlot = {
+                memberId: s.memberId,
+                email: s.email,
+                playerName: s.playerName,
+                date: s.date,
+                amount: Number(s.amount || 0),
+                discountAmount: Number(s.discountAmount || 0),
+                couponCode: s.couponCode || null,
+              };
             }
             if (!s.loyaltyAwarded && Number(s.amount || 0) > 0 && s.paymentMethod !== "FREE_CREDIT") {
               shouldAwardLoyalty = true;
@@ -137,31 +170,101 @@ export async function POST(
       }
       await saveBookingsMap(bookings);
 
-      if (approvedSlot && approvedSlot.memberId) {
-        const u = await getMemberById(approvedSlot.memberId);
-        if (u) {
-          u.totalBookings = Number(u.totalBookings || 0) + 1;
-          u.totalSpent = Number(u.totalSpent || 0) + approvedSlot.amount;
-          if (shouldAwardLoyalty && approvedHoursCount > 0) {
-            applyLoyaltyAward(u, approvedHoursCount);
+      let customerEmailSent = false;
+      if (approvedSlot) {
+        if (approvedSlot.memberId) {
+          const u = await getMemberById(approvedSlot.memberId);
+          if (u) {
+            u.totalBookings = Number(u.totalBookings || 0) + 1;
+            u.totalSpent = Number(u.totalSpent || 0) + approvedSlot.amount;
+            if (shouldAwardLoyalty && approvedHours.length > 0) {
+              applyLoyaltyAward(u, approvedHours.length);
+            }
+            await saveMember(u);
           }
-          await saveMember(u);
+          await updateMemberHistoryStatus(approvedSlot.memberId, bookingId, "CONFIRMED");
+        }
+        if (approvedSlot.email) {
+          const mailRes = await sendCustomerBookingStatusEmail({
+            toEmail: approvedSlot.email,
+            displayName: approvedSlot.playerName,
+            bookingId,
+            date: approvedSlot.date,
+            hours: approvedHours.sort((a, b) => a - b),
+            amount: approvedSlot.amount,
+            discountAmount: approvedSlot.discountAmount,
+            couponCode: approvedSlot.couponCode,
+            status: "APPROVED",
+            hostOnline: hostStatus.online,
+            shopName: settings.shopName,
+            mailCfg,
+          }).catch(() => ({ sent: false }));
+          customerEmailSent = Boolean(mailRes?.sent);
         }
       }
-      return NextResponse.json({ ok: true, state: await buildSnapshot(admin, member) });
+      return NextResponse.json({
+        ok: true,
+        customerEmailSent,
+        state: await buildSnapshot(admin, member),
+      });
     }
 
     if (action === "reject") {
       const bookingId = String(body.bookingId || "");
-      const bookings = await getBookingsMap();
+      const [bookings, settings, mailCfg] = await Promise.all([
+        getBookingsMap(),
+        getSettings(),
+        getMailConfig(),
+      ]);
+      let rejectedInfo: {
+        memberId: string | null;
+        email: string;
+        playerName: string;
+        date: string;
+        amount: number;
+      } | null = null;
+      const rejectedHours: number[] = [];
+
       for (const d of Object.keys(bookings)) {
         const dm = bookings[d];
         if (!dm) continue;
         for (const h of Object.keys(dm)) {
-          if (dm[h] && dm[h].bookingId === bookingId) delete dm[h];
+          const s = dm[h];
+          if (s && s.bookingId === bookingId) {
+            rejectedHours.push(s.hour);
+            if (!rejectedInfo) {
+              rejectedInfo = {
+                memberId: s.memberId,
+                email: s.email,
+                playerName: s.playerName,
+                date: s.date,
+                amount: Number(s.amount || 0),
+              };
+            }
+            delete dm[h];
+          }
         }
       }
       await saveBookingsMap(bookings);
+
+      if (rejectedInfo) {
+        if (rejectedInfo.memberId) {
+          await updateMemberHistoryStatus(rejectedInfo.memberId, bookingId, "REJECTED");
+        }
+        if (rejectedInfo.email) {
+          await sendCustomerBookingStatusEmail({
+            toEmail: rejectedInfo.email,
+            displayName: rejectedInfo.playerName,
+            bookingId,
+            date: rejectedInfo.date,
+            hours: rejectedHours.sort((a, b) => a - b),
+            amount: rejectedInfo.amount,
+            status: "REJECTED",
+            shopName: settings.shopName,
+            mailCfg,
+          }).catch(() => {});
+        }
+      }
       return NextResponse.json({ ok: true, state: await buildSnapshot(admin, member) });
     }
 
@@ -219,6 +322,34 @@ export async function POST(
         targetUser.totalSpent = Number(targetUser.totalSpent || 0) + totalAmount;
         if (totalAmount > 0) applyLoyaltyAward(targetUser, hours.length);
         await saveMember(targetUser);
+        await recordMemberHistory(targetUser.id, {
+          bookingId,
+          date: dateStr,
+          hours,
+          hoursCount: hours.length,
+          amount: totalAmount,
+          paymentMethod: "ADMIN_ASSIGN",
+          gameTitle: catalog.defaultGameTitle || "GTA VI",
+          status: "CONFIRMED",
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+
+      if (email) {
+        const [hostStatus, mailCfg] = await Promise.all([getHostStatus(), getMailConfig()]);
+        await sendCustomerBookingStatusEmail({
+          toEmail: email,
+          displayName: playerName,
+          bookingId,
+          date: dateStr,
+          hours,
+          amount: totalAmount,
+          status: "ASSIGNED",
+          hostOnline: hostStatus.online,
+          shopName: settings.shopName,
+          mailCfg,
+        }).catch(() => {});
       }
 
       return NextResponse.json({ ok: true, bookingId, state: await buildSnapshot(admin, member) });
@@ -353,6 +484,62 @@ export async function POST(
         channel
       );
       return NextResponse.json({ ok: true, results: summary });
+    }
+
+    if (action === "coupon-save") {
+      const code = normalizeCouponCode(body.code);
+      if (!code || code.length < 2) {
+        return NextResponse.json({ ok: false, message: "กรุณากรอกรหัสโค้ด (A-Z, 0-9 อย่างน้อย 2 ตัว)" }, { status: 400 });
+      }
+      const discountType = body.discountType === "PERCENT" ? "PERCENT" : "FIXED";
+      const discountValue = Math.max(1, Number(body.discountValue || 0));
+      if (discountType === "PERCENT" && discountValue > 100) {
+        return NextResponse.json({ ok: false, message: "ส่วนลดเปอร์เซ็นต์ต้องไม่เกิน 100%" }, { status: 400 });
+      }
+      const existing = await getCoupon(code);
+      const expiresRaw = body.expiresAt ? String(body.expiresAt).trim() : "";
+      let expiresAt: number | null = null;
+      if (expiresRaw) {
+        const parsed = /^\d{4}-\d{2}-\d{2}$/.test(expiresRaw)
+          ? Date.parse(`${expiresRaw}T23:59:59+07:00`)
+          : Number(expiresRaw);
+        if (Number.isFinite(parsed) && parsed > 0) expiresAt = parsed;
+      }
+
+      await saveCoupon({
+        code,
+        discountType,
+        discountValue,
+        maxDiscount: Math.max(0, Math.round(Number(body.maxDiscount || 0))),
+        minSpend: Math.max(0, Math.round(Number(body.minSpend || 0))),
+        minHours: Math.max(0, Math.floor(Number(body.minHours || 0))),
+        usageLimit: Math.max(0, Math.floor(Number(body.usageLimit || 0))),
+        usedCount: existing ? Number(existing.usedCount || 0) : 0,
+        perMemberLimit: Math.max(0, Math.floor(Number(body.perMemberLimit || 0))),
+        firstTimeOnly: Boolean(body.firstTimeOnly),
+        active: body.active !== undefined ? Boolean(body.active) : true,
+        expiresAt,
+        note: String(body.note || "").slice(0, 120),
+        createdAt: existing ? existing.createdAt : Date.now(),
+        usedBy: existing && existing.usedBy ? existing.usedBy : {},
+      });
+      return NextResponse.json({ ok: true, coupons: await listCoupons() });
+    }
+
+    if (action === "coupon-toggle") {
+      const code = normalizeCouponCode(body.code);
+      const c = await getCoupon(code);
+      if (!c) return NextResponse.json({ ok: false, message: "ไม่พบโค้ดส่วนลด" }, { status: 404 });
+      c.active = typeof body.active === "boolean" ? body.active : !c.active;
+      await saveCoupon(c);
+      return NextResponse.json({ ok: true, coupons: await listCoupons() });
+    }
+
+    if (action === "coupon-delete") {
+      const code = normalizeCouponCode(body.code);
+      if (!code) return NextResponse.json({ ok: false, message: "missing code" }, { status: 400 });
+      await deleteCoupon(code);
+      return NextResponse.json({ ok: true, coupons: await listCoupons() });
     }
 
     return NextResponse.json({ ok: false, error: "UNKNOWN_ACTION" }, { status: 404 });

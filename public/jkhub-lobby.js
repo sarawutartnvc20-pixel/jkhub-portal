@@ -1214,176 +1214,453 @@
     }
 
     state.pendingSlipDataUrl = null;
-    const qrRes = await api("/qr-preview", { method: "POST", body: JSON.stringify({ hoursCount: hours.length }) });
-    const qrInfo = qrRes.data || {};
-    const pricing = qrInfo.pricing || calculatePackagePrice(hours.length, state.data?.settings?.pricePerHour || 39);
-    const svgHtml = buildQrSvg(qrInfo.payload);
-    const amount = Number(qrInfo.amount ?? pricing.total);
-    const timeLabels = hours.map(formatHourRange).join(", ");
-    const displayName = state.member ? state.member.displayName : (state.adminUser?.name || "Admin");
-    const canRedeemFree = !!(state.member && Number(state.member.freeHours || 0) >= 1 && hours.length === 1);
-    const memberLoyalty = state.member ? Number(state.member.loyaltyHours || 0) : 0;
-    const projectedFree = state.member && amount > 0 ? Math.floor((memberLoyalty + hours.length) / 10) : 0;
+    let appliedCouponCode = "";
+    let appliedCouponInfo = null;
+    let couponMsg = "";
+    let couponIsErr = false;
 
-    const qrBlock =
-      amount <= 0
-        ? `<div class="jk-warn-strip" style="text-align:center;color:#6ee7b7;border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.12);">เปิดให้เล่นฟรี ฿0 • กดยืนยันแล้วเข้าเล่นได้เลย!</div>`
-        : svgHtml
-        ? `<div class="jk-qr-card">
-             <div class="jk-qr-brand">THAI QR PAYMENT · พร้อมเพย์</div>
-             <div class="jk-qr-svg">${svgHtml}</div>
-             <div class="jk-qr-amt jk-tnum">฿${amount.toFixed(2)}</div>
-             <div class="jk-qr-acc">${esc(qrInfo.promptPayName || "JKHub")} (${esc(qrInfo.promptPayId)})</div>
-             <div style="font-size:11px;color:#64748b;margin-top:4px;">สแกนได้ทุกแอปธนาคาร ยอดเงินขึ้นอัตโนมัติ</div>
-           </div>`
-        : `<div class="jk-warn-strip">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ • แอดมินตั้งค่าได้ที่ "ตั้งค่าร้าน & อีเมล OTP"</div>`;
+    async function fetchQrAndRender() {
+      const qrRes = await api("/qr-preview", {
+        method: "POST",
+        body: JSON.stringify({ hoursCount: hours.length, couponCode: appliedCouponCode || undefined }),
+      });
+      const qrInfo = qrRes.data || {};
+      const pricing = qrInfo.pricing || calculatePackagePrice(hours.length, state.data?.settings?.pricePerHour || 39);
+      const baseAmount = Number(qrInfo.baseAmount ?? pricing.total);
+      if (appliedCouponCode) {
+        if (qrInfo.couponApplied) {
+          appliedCouponInfo = qrInfo.couponApplied;
+          couponMsg = `ใช้โค้ด ${qrInfo.couponApplied.code} ลด ฿${qrInfo.couponApplied.discountAmount}${qrInfo.couponApplied.note ? ` · ${qrInfo.couponApplied.note}` : ""}`;
+          couponIsErr = false;
+        } else {
+          appliedCouponInfo = null;
+          appliedCouponCode = "";
+          couponMsg = qrInfo.couponError || "โค้ดส่วนลดไม่ถูกต้อง";
+          couponIsErr = true;
+        }
+      }
+      const svgHtml = buildQrSvg(qrInfo.payload);
+      const amount = Number(qrInfo.amount ?? pricing.total);
+      const timeLabels = hours.map(formatHourRange).join(", ");
+      const displayName = state.member ? state.member.displayName : (state.adminUser?.name || "Admin");
+      const canRedeemFree = !!(state.member && Number(state.member.freeHours || 0) >= 1 && hours.length === 1);
+      const memberLoyalty = state.member ? Number(state.member.loyaltyHours || 0) : 0;
+      const projectedFree = state.member && amount > 0 ? Math.floor((memberLoyalty + hours.length) / 10) : 0;
+      const keepSlip = state.pendingSlipDataUrl;
 
-    modalHostEl.innerHTML = `
-      <div class="jk-modal-bg open" id="jk-book-modal-bg">
-        <div class="jk-modal">
-          <div class="jk-modal-head">
-            <div class="jk-modal-title">ยืนยันการจองคิว & ชำระเงิน</div>
-            <button id="jk-m-close" class="jk-btn" type="button">✕</button>
-          </div>
+      const qrBlock =
+        amount <= 0
+          ? `<div class="jk-warn-strip" style="text-align:center;color:#6ee7b7;border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.12);">ยอดสุทธิ ฿0 • กดยืนยันแล้วเข้าเล่นได้เลย!</div>`
+          : svgHtml
+          ? `<div class="jk-qr-card">
+               <div class="jk-qr-brand">THAI QR PAYMENT · พร้อมเพย์</div>
+               <div class="jk-qr-svg">${svgHtml}</div>
+               <div class="jk-qr-amt jk-tnum">฿${amount.toFixed(2)}</div>
+               <div class="jk-qr-acc">${esc(qrInfo.promptPayName || "JKHub")} (${esc(qrInfo.promptPayId)})</div>
+               <div style="font-size:11px;color:#64748b;margin-top:4px;">สแกนได้ทุกแอปธนาคาร ยอดเงินขึ้นอัตโนมัติ</div>
+             </div>`
+          : `<div class="jk-warn-strip">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ • แอดมินตั้งค่าได้ที่ "ตั้งค่าร้าน & อีเมล OTP"</div>`;
 
-          <div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--jk-border);font-size:13px;line-height:1.65;margin-bottom:12px;">
-            <div><strong>บัญชีผู้จอง:</strong> <span style="color:#ddd6fe;font-weight:700;">${esc(displayName)}</span> ${state.member ? `<span style="color:var(--jk-text-3);">(${esc(state.member.email)})</span>` : ""}</div>
-            <div><strong>วันที่:</strong> ${formatDateLabel(dateStr)} (${formatThaiDate(dateStr)})</div>
-            <div><strong>ช่วงเวลา (${hours.length} ชม.):</strong> <span class="jk-tnum" style="color:#34d399;font-weight:700;">${timeLabels}</span></div>
-            <div><strong>ยอดชำระ:</strong> <span class="jk-tnum" style="color:#fbbf24;font-weight:800;font-size:15px;">฿${amount}</span> ${pricing.savings > 0 ? `<span class="jk-tnum" style="margin-left:6px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">${esc(pricing.tierLabel)} · ประหยัด ฿${pricing.savings}</span>` : (qrInfo.autoApprove ? "(อนุมัติอัตโนมัติ)" : "(แนบสลิปเพื่อให้แอดมินอนุมัติ)")}</div>
-            ${projectedFree > 0 ? `<div style="margin-top:6px;padding:6px 10px;border-radius:9px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:12.5px;font-weight:700;">🎁 เมื่อแอดมินอนุมัติรอบนี้ บัญชีของคุณจะได้รับสิทธิ์เล่นฟรี +${projectedFree} ชม. ทันที! (กดใช้เข้าเล่นได้เลยไม่ต้องรออนุมัติ)</div>` : ""}
-          </div>
-
-          ${canRedeemFree ? `
-          <div style="margin-bottom:14px;padding:13px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(251,191,36,0.16),rgba(244,114,182,0.12));border:1.5px solid rgba(251,191,36,0.58);">
-            <div style="font-size:13.5px;font-weight:700;color:#fde68a;margin-bottom:4px;">🎁 คุณมีสิทธิ์เล่นฟรีคงเหลือ ${Number(state.member.freeHours)} ชั่วโมง!</div>
-            <div style="font-size:12px;color:#fef3c7;margin-bottom:10px;">ใช้สิทธิ์สำหรับชั่วโมง ${formatHourRange(hours[0])} ได้เลยทันที โดยไม่ต้องโอนเงินและไม่ต้องรอแอดมินอนุมัติ</div>
-            <button id="jk-bk-use-free" type="button" style="width:100%;padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1f1603;border:none;cursor:pointer;">⚡ ใช้สิทธิ์เล่นฟรี 1 ชม. (เข้าเล่นได้ทันที)</button>
-          </div>` : ""}
-
-          ${qrBlock}
-
-          ${amount > 0 ? `
-          <div class="jk-slip-upload" id="jk-bk-slip-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:13px;font-weight:700;color:#dbeafe;">แนบรูปสลิปการโอนเงิน ${qrInfo.autoApprove ? "(ไม่บังคับ)" : "(แนะนำ)"}</span>
-              <span id="jk-bk-slip-status" style="font-size:11.5px;color:var(--jk-text-3);">ยังไม่ได้เลือกรูป</span>
+      modalHostEl.innerHTML = `
+        <div class="jk-modal-bg open" id="jk-book-modal-bg">
+          <div class="jk-modal">
+            <div class="jk-modal-head">
+              <div class="jk-modal-title">ยืนยันการจองคิว & ชำระเงิน</div>
+              <button id="jk-m-close" class="jk-btn" type="button">✕</button>
             </div>
-            <input id="jk-bk-slip" class="jk-slip-input" type="file" accept="image/*">
-            <label for="jk-bk-slip" class="jk-slip-picker" id="jk-bk-slip-picker">
-              <span class="jk-slip-btn-pill">📷 เลือกรูปสลิปจากคลังรูปภาพ</span>
-              <span class="jk-slip-meta">แตะเพื่อเปิดคลังรูปภาพในเครื่อง (รองรับสลิปทุกธนาคาร PNG / JPG / HEIC)</span>
-            </label>
-            <div id="jk-bk-slip-prev-wrap" class="jk-slip-preview-wrap">
-              <span class="jk-slip-badge">✓ แนบรูปสลิปเรียบร้อย</span>
-              <img id="jk-bk-slip-prev" class="jk-slip-preview" alt="Slip Preview">
-              <div class="jk-slip-actions">
-                <label for="jk-bk-slip" class="jk-slip-change-btn">🔄 เปลี่ยนรูปสลิป</label>
-                <button id="jk-bk-slip-remove" class="jk-slip-remove-btn" type="button">✕ ลบรูป</button>
+
+            <div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--jk-border);font-size:13.5px;line-height:1.65;margin-bottom:12px;">
+              <div><strong>บัญชีผู้จอง:</strong> <span style="color:#ddd6fe;font-weight:700;">${esc(displayName)}</span> ${state.member ? `<span style="color:var(--jk-text-3);">(${esc(state.member.email)})</span>` : ""}</div>
+              <div><strong>วันที่:</strong> ${formatDateLabel(dateStr)} (${formatThaiDate(dateStr)})</div>
+              <div><strong>ช่วงเวลา (${hours.length} ชม.):</strong> <span class="jk-tnum" style="color:#34d399;font-weight:700;">${timeLabels}</span></div>
+              <div><strong>ยอดชำระ:</strong> <span class="jk-tnum" style="color:#fbbf24;font-weight:700;font-size:16px;">฿${amount}</span>${appliedCouponInfo ? ` <span class="jk-tnum" style="text-decoration:line-through;color:#94a3b8;font-size:12.5px;">฿${baseAmount}</span> <span style="margin-left:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(34,211,238,0.18);color:#67e8f9;border:1px solid rgba(34,211,238,0.4);">🎟 ${esc(appliedCouponInfo.code)} -฿${appliedCouponInfo.discountAmount}</span>` : ""} ${pricing.savings > 0 ? `<span class="jk-tnum" style="margin-left:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">${esc(pricing.tierLabel)} · ประหยัด ฿${pricing.savings}</span>` : ""}</div>
+              ${projectedFree > 0 ? `<div style="margin-top:6px;padding:6px 10px;border-radius:9px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:12.5px;font-weight:700;">🎁 เมื่อแอดมินอนุมัติรอบนี้ บัญชีของคุณจะได้รับสิทธิ์เล่นฟรี +${projectedFree} ชม. ทันที!</div>` : ""}
+            </div>
+
+            ${baseAmount > 0 ? `
+            <div class="jk-coupon-box">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="jk-bk-coupon" type="text" value="${esc(appliedCouponCode || "")}" placeholder="🎟 กรอกโค้ดส่วนลด (เช่น NEW10)" style="flex:1;text-transform:uppercase;padding:9px 12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.28);color:#f8fafc;font-size:13.5px;font-weight:600;outline:none;">
+                ${appliedCouponInfo
+                  ? `<button id="jk-bk-coupon-clear" class="jk-btn" style="white-space:nowrap;padding:9px 12px !important;font-size:12.5px !important;" type="button">ลบโค้ด</button>`
+                  : `<button id="jk-bk-coupon-apply" class="jk-btn-primary" style="white-space:nowrap;padding:9px 14px !important;font-size:13px !important;" type="button">ใช้โค้ด</button>`}
               </div>
-            </div>
-          </div>` : ""}
+              ${couponMsg ? `<div style="margin-top:6px;font-size:12px;font-weight:600;color:${couponIsErr ? "#fda4af" : "#6ee7b7"};">${couponIsErr ? "✕ " : "✓ "}${esc(couponMsg)}</div>` : ""}
+            </div>` : ""}
 
-          <div class="jk-modal-sticky-foot">
-            ${amount > 0 ? `<div style="font-size:11.5px;color:#a7f3d0;text-align:center;margin-bottom:7px;font-weight:600;">โอนเงินแล้ว อย่าลืมกดปุ่มสีเขียวด้านล่างเพื่อยืนยันส่งคิว!</div>` : ""}
-            <button id="jk-bk-submit" class="jk-btn-play" style="width:100%;" type="button">
-              ${amount > 0 ? "✅ โอนเงินแล้ว — ยืนยันการจองคิว" : "✅ ยืนยันจองคิวเลย"}
-            </button>
+            ${canRedeemFree ? `
+            <div style="margin-bottom:14px;padding:13px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(251,191,36,0.16),rgba(244,114,182,0.12));border:1.5px solid rgba(251,191,36,0.58);">
+              <div style="font-size:13.5px;font-weight:700;color:#fde68a;margin-bottom:4px;">🎁 คุณมีสิทธิ์เล่นฟรีคงเหลือ ${Number(state.member.freeHours)} ชั่วโมง!</div>
+              <div style="font-size:12px;color:#fef3c7;margin-bottom:10px;">ใช้สิทธิ์สำหรับชั่วโมง ${formatHourRange(hours[0])} ได้เลยทันที โดยไม่ต้องโอนเงินและไม่ต้องรอแอดมินอนุมัติ</div>
+              <button id="jk-bk-use-free" type="button" style="width:100%;padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:700;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1f1603;border:none;cursor:pointer;">⚡ ใช้สิทธิ์เล่นฟรี 1 ชม. (เข้าเล่นได้ทันที)</button>
+            </div>` : ""}
+
+            ${qrBlock}
+
+            ${amount > 0 ? `
+            <div class="jk-slip-upload ${keepSlip ? "has-slip" : ""}" id="jk-bk-slip-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:13px;font-weight:700;color:#dbeafe;">แนบรูปสลิปการโอนเงิน ${qrInfo.autoApprove ? "(ไม่บังคับ)" : "(แนะนำ)"}</span>
+                <span id="jk-bk-slip-status" style="font-size:11.5px;color:${keepSlip ? "#6ee7b7" : "var(--jk-text-3)"};">${keepSlip ? "แนบแล้ว" : "ยังไม่ได้เลือกรูป"}</span>
+              </div>
+              <input id="jk-bk-slip" class="jk-slip-input" type="file" accept="image/*">
+              <label for="jk-bk-slip" class="jk-slip-picker" id="jk-bk-slip-picker" style="${keepSlip ? "display:none;" : ""}">
+                <span class="jk-slip-btn-pill">📷 เลือกรูปสลิปจากคลังรูปภาพ</span>
+                <span class="jk-slip-meta">แตะเพื่อเปิดคลังรูปภาพในเครื่อง (รองรับสลิปทุกธนาคาร PNG / JPG / HEIC)</span>
+              </label>
+              <div id="jk-bk-slip-prev-wrap" class="jk-slip-preview-wrap ${keepSlip ? "has-img" : ""}">
+                <span class="jk-slip-badge">✓ แนบรูปสลิปเรียบร้อย</span>
+                <img id="jk-bk-slip-prev" class="jk-slip-preview" alt="Slip Preview" ${keepSlip ? `src="${keepSlip}"` : ""}>
+                <div class="jk-slip-actions">
+                  <label for="jk-bk-slip" class="jk-slip-change-btn">🔄 เปลี่ยนรูปสลิป</label>
+                  <button id="jk-bk-slip-remove" class="jk-slip-remove-btn" type="button">✕ ลบรูป</button>
+                </div>
+              </div>
+            </div>` : ""}
+
+            <div class="jk-modal-sticky-foot">
+              ${amount > 0 ? `<div style="font-size:11.5px;color:#a7f3d0;text-align:center;margin-bottom:7px;font-weight:600;">โอนเงินแล้ว อย่าลืมกดปุ่มสีเขียวด้านล่างเพื่อยืนยันส่งคิว!</div>` : ""}
+              <button id="jk-bk-submit" class="jk-btn-play" style="width:100%;" type="button">
+                ${amount > 0 ? `✅ โอนเงินแล้ว — ยืนยันการจองคิว (฿${amount})` : "✅ ยืนยันจองคิวเลย (฿0)"}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    `;
+      `;
 
-    document.getElementById("jk-m-close").addEventListener("click", closeModal);
-    document.getElementById("jk-book-modal-bg").addEventListener("click", (e) => { if (e.target.id === "jk-book-modal-bg") closeModal(); });
-    const btnUseFree = document.getElementById("jk-bk-use-free");
-    if (btnUseFree) {
-      btnUseFree.addEventListener("click", () => redeemFreeHourSlot(dateStr, hours[0]));
-    }
+      document.getElementById("jk-m-close").addEventListener("click", closeModal);
+      document.getElementById("jk-book-modal-bg").addEventListener("click", (e) => { if (e.target.id === "jk-book-modal-bg") closeModal(); });
+      const btnUseFree = document.getElementById("jk-bk-use-free");
+      if (btnUseFree) btnUseFree.addEventListener("click", () => redeemFreeHourSlot(dateStr, hours[0]));
 
-    const slipInput = document.getElementById("jk-bk-slip");
-    const slipBox = document.getElementById("jk-bk-slip-box");
-    const slipPicker = document.getElementById("jk-bk-slip-picker");
-    const slipStatus = document.getElementById("jk-bk-slip-status");
-    const slipPrevWrap = document.getElementById("jk-bk-slip-prev-wrap");
-    const slipPrev = document.getElementById("jk-bk-slip-prev");
-    const slipRemoveBtn = document.getElementById("jk-bk-slip-remove");
+      const btnCouponApply = document.getElementById("jk-bk-coupon-apply");
+      const couponInput = document.getElementById("jk-bk-coupon");
+      if (btnCouponApply && couponInput) {
+        const doApply = async () => {
+          const code = couponInput.value.trim().toUpperCase();
+          if (!code) return showToast("กรุณากรอกรหัสโค้ดส่วนลด");
+          btnCouponApply.disabled = true;
+          btnCouponApply.textContent = "ตรวจ...";
+          appliedCouponCode = code;
+          await fetchQrAndRender();
+        };
+        btnCouponApply.addEventListener("click", doApply);
+        couponInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doApply(); } });
+      }
+      const btnCouponClear = document.getElementById("jk-bk-coupon-clear");
+      if (btnCouponClear) {
+        btnCouponClear.addEventListener("click", async () => {
+          appliedCouponCode = "";
+          appliedCouponInfo = null;
+          couponMsg = "";
+          couponIsErr = false;
+          await fetchQrAndRender();
+        });
+      }
 
-    if (slipInput) {
-      slipInput.addEventListener("change", async () => {
-        const file = slipInput.files && slipInput.files[0];
-        if (!file) return;
-        if (slipStatus) slipStatus.textContent = "กำลังประมวลผลรูปสลิป...";
-        const compressed = await compressImageFile(file);
-        if (!compressed) {
+      const slipInput = document.getElementById("jk-bk-slip");
+      const slipBox = document.getElementById("jk-bk-slip-box");
+      const slipPicker = document.getElementById("jk-bk-slip-picker");
+      const slipStatus = document.getElementById("jk-bk-slip-status");
+      const slipPrevWrap = document.getElementById("jk-bk-slip-prev-wrap");
+      const slipPrev = document.getElementById("jk-bk-slip-prev");
+      const slipRemoveBtn = document.getElementById("jk-bk-slip-remove");
+
+      if (slipInput) {
+        slipInput.addEventListener("change", async () => {
+          const file = slipInput.files && slipInput.files[0];
+          if (!file) return;
+          if (slipStatus) slipStatus.textContent = "กำลังประมวลผลรูปสลิป...";
+          const compressed = await compressImageFile(file);
+          if (!compressed) {
+            state.pendingSlipDataUrl = null;
+            if (slipStatus) slipStatus.textContent = "อ่านไฟล์รูปไม่สำเร็จ";
+            showToast("ไม่สามารถอ่านไฟล์รูปนี้ได้ กรุณาลองเลือกรูปสลิปใหม่อีกครั้ง", 3800);
+            return;
+          }
+          state.pendingSlipDataUrl = compressed;
+          if (slipPrev) slipPrev.src = compressed;
+          if (slipPrevWrap) slipPrevWrap.classList.add("has-img");
+          if (slipPicker) slipPicker.style.display = "none";
+          if (slipBox) slipBox.classList.add("has-slip");
+          if (slipStatus) {
+            slipStatus.textContent = file.name ? file.name.slice(0, 26) : "แนบแล้ว";
+            slipStatus.style.color = "#6ee7b7";
+          }
+          showToast("แนบรูปสลิปเรียบร้อย! กดปุ่มสีเขียวเพื่อยืนยันการจองคิวได้เลย", 2600);
+        });
+      }
+
+      if (slipRemoveBtn) {
+        slipRemoveBtn.addEventListener("click", () => {
           state.pendingSlipDataUrl = null;
-          if (slipStatus) slipStatus.textContent = "อ่านไฟล์รูปไม่สำเร็จ";
-          showToast("ไม่สามารถอ่านไฟล์รูปนี้ได้ กรุณาลองเลือกรูปสลิปใหม่อีกครั้ง", 3800);
+          if (slipInput) slipInput.value = "";
+          if (slipPrev) slipPrev.removeAttribute("src");
+          if (slipPrevWrap) slipPrevWrap.classList.remove("has-img");
+          if (slipPicker) slipPicker.style.display = "";
+          if (slipBox) slipBox.classList.remove("has-slip");
+          if (slipStatus) {
+            slipStatus.textContent = "ยังไม่ได้เลือกรูป";
+            slipStatus.style.color = "";
+          }
+        });
+      }
+
+      document.getElementById("jk-bk-submit").addEventListener("click", async () => {
+        const btn = document.getElementById("jk-bk-submit");
+        btn.disabled = true; btn.textContent = "กำลังบันทึกการจอง...";
+        const r = await api("/book", {
+          method: "POST",
+          body: JSON.stringify({
+            ticketId: myTicketId,
+            playerName: displayName,
+            date: dateStr,
+            hours,
+            couponCode: appliedCouponInfo ? appliedCouponInfo.code : undefined,
+            slipDataUrl: state.pendingSlipDataUrl,
+          }),
+        });
+        if (!r.ok) {
+          showToast(r.data?.message || "จองไม่สำเร็จ", 4000);
+          btn.disabled = false; btn.textContent = "✅ ยืนยันการจองคิว";
           return;
         }
-        state.pendingSlipDataUrl = compressed;
-        if (slipPrev) slipPrev.src = compressed;
-        if (slipPrevWrap) slipPrevWrap.classList.add("has-img");
-        if (slipPicker) slipPicker.style.display = "none";
-        if (slipBox) slipBox.classList.add("has-slip");
-        if (slipStatus) {
-          slipStatus.textContent = file.name ? file.name.slice(0, 26) : "แนบแล้ว";
-          slipStatus.style.color = "#6ee7b7";
-        }
-        showToast("แนบรูปสลิปเรียบร้อย! กดปุ่มสีเขียวเพื่อยืนยันการจองคิวได้เลย", 2600);
-      });
-    }
+        state.selectedHours = [];
+        closeModal();
+        applyState(r.data.state);
 
-    if (slipRemoveBtn) {
-      slipRemoveBtn.addEventListener("click", () => {
-        state.pendingSlipDataUrl = null;
-        if (slipInput) slipInput.value = "";
-        if (slipPrev) slipPrev.removeAttribute("src");
-        if (slipPrevWrap) slipPrevWrap.classList.remove("has-img");
-        if (slipPicker) slipPicker.style.display = "";
-        if (slipBox) slipBox.classList.remove("has-slip");
-        if (slipStatus) {
-          slipStatus.textContent = "ยังไม่ได้เลือกรูป";
-          slipStatus.style.color = "";
-        }
-      });
-    }
-
-    document.getElementById("jk-bk-submit").addEventListener("click", async () => {
-      const btn = document.getElementById("jk-bk-submit");
-      btn.disabled = true; btn.textContent = "กำลังบันทึกการจอง...";
-      const r = await api("/book", {
-        method: "POST",
-        body: JSON.stringify({
-          ticketId: myTicketId,
-          playerName: displayName,
-          date: dateStr,
-          hours,
-          slipDataUrl: state.pendingSlipDataUrl,
-        }),
-      });
-      if (!r.ok) {
-        showToast(r.data?.message || "จองไม่สำเร็จ", 4000);
-        btn.disabled = false; btn.textContent = "✅ ยืนยันการจองคิว";
-        return;
-      }
-      state.selectedHours = [];
-      closeModal();
-      applyState(r.data.state);
-
-      if (r.data.status === "CONFIRMED") {
-        playChime();
-        const b = getBangkokParts();
-        if (dateStr === b.dateStr && hours.includes(b.hour)) {
-          showToast("จองสำเร็จ! กำลังเข้าห้องเกมให้ทันที...", 2500);
-          setTimeout(() => enterStreamNow(), 600);
+        if (r.data.status === "CONFIRMED") {
+          playChime();
+          const b = getBangkokParts();
+          if (dateStr === b.dateStr && hours.includes(b.hour)) {
+            showToast("จองสำเร็จ! กำลังเข้าห้องเกมให้ทันที...", 2500);
+            setTimeout(() => enterStreamNow(), 600);
+          } else {
+            showToast("จองคิวสำเร็จแล้ว! ระบบจะแจ้งเตือนก่อนถึงคิว 10 นาทีทางอีเมล", 5000);
+          }
         } else {
-          showToast("จองคิวสำเร็จแล้ว! ระบบจะแจ้งเตือนก่อนถึงคิว 10 นาทีทางอีเมลและหน้าเว็บ", 5000);
+          showToast("ส่งสลิปจองคิวเรียบร้อย! เมื่ออนุมัติระบบจะส่งอีเมลแจ้งทันที", 5200);
         }
-      } else {
-        showToast("ส่งสลิปจองคิวเรียบร้อย! รอแอดมินกดอนุมัติ (หน้าเว็บอัปเดตสด)", 5000);
-      }
-    });
+      });
+    }
+
+    await fetchQrAndRender();
+  }
+
+  /* ------------------------------------------------------------------------
+     Member Booking History Modal (My Bookings + Loyalty Progress)
+     ------------------------------------------------------------------------ */
+  async function openMemberHistoryModal() {
+    if (!state.member) {
+      openMemberAuthModal("login");
+      return;
+    }
+    modalHostEl.innerHTML = `
+      <div class="jk-modal-bg open" id="jk-mh-bg">
+        <div class="jk-modal wide">
+          <div class="jk-modal-head">
+            <div class="jk-modal-title">📋 ประวัติการจอง & สิทธิ์สมาชิกของฉัน</div>
+            <button id="jk-m-close" class="jk-btn" type="button">✕</button>
+          </div>
+          <div id="jk-mh-body" style="padding:18px;text-align:center;color:var(--jk-text-3);">กำลังโหลดข้อมูลประวัติการจอง...</div>
+        </div>
+      </div>`;
+    document.getElementById("jk-m-close").addEventListener("click", closeModal);
+    document.getElementById("jk-mh-bg").addEventListener("click", (e) => { if (e.target.id === "jk-mh-bg") closeModal(); });
+
+    const r = await api("/member/history");
+    const bodyEl = document.getElementById("jk-mh-body");
+    if (!bodyEl) return;
+    if (!r.ok) {
+      bodyEl.innerHTML = `<div style="color:#fda4af;">${esc(r.data?.message || "โหลดประวัติไม่สำเร็จ")}</div>`;
+      return;
+    }
+    const sum = r.data.summary || {};
+    const list = Array.isArray(r.data.history) ? r.data.history : [];
+    const lPct = Math.min(100, Math.round((Number(sum.loyaltyHours || 0) / 10) * 100));
+
+    const statusBadge = (st) => {
+      if (st === "CONFIRMED" || st === "PLAYING") return `<span class="jk-hist-badge ok">${st === "PLAYING" ? "กำลังเล่น" : "อนุมัติแล้ว"}</span>`;
+      if (st === "PENDING") return `<span class="jk-hist-badge wait">รอตรวจสลิป</span>`;
+      if (st === "REJECTED") return `<span class="jk-hist-badge bad">ไม่ผ่าน</span>`;
+      return `<span class="jk-hist-badge mut">ยกเลิก</span>`;
+    };
+
+    const rowsHtml = list.length
+      ? list.map((it) => `
+          <div class="jk-hist-row">
+            <div>
+              <div style="font-size:14px;font-weight:600;color:#f8fafc;">${formatThaiDate(it.date)} · <span class="jk-tnum" style="color:#6ee7b7;">${(it.hours || []).map(formatHourRange).join(", ")}</span></div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:2px;">
+                ${esc(it.gameTitle || "GTA VI")} · ${it.hoursCount || (it.hours || []).length} ชม.
+                ${it.paymentMethod === "FREE_CREDIT" ? ` · <span style="color:#fde68a;font-weight:600;">🎁 ใช้สิทธิ์ฟรี</span>` : ""}
+                ${it.couponCode ? ` · <span style="color:#67e8f9;font-weight:600;">🎟 ${esc(it.couponCode)} (-฿${it.discountAmount || 0})</span>` : ""}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="jk-tnum" style="font-size:15px;font-weight:700;color:#fbbf24;">฿${Number(it.amount || 0)}</div>
+              ${statusBadge(it.status)}
+            </div>
+          </div>
+        `).join("")
+      : `<div style="padding:28px 12px;text-align:center;color:#94a3b8;font-size:13.5px;">ยังไม่มีประวัติการจองคิวในบัญชีนี้ — เลือกเวลาว่างในตารางเพื่อเริ่มเล่นได้เลยครับ!</div>`;
+
+    bodyEl.style.textAlign = "left";
+    bodyEl.style.padding = "0";
+    bodyEl.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px;">
+        <div class="jk-mh-stat"><span>จองทั้งหมด</span><strong class="jk-tnum">${sum.totalBookings || 0} ครั้ง</strong></div>
+        <div class="jk-mh-stat"><span>ยอดใช้จ่ายสะสม</span><strong class="jk-tnum" style="color:#fbbf24;">฿${Number(sum.totalSpent || 0).toLocaleString()}</strong></div>
+        <div class="jk-mh-stat"><span>สะสม 10+1</span><strong class="jk-tnum" style="color:#38bdf8;">${sum.loyaltyHours || 0}/10 ชม.</strong></div>
+        <div class="jk-mh-stat"><span>สิทธิ์เล่นฟรีคงเหลือ</span><strong class="jk-tnum" style="color:#34d399;">${sum.freeHours || 0} ชม.</strong></div>
+      </div>
+      <div style="padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--jk-border);margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;margin-bottom:6px;">
+          <span>ความคืบหน้า JKHub Play Pass (ครบ 10 ชม. รับฟรี 1 ชม.)</span>
+          <strong class="jk-tnum" style="color:#38bdf8;">${sum.loyaltyHours || 0}/10</strong>
+        </div>
+        <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;">
+          <div style="width:${lPct}%;height:100%;background:linear-gradient(90deg,#22d3ee,#34d399);border-radius:99px;"></div>
+        </div>
+      </div>
+      <div style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div>
+    `;
+  }
+
+  /* ------------------------------------------------------------------------
+     Admin Coupon Manager Modal
+     ------------------------------------------------------------------------ */
+  async function openAdminCouponsModal() {
+    modalHostEl.innerHTML = `
+      <div class="jk-modal-bg open" id="jk-cp-bg">
+        <div class="jk-modal wide">
+          <div class="jk-modal-head">
+            <div class="jk-modal-title">🎟 จัดการโค้ดส่วนลด / คูปองโปรโมชั่น</div>
+            <button id="jk-m-close" class="jk-btn" type="button">✕</button>
+          </div>
+          <div id="jk-cp-body" style="padding:18px;text-align:center;color:var(--jk-text-3);">กำลังโหลดรายการโค้ด...</div>
+        </div>
+      </div>`;
+    document.getElementById("jk-m-close").addEventListener("click", closeModal);
+    document.getElementById("jk-cp-bg").addEventListener("click", (e) => { if (e.target.id === "jk-cp-bg") closeModal(); });
+
+    async function renderCouponsUI(list) {
+      const el = document.getElementById("jk-cp-body");
+      if (!el) return;
+      el.style.textAlign = "left";
+      el.style.padding = "0";
+      const rows = list.length
+        ? list.map((c) => {
+            const discTxt = c.discountType === "PERCENT" ? `ลด ${c.discountValue}%${c.maxDiscount > 0 ? ` (สูงสุด ฿${c.maxDiscount})` : ""}` : `ลด ฿${c.discountValue}`;
+            const expTxt = c.expiresAt ? formatThaiDateTime(c.expiresAt) : "ไม่หมดอายุ";
+            return `
+              <div class="jk-hist-row" style="align-items:flex-start;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="jk-tnum" style="font-size:15px;font-weight:700;color:#22d3ee;">${esc(c.code)}</span>
+                    <span class="jk-hist-badge ${c.active ? "ok" : "mut"}">${c.active ? "เปิดใช้งาน" : "ปิดอยู่"}</span>
+                    <span style="font-size:12.5px;font-weight:600;color:#fde68a;">${discTxt}</span>
+                  </div>
+                  <div style="font-size:12px;color:#94a3b8;margin-top:3px;">
+                    ใช้แล้ว <b>${c.usedCount || 0}</b>${c.usageLimit > 0 ? `/${c.usageLimit}` : " (ไม่จำกัด)"}
+                    ${c.perMemberLimit > 0 ? ` · ${c.perMemberLimit} ครั้ง/คน` : ""}
+                    ${c.minHours > 0 ? ` · ขั้นต่ำ ${c.minHours} ชม.` : ""}
+                    ${c.minSpend > 0 ? ` · ขั้นต่ำ ฿${c.minSpend}` : ""}
+                    ${c.firstTimeOnly ? ` · ลูกค้าใหม่เท่านั้น` : ""}
+                    · หมดอายุ: ${expTxt}
+                  </div>
+                  ${c.note ? `<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${esc(c.note)}</div>` : ""}
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button class="jk-btn jk-cp-toggle" data-code="${esc(c.code)}" data-active="${c.active ? "1" : "0"}" style="font-size:12px !important;padding:6px 10px !important;" type="button">${c.active ? "ปิด" : "เปิด"}</button>
+                  <button class="jk-btn-danger jk-cp-del" data-code="${esc(c.code)}" style="font-size:12px !important;padding:6px 10px !important;" type="button">ลบ</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;">ยังไม่มีโค้ดส่วนลด — สร้างโค้ดแรกด้านบนได้เลย (เช่น NEW10 ลด 10 บาทลูกค้าใหม่)</div>`;
+
+      el.innerHTML = `
+        <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid var(--jk-border);margin-bottom:14px;">
+          <div style="font-size:13.5px;font-weight:700;color:#fff;margin-bottom:10px;">➕ สร้าง / แก้ไขโค้ดส่วนลด</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px;">
+            <div class="jk-field" style="margin:0;"><label>รหัสโค้ด</label><input id="jk-cp-code" type="text" placeholder="NEW10" style="text-transform:uppercase;"></div>
+            <div class="jk-field" style="margin:0;"><label>ประเภท</label><select id="jk-cp-type"><option value="FIXED">ลดเป็นบาท (฿)</option><option value="PERCENT">ลดเป็นเปอร์เซ็นต์ (%)</option></select></div>
+            <div class="jk-field" style="margin:0;"><label>มูลค่าส่วนลด</label><input id="jk-cp-val" type="number" min="1" value="10"></div>
+            <div class="jk-field" style="margin:0;"><label>ลดสูงสุด (กรณี %)</label><input id="jk-cp-max" type="number" min="0" value="0"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px;">
+            <div class="jk-field" style="margin:0;"><label>ขั้นต่ำ (บาท)</label><input id="jk-cp-minspend" type="number" min="0" value="0"></div>
+            <div class="jk-field" style="margin:0;"><label>ขั้นต่ำ (ชม.)</label><input id="jk-cp-minhrs" type="number" min="0" value="1"></div>
+            <div class="jk-field" style="margin:0;"><label>สิทธิ์รวม (0=ไม่จำกัด)</label><input id="jk-cp-limit" type="number" min="0" value="0"></div>
+            <div class="jk-field" style="margin:0;"><label>ต่อคน (0=ไม่จำกัด)</label><input id="jk-cp-permem" type="number" min="0" value="1"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px;">
+            <div class="jk-field" style="margin:0;"><label>คำอธิบายสั้น ๆ</label><input id="jk-cp-note" type="text" placeholder="ลด 10 บาทสำหรับลูกค้าใหม่"></div>
+            <div class="jk-field" style="margin:0;"><label>วันหมดอายุ (เว้นว่าง=ไม่จำกัด)</label><input id="jk-cp-exp" type="date"></div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#fde68a;padding-bottom:8px;cursor:pointer;white-space:nowrap;">
+              <input id="jk-cp-first" type="checkbox"> เฉพาะลูกค้าใหม่
+            </label>
+          </div>
+          <button id="jk-cp-save" class="jk-btn-play" style="width:100%;padding:9px 14px !important;font-size:13.5px !important;" type="button">💾 บันทึกโค้ดส่วนลด</button>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#cbd5e1;margin-bottom:8px;">รายการโค้ดทั้งหมด (${list.length})</div>
+        <div style="max-height:290px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">${rows}</div>
+      `;
+
+      document.getElementById("jk-cp-save").addEventListener("click", async () => {
+        const code = document.getElementById("jk-cp-code").value.trim().toUpperCase();
+        if (!code) return showToast("กรุณากรอกรหัสโค้ด");
+        const saveRes = await api("/admin/coupon-save", {
+          method: "POST",
+          body: JSON.stringify({
+            code,
+            discountType: document.getElementById("jk-cp-type").value,
+            discountValue: Number(document.getElementById("jk-cp-val").value || 0),
+            maxDiscount: Number(document.getElementById("jk-cp-max").value || 0),
+            minSpend: Number(document.getElementById("jk-cp-minspend").value || 0),
+            minHours: Number(document.getElementById("jk-cp-minhrs").value || 0),
+            usageLimit: Number(document.getElementById("jk-cp-limit").value || 0),
+            perMemberLimit: Number(document.getElementById("jk-cp-permem").value || 0),
+            note: document.getElementById("jk-cp-note").value.trim(),
+            expiresAt: document.getElementById("jk-cp-exp").value || null,
+            firstTimeOnly: document.getElementById("jk-cp-first").checked,
+            active: true,
+          }),
+        });
+        if (!saveRes.ok) return showToast(saveRes.data?.message || "บันทึกโค้ดไม่สำเร็จ");
+        showToast(`บันทึกโค้ด ${code} เรียบร้อย!`);
+        renderCouponsUI(saveRes.data.coupons || []);
+      });
+
+      el.querySelectorAll(".jk-cp-toggle").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const r2 = await api("/admin/coupon-toggle", {
+            method: "POST",
+            body: JSON.stringify({ code: b.dataset.code, active: b.dataset.active !== "1" }),
+          });
+          if (r2.ok) renderCouponsUI(r2.data.coupons || []);
+        });
+      });
+      el.querySelectorAll(".jk-cp-del").forEach((b) => {
+        b.addEventListener("click", async () => {
+          if (!confirm(`ลบโค้ด ${b.dataset.code}?`)) return;
+          const r2 = await api("/admin/coupon-delete", {
+            method: "POST",
+            body: JSON.stringify({ code: b.dataset.code }),
+          });
+          if (r2.ok) { showToast(`ลบโค้ด ${b.dataset.code} แล้ว`); renderCouponsUI(r2.data.coupons || []); }
+        });
+      });
+    }
+
+    const res = await api("/admin/coupons");
+    if (!res.ok) {
+      const el = document.getElementById("jk-cp-body");
+      if (el) el.innerHTML = `<div style="color:#fda4af;">โหลดรายการโค้ดไม่สำเร็จ</div>`;
+      return;
+    }
+    renderCouponsUI(res.data.coupons || []);
   }
 
   /* ------------------------------------------------------------------------
@@ -2218,6 +2495,7 @@
           <div class="jk-admin-title">⚙ Admin Dashboard • สมาชิกทั้งหมด ${d.memberCount || 0} คน • เกมหลัก: ${esc(d.catalog?.defaultGameTitle || "ยังไม่ซิงค์")}</div>
           <div class="jk-admin-btns">
             <button id="jk-adm-assign" class="jk-btn-play" style="padding:8px 14px !important;font-size:13px !important;" type="button">➕ ลงคิว / ยืนยันให้ลูกค้า</button>
+            <button id="jk-adm-coupons" class="jk-btn" style="border-color:rgba(34,211,238,0.45) !important;color:#67e8f9 !important;" type="button">🎟 โค้ดส่วนลด</button>
             <button id="jk-adm-members" class="jk-btn" type="button">👥 ประวัติสมาชิก (${d.memberCount || 0})</button>
             <button id="jk-adm-notify" class="jk-btn-amber" type="button">🔔 แจ้งเตือนเข้ามือถือ</button>
             <button id="jk-adm-test-sound-main" class="jk-btn" style="border-color:rgba(251,191,36,0.5) !important;color:#fde68a !important;" type="button">🔊 ทดสอบเสียงดัง (7.5 วิ)</button>
@@ -2238,6 +2516,7 @@
             ${notifyChannels.length > 0
               ? `<span style="color:#6ee7b7;font-weight:700;">เปิดใช้งานอยู่ (${notifyChannels.map(esc).join(" + ")})</span>`
               : `<span style="color:#fbbf24;">ยังไม่ได้เปิดช่องทางแจ้งเตือนเข้ามือถือ</span>`}
+            <div style="font-size:12px;color:#94a3b8;margin-top:3px;">⏰ เตือนแอดมิน &amp; ลูกค้าก่อนถึงคิว 10 นาที ทำงานอัตโนมัติทุกครั้งที่เว็บถูกเปิดหรือคอมส่งสัญญาณ · ตั้งฟรี <code>cron-job.org</code> ยิง <code>https://jkhub.duckdns.org/api/jkhub/cron/reminders</code> ทุก 2 นาทีเพื่อเตือน 24 ชม. แม้ไม่มีคนเปิดเว็บ</div>
           </div>
           <button id="jk-adm-notify-quick" class="jk-btn" style="padding:5px 11px !important;font-size:12px !important;" type="button">ตั้งค่า / ทดสอบส่งเข้ามือถือ</button>
         </div>
@@ -2454,7 +2733,7 @@
               ? `<div class="jk-admin-chip">👑 แอดมิน (${esc(state.adminUser?.name || "admin")})</div>
                  <button id="jk-nav-adm-logout" class="jk-btn-danger" type="button">ออกจากระบบแอดมิน</button>`
               : state.member
-              ? `<div class="jk-member-chip">👤 ${esc(state.member.displayName)}</div>
+              ? `<button id="jk-mem-history" class="jk-member-chip" style="cursor:pointer;" type="button" title="ดูประวัติการจองและสิทธิ์ 10+1">👤 ${esc(state.member.displayName)} · 📋 ประวัติ</button>
                  <button id="jk-mem-logout" class="jk-btn" type="button">ออกจากระบบ</button>`
               : `<button id="jk-mem-login" class="jk-btn-primary" style="padding:8px 14px !important;font-size:13px !important;" type="button">เข้าสู่ระบบ / สมัครสมาชิก</button>`}
           </div>
@@ -2495,6 +2774,9 @@
 
     const btnMemLogin = document.getElementById("jk-mem-login");
     if (btnMemLogin) btnMemLogin.addEventListener("click", () => openMemberAuthModal("login"));
+
+    const btnMemHistory = document.getElementById("jk-mem-history");
+    if (btnMemHistory) btnMemHistory.addEventListener("click", openMemberHistoryModal);
 
     const btnMemLogout = document.getElementById("jk-mem-logout");
     if (btnMemLogout) {
@@ -2598,6 +2880,9 @@
 
     const btnMembers = document.getElementById("jk-adm-members");
     if (btnMembers) btnMembers.addEventListener("click", openMembersHistoryModal);
+
+    const btnCoupons = document.getElementById("jk-adm-coupons");
+    if (btnCoupons) btnCoupons.addEventListener("click", openAdminCouponsModal);
 
     const btnNotify = document.getElementById("jk-adm-notify");
     if (btnNotify) btnNotify.addEventListener("click", () => openShopSettingsModal("notify"));
@@ -2704,7 +2989,15 @@
     contentEl.querySelectorAll(".jk-adm-approve").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const r = await api("/admin/approve", { method: "POST", body: JSON.stringify({ bookingId: btn.getAttribute("data-bid") }) });
-        if (r.ok) { applyState(r.data.state); showToast("อนุมัติแล้ว! สมาชิกเข้าเล่นเกมได้ทันที"); }
+        if (r.ok) {
+          applyState(r.data.state);
+          showToast(
+            r.data.customerEmailSent
+              ? "อนุมัติแล้ว! ส่งอีเมลแจ้งลูกค้าเรียบร้อย ✓"
+              : "อนุมัติแล้ว! สมาชิกเข้าเล่นเกมได้ทันที",
+            4000
+          );
+        }
       });
     });
 

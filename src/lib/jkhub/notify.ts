@@ -282,3 +282,207 @@ export async function notifyAdminNewSlipAll(
   });
   return summary;
 }
+
+const SCHEDULE_URL = "https://jkhub.duckdns.org/schedule";
+
+export async function sendCustomerBookingStatusEmail(params: {
+  toEmail: string;
+  displayName: string;
+  bookingId: string;
+  date: string;
+  hours: number[];
+  amount: number;
+  discountAmount?: number;
+  couponCode?: string | null;
+  status: "APPROVED" | "REJECTED" | "ASSIGNED";
+  hostOnline?: boolean;
+  shopName?: string;
+  mailCfg: MailConfig;
+}) {
+  const to = String(params.toEmail || "").trim();
+  if (!to || !isSmtpConfigured(params.mailCfg)) {
+    return { sent: false, reason: !to ? "NO_EMAIL" : "SMTP_NOT_CONFIGURED" };
+  }
+  const shop = params.shopName || "JKHub Cloud Gaming";
+  const timeText = formatHourRangesLabel(params.hours);
+
+  if (params.status === "REJECTED") {
+    const subject = `[${shop}] ❌ การจองคิวของคุณไม่ผ่านการอนุมัติ (${params.date})`;
+    const text =
+      `สวัสดีคุณ ${params.displayName}\n\n` +
+      `รายการจองคิวรอบวันที่ ${params.date} เวลา ${timeText} (ยอด ฿${params.amount}) ไม่ผ่านการตรวจสอบสลิป\n` +
+      `หากโอนเงินแล้วแต่ระบบปฏิเสธ กรุณาติดต่อแอดมินทาง Facebook พร้อมแนบสลิปอีกครั้ง\n\n` +
+      `ตรวจสอบตารางคิว: ${SCHEDULE_URL}`;
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:500px;margin:0 auto;padding:22px;background:#0c1220;color:#f3f7ff;border-radius:16px;border:1px solid #3f1d2b;">
+        <div style="font-size:13px;font-weight:700;color:#fb7185;margin-bottom:4px;">${escapeHtml(shop)}</div>
+        <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:12px;">❌ รายการจองคิวไม่ผ่านการตรวจสอบ</div>
+        <div style="padding:14px 16px;border-radius:12px;background:#1a1525;border:1px solid #4c1d30;font-size:14px;line-height:1.7;">
+          <div><strong>ผู้จอง:</strong> ${escapeHtml(params.displayName)}</div>
+          <div><strong>วันที่:</strong> ${escapeHtml(params.date)}</div>
+          <div><strong>ช่วงเวลา:</strong> ${escapeHtml(timeText)}</div>
+          <div><strong>ยอดเงิน:</strong> ฿${Number(params.amount || 0)}</div>
+          <div><strong>รหัสจอง:</strong> ${escapeHtml(params.bookingId)}</div>
+        </div>
+        <p style="font-size:13px;color:#cbd5e1;line-height:1.6;">หากคุณโอนเงินแล้วแต่ถูกปฏิเสธ กรุณาทักแชท Facebook แอดมินพร้อมส่งสลิปเพื่อตรวจสอบอีกครั้งครับ</p>
+        <div style="text-align:center;margin-top:16px;">
+          <a href="${SCHEDULE_URL}" style="display:inline-block;padding:12px 22px;background:#3b82f6;color:#fff;font-weight:700;text-decoration:none;border-radius:12px;">เปิดตารางจองคิว ↗</a>
+        </div>
+      </div>`;
+    return sendEmailSmtp({ to, subject, text, html, config: params.mailCfg });
+  }
+
+  const isAssigned = params.status === "ASSIGNED";
+  const subject = `[${shop}] ✅ อนุมัติคิวแล้ว! พร้อมเล่นรอบ ${params.date} (${timeText})`;
+  const pcNote = params.hostOnline
+    ? "🟢 เครื่องเกมพร้อมเล่นแล้ว"
+    : "🌙 หากยังไม่ถึงเวลา แอดมินจะเปิดเครื่องให้ก่อนถึงคิว 10 นาที";
+  const couponLine =
+    params.couponCode && Number(params.discountAmount || 0) > 0
+      ? `\nส่วนลดคูปอง ${params.couponCode}: -฿${params.discountAmount}`
+      : "";
+  const text =
+    `สวัสดีคุณ ${params.displayName}\n\n` +
+    `${isAssigned ? "แอดมินลงคิวและยืนยันให้คุณเรียบร้อยแล้ว!" : "แอดมินตรวจสอบสลิปและอนุมัติคิวของคุณเรียบร้อยแล้ว!"}\n` +
+    `วันที่: ${params.date}\n` +
+    `ช่วงเวลา (${params.hours.length} ชม.): ${timeText}\n` +
+    `ยอดชำระ: ฿${params.amount}${couponLine}\n` +
+    `สถานะเครื่อง: ${pcNote}\n\n` +
+    `ถึงเวลาแล้วกดเข้าเล่นได้ที่: ${SCHEDULE_URL}`;
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:500px;margin:0 auto;padding:22px;background:#0c1220;color:#f3f7ff;border-radius:16px;border:1px solid #164e3f;">
+      <div style="font-size:13px;font-weight:700;color:#34d399;margin-bottom:4px;">✅ BOOKING CONFIRMED · ${escapeHtml(shop)}</div>
+      <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:12px;">${isAssigned ? "แอดมินยืนยันคิวให้คุณแล้ว!" : "อนุมัติสลิปเรียบร้อย พร้อมเล่น!"}</div>
+      <div style="padding:14px 16px;border-radius:12px;background:#101f2d;border:1px solid #1d4e42;font-size:14px;line-height:1.75;">
+        <div><strong>ผู้จอง:</strong> ${escapeHtml(params.displayName)}</div>
+        <div><strong>วันที่:</strong> ${escapeHtml(params.date)}</div>
+        <div><strong>ช่วงเวลา (${params.hours.length} ชม.):</strong> <span style="color:#34d399;font-weight:700;">${escapeHtml(timeText)}</span></div>
+        <div><strong>ยอดชำระ:</strong> <span style="color:#fbbf24;font-weight:700;">฿${Number(params.amount || 0)}</span>${
+          params.couponCode && Number(params.discountAmount || 0) > 0
+            ? ` <span style="color:#6ee7b7;font-size:12px;">(คูปอง ${escapeHtml(params.couponCode)} ลด ฿${params.discountAmount})</span>`
+            : ""
+        }</div>
+        <div><strong>สถานะเครื่อง:</strong> ${pcNote}</div>
+        <div><strong>รหัสจอง:</strong> ${escapeHtml(params.bookingId)}</div>
+      </div>
+      <div style="text-align:center;margin-top:16px;">
+        <a href="${SCHEDULE_URL}" style="display:inline-block;padding:13px 24px;background:#10b981;color:#022c22;font-weight:800;font-size:15px;text-decoration:none;border-radius:12px;">ไปหน้าตารางคิว &amp; เข้าเล่นเกม ↗</a>
+      </div>
+    </div>`;
+  return sendEmailSmtp({ to, subject, text, html, config: params.mailCfg });
+}
+
+export async function sendCustomerReminder10mEmail(params: {
+  toEmail: string;
+  displayName: string;
+  date: string;
+  hour: number;
+  shopName?: string;
+  mailCfg: MailConfig;
+}) {
+  const to = String(params.toEmail || "").trim();
+  if (!to || !isSmtpConfigured(params.mailCfg)) return { sent: false, reason: "SKIP" };
+  const shop = params.shopName || "JKHub Cloud Gaming";
+  const timeText = formatHourRangesLabel([params.hour]);
+  const subject = `[${shop}] ⏰ อีก 10 นาทีจะถึงคิวเล่นเกมของคุณแล้ว! (${timeText})`;
+  const text =
+    `สวัสดีคุณ ${params.displayName}\n\n` +
+    `แจ้งเตือน: อีกประมาณ 10 นาทีจะถึงเวลาจองของคุณ (${params.date} เวลา ${timeText})\n` +
+    `กดเตรียมเข้าห้องเล่นได้ที่: ${SCHEDULE_URL}`;
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:22px;background:#0c1220;color:#f3f7ff;border-radius:16px;border:1px solid #1e3a5f;">
+      <div style="font-size:13px;font-weight:700;color:#38bdf8;margin-bottom:4px;">⏰ UPCOMING SESSION · ${escapeHtml(shop)}</div>
+      <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:10px;">อีก 10 นาทีจะถึงคิวของคุณแล้ว!</div>
+      <p style="font-size:14px;color:#cbd5e1;line-height:1.65;">รอบวันที่ <strong>${escapeHtml(params.date)}</strong> เวลา <strong style="color:#34d399;">${escapeHtml(timeText)}</strong><br>เตรียมเปิดเบราว์เซอร์ (และ JoyKeyHub หากเล่นบนคอม) รอได้เลยครับ</p>
+      <div style="text-align:center;margin-top:16px;">
+        <a href="${SCHEDULE_URL}" style="display:inline-block;padding:12px 24px;background:#22d3ee;color:#082f49;font-weight:800;text-decoration:none;border-radius:12px;">เปิดหน้าเข้าเล่นเกม ↗</a>
+      </div>
+    </div>`;
+  return sendEmailSmtp({ to, subject, text, html, config: params.mailCfg });
+}
+
+export async function sendAdminUpcomingReminderAll(params: {
+  bookingId: string;
+  playerName: string;
+  email?: string;
+  date: string;
+  hour: number;
+  hostOnline: boolean;
+  shopName?: string;
+  notifyCfg: NotifyConfig;
+  mailCfg: MailConfig;
+}) {
+  const timeText = formatHourRangesLabel([params.hour]);
+  const shop = params.shopName || "JKHub Cloud Gaming";
+  const pcAlert = params.hostOnline
+    ? "🟢 คอมเกมเปิดอยู่แล้ว (พร้อมเล่น)"
+    : "🚨 คอมเกมยังปิดอยู่! รีบเปิดคอมก่อนลูกค้าเข้าเล่น";
+  const tasks: Promise<unknown>[] = [];
+
+  if (params.notifyCfg.ntfyEnabled && params.notifyCfg.ntfyTopic) {
+    const serverBase = String(params.notifyCfg.ntfyServer || "https://ntfy.sh").replace(/\/+$/, "");
+    tasks.push(
+      fetch(serverBase, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({
+          topic: params.notifyCfg.ntfyTopic,
+          title: `⏰ อีก 10 นาทีถึงคิว ${params.playerName} (${timeText})`,
+          message: `${pcAlert}\nวันที่: ${params.date}\nรหัสจอง: ${params.bookingId}`,
+          priority: params.hostOnline ? 4 : 5,
+          tags: params.hostOnline ? ["alarm_clock", "white_check_mark"] : ["rotating_light", "alarm_clock", "computer"],
+          click: ADMIN_PANEL_URL,
+        }),
+      }).catch(() => {})
+    );
+  }
+
+  const targetEmail = String(params.notifyCfg.adminEmail || params.mailCfg.smtpUser || "").trim();
+  if (params.notifyCfg.emailEnabled && isSmtpConfigured(params.mailCfg) && targetEmail) {
+    tasks.push(
+      sendEmailSmtp({
+        to: targetEmail,
+        subject: `[${shop}] ⏰ อีก 10 นาทีถึงคิว ${params.playerName} (${params.hostOnline ? "PC เปิดอยู่" : "รีบเปิด PC!"})`,
+        text: `แจ้งเตือนแอดมิน: อีก ~10 นาทีถึงคิวคุณ ${params.playerName} (${params.date} ${timeText})\n${pcAlert}\n\nเปิดหน้าแอดมิน: ${ADMIN_PANEL_URL}`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:22px;background:#0c1220;color:#f3f7ff;border-radius:16px;border:1px solid #f59e0b;">
+          <div style="font-size:13px;font-weight:700;color:#fbbf24;">⏰ ADMIN T-10M REMINDER</div>
+          <div style="font-size:19px;font-weight:800;margin:6px 0 12px;">อีก 10 นาทีถึงคิวคุณ ${escapeHtml(params.playerName)}</div>
+          <div style="padding:12px 14px;border-radius:12px;background:#141e33;font-size:14px;line-height:1.7;">
+            <div><strong>รอบ:</strong> ${escapeHtml(params.date)} เวลา <strong style="color:#34d399;">${escapeHtml(timeText)}</strong></div>
+            <div><strong>สถานะ PC:</strong> <strong style="color:${params.hostOnline ? "#34d399" : "#fb7185"};">${pcAlert}</strong></div>
+          </div>
+          <div style="text-align:center;margin-top:14px;"><a href="${ADMIN_PANEL_URL}" style="display:inline-block;padding:11px 20px;background:#fbbf24;color:#1f1603;font-weight:800;text-decoration:none;border-radius:10px;">เปิดหน้า Admin ↗</a></div>
+        </div>`,
+        config: params.mailCfg,
+      }).catch(() => {})
+    );
+  }
+
+  if (params.notifyCfg.telegramEnabled && params.notifyCfg.telegramBotToken && params.notifyCfg.telegramChatId) {
+    tasks.push(
+      fetch(`https://api.telegram.org/bot${encodeURIComponent(params.notifyCfg.telegramBotToken)}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({
+          chat_id: params.notifyCfg.telegramChatId,
+          parse_mode: "HTML",
+          text: `⏰ <b>อีก 10 นาทีถึงคิวคุณ ${escapeHtml(params.playerName)}!</b>\n📅 ${escapeHtml(params.date)} · ${escapeHtml(timeText)}\n${pcAlert}`,
+        }),
+      }).catch(() => {})
+    );
+  }
+
+  if (params.notifyCfg.discordEnabled && /^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//i.test(params.notifyCfg.discordWebhookUrl || "")) {
+    tasks.push(
+      fetch(params.notifyCfg.discordWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({
+          content: `${params.hostOnline ? "" : "@here "}⏰ อีก 10 นาทีถึงคิวคุณ **${params.playerName}** (${params.date} ${timeText}) — ${pcAlert}`,
+        }),
+      }).catch(() => {})
+    );
+  }
+
+  await Promise.allSettled(tasks);
+}

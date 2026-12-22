@@ -3,14 +3,18 @@ import { getJkRedis, RK } from "./redis";
 import { ADMIN_COOKIE, MEMBER_COOKIE, parseCookieHeader, safeEqual } from "./crypto";
 import { getBangkokParts, getDateStrOffset, slotEndEpochMs, slotStartEpochMs } from "./time";
 import { isSmtpConfigured } from "./smtp";
+import { sendAdminUpcomingReminderAll, sendCustomerReminder10mEmail } from "./notify";
 import type {
   ActiveStreamItem,
   AdminSession,
   BookingSlot,
+  CouponRecord,
+  CouponValidationResult,
   GameCatalog,
   HostStatus,
   KickRequest,
   MailConfig,
+  MemberHistoryEntry,
   MemberUser,
   NotifyConfig,
   OtpChallenge,
@@ -578,7 +582,299 @@ export async function buildSnapshot(
           displayName: memberObj.displayName,
           loyaltyHours: Math.max(0, Number(memberObj.loyaltyHours || 0)),
           freeHours: Math.max(0, Number(memberObj.freeHours || 0)),
+          totalBookings: Math.max(0, Number(memberObj.totalBookings || 0)),
+          totalSpent: Math.max(0, Number(memberObj.totalSpent || 0)),
         }
       : null,
   };
+}
+
+/* --------------------------------------------------------------------------
+   Member Booking History (Persisted permanently per member in Redis)
+   -------------------------------------------------------------------------- */
+export async function getMemberHistory(memberId: string): Promise<MemberHistoryEntry[]> {
+  const r = requireRedis();
+  const list = await r.get<MemberHistoryEntry[]>(RK.memberHistory(memberId));
+  return Array.isArray(list) ? list : [];
+}
+
+export async function recordMemberHistory(
+  memberId: string | null | undefined,
+  entry: MemberHistoryEntry
+): Promise<void> {
+  if (!memberId) return;
+  const r = requireRedis();
+  const cur = await getMemberHistory(memberId);
+  const filtered = cur.filter((e) => e.bookingId !== entry.bookingId);
+  const next = [entry, ...filtered].slice(0, 100);
+  await r.set(RK.memberHistory(memberId), next);
+}
+
+export async function updateMemberHistoryStatus(
+  memberId: string | null | undefined,
+  bookingId: string,
+  status: MemberHistoryEntry["status"]
+): Promise<void> {
+  if (!memberId || !bookingId) return;
+  const r = requireRedis();
+  const cur = await getMemberHistory(memberId);
+  let changed = false;
+  const next = cur.map((e) => {
+    if (e.bookingId === bookingId) {
+      changed = true;
+      return { ...e, status, updatedAt: Date.now() };
+    }
+    return e;
+  });
+  if (changed) {
+    await r.set(RK.memberHistory(memberId), next);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Coupon / Promo Code Engine
+   -------------------------------------------------------------------------- */
+export function normalizeCouponCode(raw: unknown): string {
+  return String(raw || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, "")
+    .slice(0, 24);
+}
+
+export async function listCoupons(): Promise<CouponRecord[]> {
+  const r = requireRedis();
+  const all = await r.hgetall<Record<string, CouponRecord>>(RK.coupons);
+  if (!all) return [];
+  return Object.values(all)
+    .filter(Boolean)
+    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+}
+
+export async function getCoupon(code: string): Promise<CouponRecord | null> {
+  const clean = normalizeCouponCode(code);
+  if (!clean) return null;
+  const r = requireRedis();
+  const c = await r.hget<CouponRecord>(RK.coupons, clean);
+  return c || null;
+}
+
+export async function saveCoupon(coupon: CouponRecord): Promise<void> {
+  const r = requireRedis();
+  const clean = normalizeCouponCode(coupon.code);
+  await r.hset(RK.coupons, { [clean]: { ...coupon, code: clean } });
+}
+
+export async function deleteCoupon(code: string): Promise<void> {
+  const clean = normalizeCouponCode(code);
+  if (!clean) return;
+  const r = requireRedis();
+  await r.hdel(RK.coupons, clean);
+}
+
+export async function validateCouponForBooking(params: {
+  code: string;
+  baseTotal: number;
+  hoursCount: number;
+  member: MemberUser | null;
+}): Promise<CouponValidationResult> {
+  const clean = normalizeCouponCode(params.code);
+  const baseTotal = Math.max(0, Number(params.baseTotal || 0));
+  if (!clean) {
+    return { valid: false, reason: "กรุณากรอกโค้ดส่วนลด", discountAmount: 0, finalTotal: baseTotal };
+  }
+  const c = await getCoupon(clean);
+  if (!c) {
+    return { valid: false, reason: `ไม่พบโค้ด "${clean}"`, discountAmount: 0, finalTotal: baseTotal };
+  }
+  if (!c.active) {
+    return { valid: false, reason: `โค้ด "${clean}" ปิดใช้งานชั่วคราว`, discountAmount: 0, finalTotal: baseTotal };
+  }
+  if (c.expiresAt && Date.now() > c.expiresAt) {
+    return { valid: false, reason: `โค้ด "${clean}" หมดอายุแล้ว`, discountAmount: 0, finalTotal: baseTotal };
+  }
+  if (c.usageLimit > 0 && Number(c.usedCount || 0) >= c.usageLimit) {
+    return { valid: false, reason: `โค้ด "${clean}" ถูกใช้ครบจำนวนสิทธิ์แล้ว`, discountAmount: 0, finalTotal: baseTotal };
+  }
+  if (c.minHours > 0 && params.hoursCount < c.minHours) {
+    return {
+      valid: false,
+      reason: `โค้ด "${clean}" ใช้ได้เมื่อจองอย่างน้อย ${c.minHours} ชั่วโมง`,
+      discountAmount: 0,
+      finalTotal: baseTotal,
+    };
+  }
+  if (c.minSpend > 0 && baseTotal < c.minSpend) {
+    return {
+      valid: false,
+      reason: `โค้ด "${clean}" ใช้ได้เมื่อมียอดขั้นต่ำ ฿${c.minSpend}`,
+      discountAmount: 0,
+      finalTotal: baseTotal,
+    };
+  }
+  if (c.firstTimeOnly && params.member && Number(params.member.totalBookings || 0) > 0) {
+    return {
+      valid: false,
+      reason: `โค้ด "${clean}" สำหรับลูกค้าใหม่ที่ยังไม่เคยจองเท่านั้น`,
+      discountAmount: 0,
+      finalTotal: baseTotal,
+    };
+  }
+  if (c.perMemberLimit > 0 && params.member) {
+    const usedByMe = Number((c.usedBy && c.usedBy[params.member.id]) || 0);
+    if (usedByMe >= c.perMemberLimit) {
+      return {
+        valid: false,
+        reason: `คุณใช้โค้ด "${clean}" ครบสิทธิ์แล้ว (${c.perMemberLimit} ครั้ง/คน)`,
+        discountAmount: 0,
+        finalTotal: baseTotal,
+      };
+    }
+  }
+
+  let discountAmount = 0;
+  if (c.discountType === "PERCENT") {
+    discountAmount = Math.round((baseTotal * Math.min(100, Math.max(0, c.discountValue))) / 100);
+    if (c.maxDiscount > 0) discountAmount = Math.min(discountAmount, c.maxDiscount);
+  } else {
+    discountAmount = Math.max(0, Math.round(Number(c.discountValue || 0)));
+  }
+  discountAmount = Math.min(discountAmount, baseTotal);
+  const finalTotal = Math.max(0, baseTotal - discountAmount);
+
+  return {
+    valid: true,
+    code: c.code,
+    discountAmount,
+    finalTotal,
+    coupon: {
+      code: c.code,
+      discountType: c.discountType,
+      discountValue: c.discountValue,
+      note: c.note || "",
+    },
+  };
+}
+
+export async function consumeCouponUsage(code: string, memberId: string | null): Promise<void> {
+  const c = await getCoupon(code);
+  if (!c) return;
+  c.usedCount = Number(c.usedCount || 0) + 1;
+  if (memberId) {
+    if (!c.usedBy || typeof c.usedBy !== "object") c.usedBy = {};
+    c.usedBy[memberId] = Number(c.usedBy[memberId] || 0) + 1;
+  }
+  await saveCoupon(c);
+}
+
+/* --------------------------------------------------------------------------
+   T-10m Upcoming Booking Reminders (Admin PC Wake-Up + Customer Email)
+   -------------------------------------------------------------------------- */
+export async function checkAndSendUpcomingReminders(force = false): Promise<{
+  checked: boolean;
+  sentCount: number;
+}> {
+  const r = requireRedis();
+  if (!force) {
+    // 45s distributed lock so polling /state doesn't hammer Redis or SMTP
+    const acquired = await r.set(RK.reminderLock, "1", { nx: true, ex: 45 });
+    if (!acquired) return { checked: false, sentCount: 0 };
+  }
+
+  const now = Date.now();
+  const [bookings, settings, hostStatus, notifyCfg, mailCfg] = await Promise.all([
+    getBookingsMap(),
+    getSettings(),
+    getHostStatus(),
+    getNotifyConfig(),
+    getMailConfig(),
+  ]);
+
+  const checkDates = [getDateStrOffset(0, now), getDateStrOffset(1, now)];
+  let dirty = false;
+  const toNotify: Array<{
+    bookingId: string;
+    playerName: string;
+    email: string;
+    date: string;
+    hour: number;
+    sendAdmin: boolean;
+    sendCustomer: boolean;
+  }> = [];
+
+  for (const d of checkDates) {
+    const dm = bookings[d];
+    if (!dm) continue;
+    for (const hStr of Object.keys(dm)) {
+      const s = dm[hStr];
+      if (!s || s.status !== "CONFIRMED") continue;
+      // Only remind for the FIRST hour of a contiguous booking block
+      const prevH = Number(hStr) - 1;
+      const prevSlot = prevH >= 0 ? dm[String(prevH)] : null;
+      if (prevSlot && prevSlot.bookingId === s.bookingId) continue;
+
+      const startMs = slotStartEpochMs(d, Number(hStr));
+      const diffMs = startMs - now;
+      // Trigger window: 10.5 min before start down to 4 min after start
+      if (diffMs <= 10.5 * 60 * 1000 && diffMs >= -4 * 60 * 1000) {
+        const sendAdmin = !s.adminReminder10mSent;
+        const sendCustomer = !s.customerReminder10mSent && Boolean(s.email);
+        if (sendAdmin || sendCustomer) {
+          s.adminReminder10mSent = true;
+          s.customerReminder10mSent = true;
+          s.reminder10mSent = true;
+          dirty = true;
+          toNotify.push({
+            bookingId: s.bookingId,
+            playerName: s.playerName,
+            email: s.email,
+            date: d,
+            hour: Number(hStr),
+            sendAdmin,
+            sendCustomer,
+          });
+        }
+      }
+    }
+  }
+
+  if (dirty) {
+    await saveBookingsMap(bookings);
+  }
+
+  let sentCount = 0;
+  for (const item of toNotify) {
+    const jobs: Promise<unknown>[] = [];
+    if (item.sendAdmin) {
+      jobs.push(
+        sendAdminUpcomingReminderAll({
+          bookingId: item.bookingId,
+          playerName: item.playerName,
+          email: item.email,
+          date: item.date,
+          hour: item.hour,
+          hostOnline: hostStatus.online,
+          shopName: settings.shopName,
+          notifyCfg,
+          mailCfg,
+        })
+      );
+    }
+    if (item.sendCustomer) {
+      jobs.push(
+        sendCustomerReminder10mEmail({
+          toEmail: item.email,
+          displayName: item.playerName,
+          date: item.date,
+          hour: item.hour,
+          shopName: settings.shopName,
+          mailCfg,
+        })
+      );
+    }
+    await Promise.allSettled(jobs);
+    sentCount += 1;
+  }
+
+  return { checked: true, sentCount };
 }
