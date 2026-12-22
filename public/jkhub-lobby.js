@@ -118,6 +118,25 @@
 
   const myTicketId = getOrCreateTicketId();
 
+  function loadSeenSet(storageKey) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      return new Set(Array.isArray(arr) ? arr.slice(-150) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function saveSeenSet(storageKey, setObj) {
+    try {
+      const arr = Array.from(setObj).slice(-150);
+      localStorage.setItem(storageKey, JSON.stringify(arr));
+    } catch (_) {}
+  }
+
+  const SEEN_PENDING_KEY = "jkhub_admin_seen_pending_v1";
+  const SEEN_CONFIRMED_KEY = "jkhub_admin_seen_confirmed_v1";
+
   const state = {
     isAdmin: false,
     adminUser: null,
@@ -133,7 +152,9 @@
     reminderBanner: null, // { message, date, hour }
     afterAuthAction: null,
     adminSoundEnabled: (() => { try { return localStorage.getItem("jkhub_admin_sound") !== "0"; } catch (_) { return true; } })(),
-    seenPendingIds: new Set(),
+    seenPendingIds: loadSeenSet(SEEN_PENDING_KEY),
+    seenConfirmedIds: loadSeenSet(SEEN_CONFIRMED_KEY),
+    pendingAudioReplay: null,
     pendingTrackerInitialized: false,
     es: null,
   };
@@ -152,7 +173,15 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!sharedAudioCtx) sharedAudioCtx = new AC();
-      if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
+      if (sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume().then(() => {
+          if (state.pendingAudioReplay && state.isAdmin) {
+            const info = state.pendingAudioReplay;
+            state.pendingAudioReplay = null;
+            playAdminSlipAlertSound(info.playerName, info.amount, 8000, info.detailText);
+          }
+        }).catch(() => {});
+      }
     } catch (_) {}
   }
 
@@ -185,11 +214,22 @@
     }
     alarmBarEl.innerHTML = `
       <span>🚨 ${esc(msg || "มีลูกค้าจองคิว/ส่งสลิปใหม่!")}</span>
-      <button id="jk-alarm-stop-btn" type="button" style="cursor:pointer;border:1px solid #fff;background:#0f172a;color:#fde68a;font-weight:800;font-size:13px;padding:6px 14px;border-radius:10px;">🔇 หยุดเสียงเตือน</button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="jk-alarm-view-btn" type="button" style="cursor:pointer;border:1px solid rgba(255,255,255,0.55);background:rgba(0,0,0,0.28);color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:10px;">👀 ดูคิว</button>
+        <button id="jk-alarm-stop-btn" type="button" style="cursor:pointer;border:1px solid #fff;background:#0f172a;color:#fde68a;font-weight:700;font-size:13px;padding:6px 14px;border-radius:10px;">🔇 หยุดเสียงเตือน</button>
+      </div>
     `;
     alarmBarEl.style.display = "flex";
     const stopBtn = document.getElementById("jk-alarm-stop-btn");
     if (stopBtn) stopBtn.onclick = stopAdminAlertSound;
+    const viewBtn = document.getElementById("jk-alarm-view-btn");
+    if (viewBtn) {
+      viewBtn.onclick = () => {
+        const el = document.querySelector(".jk-pending-list") || document.querySelector(".jk-admin-box");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        stopAdminAlertSound();
+      };
+    }
   }
 
   function hideAlarmBar() {
@@ -287,15 +327,15 @@
     } catch (_) {}
   }
 
-  function playAdminSlipAlertSound(playerName, amount, durationMs) {
+  function playAdminSlipAlertSound(playerName, amount, durationMs, detailText) {
     if (!state.adminSoundEnabled) return;
     const totalMs = Math.max(5000, Math.min(12000, Number(durationMs) || 7500));
     stopAdminAlertSound();
     isAlarmRinging = true;
     showAlarmBar(
-      playerName
+      detailText || (playerName
         ? `ลูกค้าจองคิวใหม่! ${playerName} · ยอด ฿${Number(amount || 0)}`
-        : "มีลูกค้าจองคิว/ส่งสลิปใหม่!"
+        : "มีลูกค้าจองคิว/ส่งสลิปใหม่!")
     );
 
     try {
@@ -309,7 +349,10 @@
       if (AC) {
         const ctx = sharedAudioCtx || new AC();
         sharedAudioCtx = ctx;
-        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        if (ctx.state === "suspended") {
+          state.pendingAudioReplay = { playerName, amount, detailText };
+          ctx.resume().then(() => { state.pendingAudioReplay = null; }).catch(() => {});
+        }
         const comp = ctx.createDynamicsCompressor();
         comp.threshold.setValueAtTime(-16, ctx.currentTime);
         comp.knee.setValueAtTime(12, ctx.currentTime);
@@ -359,20 +402,30 @@
     }, totalMs);
   }
 
-  function triggerAdminNewSlipNotification(info) {
+  function triggerAdminNewSlipNotification(info, isConfirmedInstant) {
     if (!state.isAdmin) return;
-    playAdminSlipAlertSound(info.playerName, info.amount, 8000);
+    const dateText = info.date ? formatDateLabel(info.date) : "";
     const hoursText = Array.isArray(info.hours) ? info.hours.map(formatHourRange).join(", ") : "";
-    const msg = `🔔 ลูกค้าส่งสลิปใหม่! ${info.playerName || "สมาชิก"} (${hoursText}) ยอด ฿${info.amount || 0}`;
-    showToast(msg, 9000);
+    const isFreeCredit = info.paymentMethod === "FREE_CREDIT";
+    const headline = isConfirmedInstant
+      ? (isFreeCredit
+          ? `🎁 ใช้สิทธิ์ฟรี! ${info.playerName || "สมาชิก"} (${dateText} ${hoursText})`
+          : `✅ คิวใหม่ยืนยันแล้ว! ${info.playerName || "สมาชิก"} (${dateText} ${hoursText}) · ฿${info.amount || 0}`)
+      : `🔔 ลูกค้าจองคิวใหม่! ${info.playerName || "สมาชิก"} (${dateText} ${hoursText}) · ฿${info.amount || 0}`;
+
+    playAdminSlipAlertSound(info.playerName, info.amount, 8000, headline);
+    showToast(headline, 10000);
     if ("Notification" in window && Notification.permission === "granted") {
       try {
-        const n = new Notification("🚨 JKHub: ลูกค้าจองคิวรอตรวจสลิป!", {
-          body: `${info.playerName || "สมาชิก"} • ${hoursText} • ยอด ฿${info.amount || 0}`,
-          tag: "jkhub-slip-" + (info.bookingId || Date.now()),
-          requireInteraction: true,
-          vibrate: [400, 150, 400, 150, 600],
-        });
+        const n = new Notification(
+          isConfirmedInstant ? "🎁 JKHub: มีคิวใหม่เข้าเล่น!" : "🚨 JKHub: ลูกค้าจองคิวรอตรวจสลิป!",
+          {
+            body: `${info.playerName || "สมาชิก"} • ${dateText} ${hoursText} • ฿${info.amount || 0}`,
+            tag: "jkhub-booking-" + (info.bookingId || Date.now()),
+            requireInteraction: true,
+            vibrate: [400, 150, 400, 150, 600],
+          }
+        );
         n.onclick = () => { try { window.focus(); } catch (_) {} n.close(); };
       } catch (_) {}
     }
@@ -531,20 +584,34 @@
 
     if (state.isAdmin && !isPublicBroadcast) {
       const curPendings = getPendingBookingsForAdmin();
-      if (!state.pendingTrackerInitialized) {
-        curPendings.forEach((p) => state.seenPendingIds.add(p.bookingId));
-        state.pendingTrackerInitialized = true;
-      } else {
-        for (const p of curPendings) {
-          if (!state.seenPendingIds.has(p.bookingId)) {
-            state.seenPendingIds.add(p.bookingId);
-            triggerAdminNewSlipNotification(p);
+      let newPendingTriggered = false;
+      for (const p of curPendings) {
+        if (!state.seenPendingIds.has(p.bookingId)) {
+          state.seenPendingIds.add(p.bookingId);
+          saveSeenSet(SEEN_PENDING_KEY, state.seenPendingIds);
+          if (!newPendingTriggered) {
+            newPendingTriggered = true;
+            triggerAdminNewSlipNotification(p, false);
           }
         }
       }
+      // Also alert IMMEDIATELY on brand-new customer CONFIRMED bookings (e.g. Free-Hour Credit or autoApprove!)
+      const curConfirmed = getConfirmedBookingsForAdmin();
+      const nowMs = serverNow();
+      for (const c of curConfirmed) {
+        if (state.seenConfirmedIds.has(c.bookingId)) continue;
+        const isFresh = c.createdAt && (nowMs - Number(c.createdAt)) < 15 * 60 * 1000;
+        const isAdminManual = String(c.ticketId || "").startsWith("adm_");
+        state.seenConfirmedIds.add(c.bookingId);
+        saveSeenSet(SEEN_CONFIRMED_KEY, state.seenConfirmedIds);
+        if (isFresh && !isAdminManual && !newPendingTriggered) {
+          newPendingTriggered = true;
+          triggerAdminNewSlipNotification(c, true);
+        }
+      }
+      state.pendingTrackerInitialized = true;
     } else if (!state.isAdmin) {
       state.pendingTrackerInitialized = false;
-      state.seenPendingIds.clear();
     }
 
     render();
@@ -696,6 +763,25 @@
             const grp = byId.get(s.bookingId);
             grp.hours.push(h);
             if (!grp.slipDataUrl && s.slipDataUrl) grp.slipDataUrl = s.slipDataUrl;
+          }
+        }
+      }
+    }
+    return Array.from(byId.values());
+  }
+
+  function getConfirmedBookingsForAdmin() {
+    if (!state.data || !state.data.bookings) return [];
+    const byId = new Map();
+    for (const d of getAvailableDates()) {
+      const dayMap = state.data.bookings[d] || {};
+      for (let h = 0; h < 24; h++) {
+        const s = dayMap[String(h)];
+        if (s && (s.status === "CONFIRMED" || s.status === "PLAYING")) {
+          if (!byId.has(s.bookingId)) {
+            byId.set(s.bookingId, { ...s, hours: [h] });
+          } else {
+            byId.get(s.bookingId).hours.push(h);
           }
         }
       }
@@ -2478,13 +2564,17 @@
     const notifyChannels = Array.isArray(d.notifyChannels) ? d.notifyChannels : [];
     const notifPerm = "Notification" in window ? Notification.permission : "unsupported";
 
+    const pendingBannerList = pendings.map((p) =>
+      `<div style="font-size:13.5px;color:#fff7ed;margin-top:4px;">• <strong>${esc(p.playerName)}</strong> · ${formatDateLabel(p.date)} <span class="jk-tnum" style="color:#6ee7b7;font-weight:700;">${p.hours.map(formatHourRange).join(", ")}</span> · <span class="jk-tnum" style="color:#fde047;font-weight:700;">฿${p.amount}</span></div>`
+    ).join("");
+
     const pendingBanner = pendings.length > 0
       ? `<div class="jk-pending-alert-banner">
            <div>
-             <div style="font-size:15px;font-weight:800;color:#fef3c7;">🔔 มีรายการโอนเงินรอตรวจสลิป ${pendings.length} รายการ!</div>
-             <div style="font-size:12.5px;color:#fde68a;">กรุณาตรวจสอบรูปสลิปด้านล่างแล้วกด "✓ อนุมัติ" เพื่อให้ลูกค้าเข้าเล่นเกม</div>
+             <div style="font-size:15.5px;font-weight:700;color:#fef3c7;">🚨 มีลูกค้าจองคิวรอตรวจสลิป ${pendings.length} รายการ!</div>
+             ${pendingBannerList}
            </div>
-           <button id="jk-adm-test-sound" class="jk-btn" style="background:rgba(0,0,0,0.35) !important;border-color:rgba(251,191,36,0.5) !important;" type="button">🔊 ทดสอบเสียงเตือน</button>
+           <button id="jk-adm-test-sound" class="jk-btn" style="background:rgba(0,0,0,0.35) !important;border-color:rgba(251,191,36,0.5) !important;white-space:nowrap;" type="button">🔊 ทดสอบเสียงเตือน</button>
          </div>`
       : "";
 
@@ -2988,7 +3078,12 @@
 
     contentEl.querySelectorAll(".jk-adm-approve").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        const r = await api("/admin/approve", { method: "POST", body: JSON.stringify({ bookingId: btn.getAttribute("data-bid") }) });
+        const bid = btn.getAttribute("data-bid");
+        if (bid) {
+          state.seenConfirmedIds.add(bid);
+          saveSeenSet(SEEN_CONFIRMED_KEY, state.seenConfirmedIds);
+        }
+        const r = await api("/admin/approve", { method: "POST", body: JSON.stringify({ bookingId: bid }) });
         if (r.ok) {
           applyState(r.data.state);
           showToast(
