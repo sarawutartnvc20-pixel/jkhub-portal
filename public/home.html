@@ -1832,6 +1832,232 @@
     footer.ft .ft-links { display: flex; flex-wrap: wrap; gap: 16px; }
     footer.ft a { color: var(--mut); text-decoration: none; }
     footer.ft a:hover { color: #fff; }
+
+    /* ========================================================================
+       Desktop Full-Screen Readability & Weight Boost (Matches /joykeyhub!)
+       ======================================================================== */
+    @media (min-width: 1024px) {
+      body {
+        font-size: 16.5px;
+        font-weight: 400;
+      }
+      .wrap {
+        width: min(1340px, 100%);
+        padding: 0 34px;
+      }
+      .top-nav-in {
+        height: 76px;
+      }
+      .brand-name {
+        font-size: 17.5px;
+      }
+      .brand-sub {
+        font-size: 12.5px;
+      }
+      .nav-link {
+        font-size: 15.5px;
+        padding: 9px 16px;
+        font-weight: 500;
+      }
+      .sub-nav {
+        font-size: 14.5px;
+        gap: 22px;
+        padding: 11px 0;
+      }
+      .btn {
+        font-size: 15.5px;
+        padding: 12px 22px;
+        font-weight: 600;
+      }
+      .btn-sm {
+        font-size: 14px;
+        padding: 9px 16px;
+      }
+      .hero {
+        padding: 78px 0 72px;
+      }
+      .hero-grid {
+        gap: 44px;
+      }
+      .live-badge {
+        font-size: 14.5px;
+        padding: 7px 16px;
+        font-weight: 500;
+      }
+      .hero h1 {
+        font-size: clamp(46px, 5vw, 70px);
+        line-height: 1.08;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+      .hero-lead {
+        font-size: 19.5px;
+        font-weight: 400;
+        line-height: 1.65;
+        color: #c8d6eb;
+        max-width: 600px;
+        margin-bottom: 26px;
+      }
+      .hero-lead strong {
+        font-weight: 600;
+      }
+      .device-strip {
+        font-size: 14.5px;
+        font-weight: 400;
+        color: #cbd5e1;
+      }
+      .f-title {
+        font-size: 14.5px;
+        font-weight: 600;
+      }
+      .f-sub {
+        font-size: 12.5px;
+      }
+      .sec-head {
+        margin-bottom: 42px;
+      }
+      .sec-eye {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .sec-head h2 {
+        font-size: clamp(32px, 3.6vw, 48px);
+        line-height: 1.16;
+        font-weight: 700;
+      }
+      .sec-head p {
+        font-size: 18px;
+        font-weight: 400;
+        color: #bccce2;
+      }
+      .mode-card {
+        padding: 34px 32px;
+        gap: 22px;
+      }
+      .mode-tag {
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 6px 13px;
+      }
+      .mode-card h3 {
+        font-size: 27px;
+        font-weight: 700;
+        margin: 12px 0 10px;
+      }
+      .mode-card > div > p {
+        font-size: 16.5px;
+        font-weight: 400;
+        line-height: 1.65;
+        color: #c4d3e8;
+      }
+      .mode-list li {
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.6;
+        color: #e2e8f0;
+      }
+      .flow-card {
+        padding: 26px;
+      }
+      .flow-card h3 {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .flow-card p {
+        font-size: 15.5px;
+        font-weight: 400;
+        color: #c0cfe4;
+      }
+      .pipe-step .p-val {
+        font-size: 32px;
+      }
+      .pipe-step .p-lbl,
+      .dc-pill,
+      .preset-item span {
+        font-size: 14.5px;
+        font-weight: 400;
+      }
+      .preset-item strong {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .bento-body h3 {
+        font-size: 23px;
+        font-weight: 700;
+      }
+      .bento-body p {
+        font-size: 16px;
+        font-weight: 400;
+        color: #c0cfe4;
+      }
+      .p-card {
+        padding: 34px 30px;
+      }
+      .p-name {
+        font-size: 14.5px;
+        font-weight: 700;
+      }
+      .p-hours {
+        font-size: 30px;
+      }
+      .p-price strong {
+        font-size: 56px;
+      }
+      .p-feats li {
+        font-size: 16px;
+        font-weight: 400;
+        color: #e2e8f0;
+      }
+      .loyalty-copy h3 {
+        font-size: 32px;
+        font-weight: 700;
+      }
+      .loyalty-copy p {
+        font-size: 17px;
+        font-weight: 400;
+        color: #c4d3e8;
+      }
+      .stamp-head .sh-lbl {
+        font-size: 14px;
+      }
+      .stamp-head .sh-cnt {
+        font-size: 17px;
+      }
+      .stamp-cell {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .stamp-cell .sc-price {
+        font-size: 11px;
+      }
+      .reward-bar {
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .faq-q,
+      details.faq summary {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .faq-a,
+      details.faq p {
+        font-size: 15.5px;
+        font-weight: 400;
+        color: #c4d3e8;
+      }
+      .closing h2 {
+        font-size: clamp(36px, 4.6vw, 56px);
+      }
+      .closing p {
+        font-size: 18.5px;
+        font-weight: 400;
+        max-width: 640px;
+        color: #c4d3e8;
+      }
+      footer.ft {
+        font-size: 14.5px;
+      }
+    }
   </style>
 </head>
 <body>
