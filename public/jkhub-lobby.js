@@ -1651,6 +1651,8 @@
                     ใช้แล้ว <b>${c.usedCount || 0}</b>${c.usageLimit > 0 ? `/${c.usageLimit}` : " (ไม่จำกัด)"}
                     ${c.perMemberLimit > 0 ? ` · ${c.perMemberLimit} ครั้ง/คน` : ""}
                     ${c.minHours > 0 ? ` · ขั้นต่ำ ${c.minHours} ชม.` : ""}
+                    ${c.maxHours > 0 ? ` · สูงสุด ${c.maxHours} ชม./บิล` : ""}
+                    ${c.maxHoursPerMember > 0 ? ` · โควตา ${c.maxHoursPerMember} ชม./คน` : ""}
                     ${c.minSpend > 0 ? ` · ขั้นต่ำ ฿${c.minSpend}` : ""}
                     ${c.firstTimeOnly ? ` · ลูกค้าใหม่เท่านั้น` : ""}
                     · หมดอายุ: ${expTxt}
@@ -1678,6 +1680,8 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px;">
             <div class="jk-field" style="margin:0;"><label>ขั้นต่ำ (บาท)</label><input id="jk-cp-minspend" type="number" min="0" value="0"></div>
             <div class="jk-field" style="margin:0;"><label>ขั้นต่ำ (ชม.)</label><input id="jk-cp-minhrs" type="number" min="0" value="1"></div>
+            <div class="jk-field" style="margin:0;"><label>สูงสุด/บิล (ชม.)</label><input id="jk-cp-maxhrs" type="number" min="0" value="0"></div>
+            <div class="jk-field" style="margin:0;"><label>โควตา ชม./คน (0=ไม่จำกัด)</label><input id="jk-cp-maxhrs-mem" type="number" min="0" value="0"></div>
             <div class="jk-field" style="margin:0;"><label>สิทธิ์รวม (0=ไม่จำกัด)</label><input id="jk-cp-limit" type="number" min="0" value="0"></div>
             <div class="jk-field" style="margin:0;"><label>ต่อคน (0=ไม่จำกัด)</label><input id="jk-cp-permem" type="number" min="0" value="1"></div>
           </div>
@@ -1706,6 +1710,8 @@
             maxDiscount: Number(document.getElementById("jk-cp-max").value || 0),
             minSpend: Number(document.getElementById("jk-cp-minspend").value || 0),
             minHours: Number(document.getElementById("jk-cp-minhrs").value || 0),
+            maxHours: Number(document.getElementById("jk-cp-maxhrs").value || 0),
+            maxHoursPerMember: Number(document.getElementById("jk-cp-maxhrs-mem").value || 0),
             usageLimit: Number(document.getElementById("jk-cp-limit").value || 0),
             perMemberLimit: Number(document.getElementById("jk-cp-permem").value || 0),
             note: document.getElementById("jk-cp-note").value.trim(),

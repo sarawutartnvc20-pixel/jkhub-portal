@@ -187,7 +187,7 @@ export async function POST(req: Request) {
     await saveBookingsMap(bookings);
 
     if (appliedCouponCode) {
-      await consumeCouponUsage(appliedCouponCode, memberId);
+      await consumeCouponUsage(appliedCouponCode, memberId, hours.length);
     }
 
     await recordMemberHistory(memberId, {

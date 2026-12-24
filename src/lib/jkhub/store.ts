@@ -704,6 +704,36 @@ export async function validateCouponForBooking(params: {
       finalTotal: baseTotal,
     };
   }
+  const maxHours = Number(c.maxHours || 0);
+  if (maxHours > 0 && params.hoursCount > maxHours) {
+    return {
+      valid: false,
+      reason: `โค้ด "${clean}" ใช้ได้สูงสุด ${maxHours} ชั่วโมงต่อรายการ`,
+      discountAmount: 0,
+      finalTotal: baseTotal,
+    };
+  }
+  const maxHoursPerMember = Number(c.maxHoursPerMember || 0);
+  if (maxHoursPerMember > 0 && params.member) {
+    const usedHoursByMe = Number((c.usedHoursBy && c.usedHoursBy[params.member.id]) || 0);
+    const remainingHours = Math.max(0, maxHoursPerMember - usedHoursByMe);
+    if (remainingHours <= 0) {
+      return {
+        valid: false,
+        reason: `คุณใช้โค้ด "${clean}" ครบโควตา ${maxHoursPerMember} ชั่วโมง/คนแล้ว`,
+        discountAmount: 0,
+        finalTotal: baseTotal,
+      };
+    }
+    if (params.hoursCount > remainingHours) {
+      return {
+        valid: false,
+        reason: `โค้ด "${clean}" เหลือสิทธิ์ให้คุณอีก ${remainingHours} ชั่วโมง (ใช้ไปแล้ว ${usedHoursByMe}/${maxHoursPerMember} ชม.)`,
+        discountAmount: 0,
+        finalTotal: baseTotal,
+      };
+    }
+  }
   if (c.minSpend > 0 && baseTotal < c.minSpend) {
     return {
       valid: false,
@@ -756,13 +786,18 @@ export async function validateCouponForBooking(params: {
   };
 }
 
-export async function consumeCouponUsage(code: string, memberId: string | null): Promise<void> {
+export async function consumeCouponUsage(code: string, memberId: string | null, hoursCount = 0): Promise<void> {
   const c = await getCoupon(code);
   if (!c) return;
   c.usedCount = Number(c.usedCount || 0) + 1;
   if (memberId) {
     if (!c.usedBy || typeof c.usedBy !== "object") c.usedBy = {};
     c.usedBy[memberId] = Number(c.usedBy[memberId] || 0) + 1;
+    const hrs = Math.max(0, Math.floor(Number(hoursCount || 0)));
+    if (hrs > 0) {
+      if (!c.usedHoursBy || typeof c.usedHoursBy !== "object") c.usedHoursBy = {};
+      c.usedHoursBy[memberId] = Number(c.usedHoursBy[memberId] || 0) + hrs;
+    }
   }
   await saveCoupon(c);
 }

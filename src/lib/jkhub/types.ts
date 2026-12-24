@@ -82,6 +82,8 @@ export interface CouponRecord {
   maxDiscount: number; // 0 = no cap
   minSpend: number;
   minHours: number;
+  maxHours?: number; // 0 or undefined = unlimited hours per booking
+  maxHoursPerMember?: number; // 0 or undefined = unlimited cumulative hours per member
   usageLimit: number; // 0 = unlimited
   usedCount: number;
   perMemberLimit: number; // 0 = unlimited
@@ -91,6 +93,7 @@ export interface CouponRecord {
   note: string;
   createdAt: number;
   usedBy: Record<string, number>;
+  usedHoursBy?: Record<string, number>;
 }
 
 export interface CouponValidationResult {

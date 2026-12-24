@@ -513,6 +513,8 @@ export async function POST(
         maxDiscount: Math.max(0, Math.round(Number(body.maxDiscount || 0))),
         minSpend: Math.max(0, Math.round(Number(body.minSpend || 0))),
         minHours: Math.max(0, Math.floor(Number(body.minHours || 0))),
+        maxHours: Math.max(0, Math.floor(Number(body.maxHours || 0))),
+        maxHoursPerMember: Math.max(0, Math.floor(Number(body.maxHoursPerMember || 0))),
         usageLimit: Math.max(0, Math.floor(Number(body.usageLimit || 0))),
         usedCount: existing ? Number(existing.usedCount || 0) : 0,
         perMemberLimit: Math.max(0, Math.floor(Number(body.perMemberLimit || 0))),
@@ -522,6 +524,7 @@ export async function POST(
         note: String(body.note || "").slice(0, 120),
         createdAt: existing ? existing.createdAt : Date.now(),
         usedBy: existing && existing.usedBy ? existing.usedBy : {},
+        usedHoursBy: existing && existing.usedHoursBy ? existing.usedHoursBy : {},
       });
       return NextResponse.json({ ok: true, coupons: await listCoupons() });
     }
