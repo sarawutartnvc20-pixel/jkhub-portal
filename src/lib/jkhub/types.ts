@@ -47,6 +47,12 @@ export interface BookingSlot {
   loyaltyAwarded?: boolean;
   hasSlip?: boolean;
   slipDataUrl?: string | null;
+  ohnpayTransactionId?: string | null;
+  ohnpayPaymentUrl?: string | null;
+  ohnpayStatus?: string | null;
+  ohnpayReference?: string | null;
+  ohnpaySenderName?: string | null;
+  ohnpayPaidAmount?: string | null;
   gameTitle: string;
   couponCode?: string | null;
   discountAmount?: number;
@@ -158,6 +164,15 @@ export interface NotifyConfig {
   discordWebhookUrl: string;
 }
 
+export interface OhnPayConfig {
+  enabled: boolean;
+  mode: "live" | "test";
+  apiKey: string;
+  secretKey: string;
+  webhookSecret: string;
+  paymentMethods: string[];
+}
+
 export interface ActiveStreamItem {
   id: string;
   displayName: string;
@@ -196,6 +211,12 @@ export interface PendingBookingSummary {
   amount: number;
   hasSlip: boolean;
   slipDataUrl: string | null;
+  paymentMethod?: string;
+  ohnpayTransactionId?: string | null;
+  ohnpayStatus?: string | null;
+  ohnpayReference?: string | null;
+  ohnpaySenderName?: string | null;
+  ohnpayPaidAmount?: string | null;
   createdAt: number;
   expiresAt: number | null;
 }

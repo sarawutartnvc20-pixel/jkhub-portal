@@ -21,6 +21,7 @@ import {
   getMemberByEmail,
   getMemberById,
   getNotifyConfig,
+  getOhnPayConfig,
   getSettings,
   listAllMembers,
   listCoupons,
@@ -33,12 +34,14 @@ import {
   saveMailConfig,
   saveMember,
   saveNotifyConfig,
+  saveOhnPayConfig,
   saveSettings,
   updateMemberHistoryStatus,
   verifyAdminCredentials,
 } from "@/lib/jkhub/store";
 import { calculatePackagePrice, getBangkokParts, getDateStrOffset } from "@/lib/jkhub/time";
 import { isSmtpConfigured, sendEmailSmtp } from "@/lib/jkhub/smtp";
+import { isOhnPayConfigured, listOhnPayOptions, OhnPayApiError } from "@/lib/jkhub/ohnpay";
 import { notifyAdminNewSlipAll, sendCustomerBookingStatusEmail } from "@/lib/jkhub/notify";
 
 export const dynamic = "force-dynamic";
@@ -484,6 +487,61 @@ export async function POST(
         channel
       );
       return NextResponse.json({ ok: true, results: summary });
+    }
+
+    if (action === "ohnpay-settings") {
+      const cur = await getOhnPayConfig();
+      const rawMethods = Array.isArray(body.paymentMethods)
+        ? body.paymentMethods.map((m) => String(m).trim().toUpperCase()).filter(Boolean)
+        : cur.paymentMethods;
+      const mode: "live" | "test" = body.mode === "test" ? "test" : body.mode === "live" ? "live" : cur.mode;
+      const next = await saveOhnPayConfig({
+        enabled: typeof body.enabled === "boolean" ? body.enabled : cur.enabled,
+        mode,
+        apiKey: typeof body.apiKey === "string" && body.apiKey.trim() ? body.apiKey.trim() : body.clearApiKey === true ? "" : cur.apiKey,
+        secretKey: typeof body.secretKey === "string" && body.secretKey.trim() ? body.secretKey.trim() : cur.secretKey,
+        webhookSecret: typeof body.webhookSecret === "string" && body.webhookSecret.trim() ? body.webhookSecret.trim() : cur.webhookSecret,
+        paymentMethods: rawMethods.length > 0 ? [...new Set(rawMethods)] : ["SLIP"],
+      });
+      return NextResponse.json({
+        ok: true,
+        ohnpayReady: isOhnPayConfigured(next),
+        state: await buildSnapshot(admin, member),
+      });
+    }
+
+    if (action === "test-ohnpay") {
+      const cur = await getOhnPayConfig();
+      const testCfg = {
+        enabled: true,
+        mode: (body.mode === "test" ? "test" : body.mode === "live" ? "live" : cur.mode) as "live" | "test",
+        apiKey: typeof body.apiKey === "string" && body.apiKey.trim() ? body.apiKey.trim() : cur.apiKey,
+        secretKey: typeof body.secretKey === "string" && body.secretKey.trim() ? body.secretKey.trim() : cur.secretKey,
+        webhookSecret: cur.webhookSecret,
+        paymentMethods: cur.paymentMethods,
+      };
+      if (!testCfg.apiKey || !testCfg.secretKey) {
+        return NextResponse.json(
+          { ok: false, message: "กรุณากรอก API Key และ Secret Key ของ OhnPay ก่อนทดสอบ" },
+          { status: 400 }
+        );
+      }
+      try {
+        const opts = await listOhnPayOptions(testCfg);
+        return NextResponse.json({
+          ok: true,
+          mode: testCfg.mode,
+          acceptingOrders: opts.acceptingOrders,
+          limits: opts.limits,
+          payOptions: (opts.payOptions || []).map((p) => p.option),
+        });
+      } catch (err) {
+        const msg =
+          err instanceof OhnPayApiError
+            ? `${err.code}: ${err.message}`
+            : String((err as Error)?.message || "เชื่อมต่อ OhnPay ไม่สำเร็จ");
+        return NextResponse.json({ ok: false, message: msg }, { status: 400 });
+      }
     }
 
     if (action === "coupon-save") {

@@ -1334,9 +1334,23 @@
       const projectedFree = state.member && amount > 0 ? Math.floor((memberLoyalty + hours.length) / 10) : 0;
       const keepSlip = state.pendingSlipDataUrl;
 
+      const useOhnPayFlow = Boolean(state.data?.ohnpayReady && amount > 0);
       const qrBlock =
         amount <= 0
           ? `<div class="jk-warn-strip" style="text-align:center;color:#6ee7b7;border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.12);">ยอดสุทธิ ฿0 • กดยืนยันแล้วเข้าเล่นได้เลย!</div>`
+          : useOhnPayFlow
+          ? `<div class="jk-qr-card" style="text-align:left;background:linear-gradient(145deg,rgba(14,165,233,0.14),rgba(16,185,129,0.1));border:1.5px solid rgba(56,189,248,0.42);">
+               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                 <div style="font-size:14px;font-weight:800;color:#7dd3fc;">💳 ชำระเงิน &amp; ตรวจสลิปอัตโนมัติ (OhnPay)</div>
+                 <span style="padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:700;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">${state.data?.ohnpayMode === "test" ? "SANDBOX" : "อนุมัติทันที"}</span>
+               </div>
+               <div style="font-size:13px;color:#e2e8f0;line-height:1.6;">
+                 1. กดปุ่มด้านล่างเพื่อไปหน้าชำระเงินที่ปลอดภัยของ <strong>OhnPay</strong><br>
+                 2. โอนเงินยอด <strong class="jk-tnum" style="color:#fbbf24;">฿${amount.toFixed(2)}</strong> แล้วแนบสลิป (หรือสแกน QR)<br>
+                 3. เมื่อระบบตรวจสลิปตรงยอด <strong>อนุมัติคิว &amp; เข้าเล่นได้อัตโนมัติทันที</strong> ไม่ต้องรอแอดมิน!
+               </div>
+               <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;">※ หากสลิปซ้ำ/ไม่ถูกต้องเกิน 3 ครั้ง หรือหมดเวลา ระบบจะยกเลิกคิวและคืนเวลาว่างอัตโนมัติ</div>
+             </div>`
           : svgHtml
           ? `<div class="jk-qr-card">
                <div class="jk-qr-brand">THAI QR PAYMENT · พร้อมเพย์</div>
@@ -1383,7 +1397,7 @@
 
             ${qrBlock}
 
-            ${amount > 0 ? `
+            ${amount > 0 && !useOhnPayFlow ? `
             <div class="jk-slip-upload ${keepSlip ? "has-slip" : ""}" id="jk-bk-slip-box">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <span style="font-size:13px;font-weight:700;color:#dbeafe;">แนบรูปสลิปการโอนเงิน ${qrInfo.autoApprove ? "(ไม่บังคับ)" : "(แนะนำ)"}</span>
@@ -1405,9 +1419,13 @@
             </div>` : ""}
 
             <div class="jk-modal-sticky-foot">
-              ${amount > 0 ? `<div style="font-size:11.5px;color:#a7f3d0;text-align:center;margin-bottom:7px;font-weight:600;">โอนเงินแล้ว อย่าลืมกดปุ่มสีเขียวด้านล่างเพื่อยืนยันส่งคิว!</div>` : ""}
+              ${amount > 0 && !useOhnPayFlow ? `<div style="font-size:11.5px;color:#a7f3d0;text-align:center;margin-bottom:7px;font-weight:600;">โอนเงินแล้ว อย่าลืมกดปุ่มสีเขียวด้านล่างเพื่อยืนยันส่งคิว!</div>` : ""}
               <button id="jk-bk-submit" class="jk-btn-play" style="width:100%;" type="button">
-                ${amount > 0 ? `✅ โอนเงินแล้ว — ยืนยันการจองคิว (฿${amount})` : "✅ ยืนยันจองคิวเลย (฿0)"}
+                ${amount <= 0
+                  ? "✅ ยืนยันจองคิวเลย (฿0)"
+                  : useOhnPayFlow
+                  ? `💳 ไปหน้าชำระเงิน & แนบสลิป (฿${amount})`
+                  : `✅ โอนเงินแล้ว — ยืนยันการจองคิว (฿${amount})`}
               </button>
             </div>
           </div>
@@ -1507,13 +1525,20 @@
           }),
         });
         if (!r.ok) {
-          showToast(r.data?.message || "จองไม่สำเร็จ", 4000);
-          btn.disabled = false; btn.textContent = "✅ ยืนยันการจองคิว";
+          showToast(r.data?.message || "จองไม่สำเร็จ", 4500);
+          btn.disabled = false;
+          btn.textContent = useOhnPayFlow ? `💳 ไปหน้าชำระเงิน & แนบสลิป (฿${amount})` : "✅ ยืนยันการจองคิว";
           return;
         }
         state.selectedHours = [];
         closeModal();
         applyState(r.data.state);
+
+        if (r.data.ohnpay && r.data.paymentUrl) {
+          showToast("กำลังพาไปหน้าชำระเงิน OhnPay...", 2500);
+          window.location.href = r.data.paymentUrl;
+          return;
+        }
 
         if (r.data.status === "CONFIRMED") {
           playChime();
@@ -2058,9 +2083,12 @@
       const s = state.data?.settings || {};
       const mc = state.data?.mailConfig || {};
       const nc = state.data?.notifyConfig || {};
+      const op = state.data?.ohnpayConfig || {};
+      const opMethods = Array.isArray(op.paymentMethods) ? op.paymentMethods : ["SLIP"];
+      const webhookUrl = `${window.location.origin}/api/jkhub/ohnpay/webhook`;
       modalHostEl.innerHTML = `
         <div class="jk-modal-bg open" id="jk-set-bg">
-          <div class="jk-modal ${tab === "notify" ? "jk-modal-wide" : ""}">
+          <div class="jk-modal ${tab === "notify" || tab === "ohnpay" ? "jk-modal-wide" : ""}">
             <div class="jk-modal-head">
               <div class="jk-modal-title">ตั้งค่าระบบ JKHub (Admin)</div>
               <button id="jk-m-close" class="jk-btn" type="button">✕</button>
@@ -2068,18 +2096,20 @@
 
             <div class="jk-tabs">
               <button class="jk-tab-btn ${tab === "shop" ? "active" : ""}" data-stab="shop" type="button">ร้าน & พร้อมเพย์</button>
+              <button class="jk-tab-btn ${tab === "ohnpay" ? "active" : ""}" data-stab="ohnpay" type="button">💳 OhnPay อัตโนมัติ</button>
               <button class="jk-tab-btn ${tab === "notify" ? "active" : ""}" data-stab="notify" type="button">🔔 แจ้งเตือนสลิป</button>
               <button class="jk-tab-btn ${tab === "mail" ? "active" : ""}" data-stab="mail" type="button">Email OTP (ฟรี)</button>
               <button class="jk-tab-btn ${tab === "bridge" ? "active" : ""}" data-stab="bridge" type="button">Stream Bridge</button>
             </div>
 
             ${tab === "shop" ? `
+              ${op.ready ? `<div style="margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);font-size:12.5px;color:#6ee7b7;">✓ เปิดระบบตรวจสลิปอัตโนมัติ <strong>OhnPay (${op.mode === "test" ? "Sandbox" : "Live"})</strong> อยู่ — ลูกค้าที่จองจะถูกพาไปชำระเงินและอนุมัติอัตโนมัติทันที</div>` : ""}
               <div class="jk-field"><label>ชื่อร้าน</label><input id="jk-s-name" type="text" value="${esc(s.shopName || "JKHub Cloud Gaming")}"></div>
               <div class="jk-field"><label>ราคาต่อชั่วโมง (บาท/ชม.) — ใส่ 0 เพื่อทดลองฟรี</label><input id="jk-s-price" type="number" min="0" max="9999" value="${Number(s.pricePerHour ?? 30)}"></div>
               <div class="jk-field"><label>เบอร์พร้อมเพย์ (10 หลัก) หรือ เลขบัตร ปชช. (13 หลัก)</label><input id="jk-s-ppid" type="text" value="${esc(s.promptPayId || "")}" placeholder="0812345678"></div>
               <div class="jk-field"><label>ชื่อบัญชีรับเงิน</label><input id="jk-s-ppname" type="text" value="${esc(s.promptPayName || "JKHub")}"></div>
               <div class="jk-field">
-                <label>โหมดอนุมัติการจ่ายเงิน</label>
+                <label>โหมดอนุมัติการจ่ายเงิน (กรณีไม่ได้เปิด OhnPay)</label>
                 <select id="jk-s-auto">
                   <option value="false" ${!s.autoApprove ? "selected" : ""}>แอดมินตรวจสลิปแล้วกดอนุมัติ (แนะนำ)</option>
                   <option value="true" ${s.autoApprove ? "selected" : ""}>อนุมัติอัตโนมัติทันที (เข้าเล่นเลย)</option>
@@ -2087,6 +2117,79 @@
               </div>
               <div class="jk-field"><label>ข้อความประกาศหน้าร้าน</label><input id="jk-s-notice" type="text" value="${esc(s.notice || "")}"></div>
               <button id="jk-s-save" class="jk-btn-primary" style="width:100%;" type="button">บันทึกการตั้งค่าร้าน</button>
+            ` : tab === "ohnpay" ? `
+              <div class="jk-notify-card" style="margin-bottom:12px;">
+                <div class="jk-notify-card-head">
+                  <div class="jk-notify-card-title">💳 เชื่อมต่อระบบตรวจสลิปอัตโนมัติ OhnPay (โอนเพย์)</div>
+                  <span class="jk-notify-pill ${op.ready ? "on" : "off"}">${op.ready ? (op.mode === "test" ? "เปิดอยู่ (SANDBOX)" : "เปิดอยู่ (LIVE)") : "ยังไม่เปิด"}</span>
+                </div>
+                <p class="jk-notify-guide" style="margin:0;">
+                  ดึงค่าทั้งหมดจากหน้า <strong><a href="https://merchant.ohnpay.com" target="_blank" rel="noopener" style="color:#7dd3fc;">merchant.ohnpay.com</a></strong> (ใช้ 3 ค่า: API Key, Secret Key และ Webhook Secret)<br>
+                  เมื่อเปิดใช้งาน ลูกค้าที่กดจองจะถูกพาไปหน้าโอนเงินและแนบสลิปของ OhnPay → สลิปถูกตรงจะ<strong>อนุมัติเข้าเล่นอัตโนมัติทันที</strong> · ยอดไม่ตรงส่งเข้ากล่องรอแอดมินตรวจ · สลิปปลอม/ซ้ำเกิน 3 ครั้งหรือหมดเวลาคืนคิวว่างอัตโนมัติ
+                </p>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="jk-field">
+                  <label>สถานะ OhnPay</label>
+                  <select id="jk-op-en">
+                    <option value="false" ${!op.enabled ? "selected" : ""}>ปิด (ใช้ QR &amp; ตรวจสลิปมือแบบเดิม)</option>
+                    <option value="true" ${op.enabled ? "selected" : ""}>เปิดใช้งานตรวจสลิปอัตโนมัติ</option>
+                  </select>
+                </div>
+                <div class="jk-field">
+                  <label>โหมด (Mode)</label>
+                  <select id="jk-op-mode">
+                    <option value="live" ${op.mode !== "test" ? "selected" : ""}>Live (เงินจริง — Key ขึ้นต้น live_)</option>
+                    <option value="test" ${op.mode === "test" ? "selected" : ""}>Sandbox (ทดสอบ — Key ขึ้นต้น test_)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="jk-field">
+                <label>API Key (live_... หรือ test_...)</label>
+                <input id="jk-op-apikey" type="text" value="${esc(op.apiKey || "")}" placeholder="live_xxxxxxxxxxxxxxxx" autocomplete="off">
+              </div>
+
+              <div class="jk-field">
+                <label>Secret Key (ใช้เซ็นคำขอ API) ${op.hasSecretKey ? `<span style="color:#6ee7b7;font-weight:700;">• บันทึกไว้แล้ว</span>` : ""}</label>
+                <input id="jk-op-secret" type="password" placeholder="${op.hasSecretKey ? "บันทึกไว้แล้ว (เว้นว่างหากไม่เปลี่ยน)" : "วาง Secret Key จากหน้า OhnPay"}" autocomplete="new-password">
+              </div>
+
+              <div class="jk-field">
+                <label>Webhook Secret (ใช้ตรวจลายเซ็น Webhook — คนละตัวกับ Secret Key!) ${op.hasWebhookSecret ? `<span style="color:#6ee7b7;font-weight:700;">• บันทึกไว้แล้ว</span>` : ""}</label>
+                <input id="jk-op-whsecret" type="password" placeholder="${op.hasWebhookSecret ? "บันทึกไว้แล้ว (เว้นว่างหากไม่เปลี่ยน)" : "วาง Webhook Secret จากหน้า Webhook ใน OhnPay"}" autocomplete="new-password">
+              </div>
+
+              <div class="jk-field">
+                <label>ช่องทางชำระเงินที่เปิดให้ลูกค้าเลือกใน OhnPay</label>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);font-size:13px;">
+                  <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+                    <input type="checkbox" class="jk-op-method" value="SLIP" ${opMethods.includes("SLIP") ? "checked" : ""}> โอนเงินแนบสลิป (SLIP)
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+                    <input type="checkbox" class="jk-op-method" value="PROMPTPAY_QR" ${opMethods.includes("PROMPTPAY_QR") ? "checked" : ""}> พร้อมเพย์ QR อัตโนมัติ
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+                    <input type="checkbox" class="jk-op-method" value="TRUEMONEY_WALLET" ${opMethods.includes("TRUEMONEY_WALLET") ? "checked" : ""}> TrueMoney Wallet
+                  </label>
+                </div>
+                <div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">※ เลือกเฉพาะช่องทางที่คุณเปิดใช้งานไว้ใน Dashboard ของ OhnPay เท่านั้น</div>
+              </div>
+
+              <div class="jk-field">
+                <label>Webhook URL (นำไปวางในหน้า Webhook ของ OhnPay Dashboard)</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input id="jk-op-whurl" type="text" readonly value="${esc(webhookUrl)}" style="flex:1;font-family:monospace;font-size:12.5px;color:#7dd3fc;">
+                  <button id="jk-op-copy-wh" class="jk-btn" style="white-space:nowrap;padding:8px 12px !important;font-size:12px !important;" type="button">📋 คัดลอก</button>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="jk-op-save" class="jk-btn-primary" style="flex:1.4;min-width:170px;" type="button">💾 บันทึกตั้งค่า OhnPay</button>
+                <button id="jk-op-test" class="jk-btn" style="flex:1;min-width:150px;" type="button">🔌 ทดสอบเชื่อมต่อ API</button>
+              </div>
+              <div id="jk-op-test-out" style="margin-top:10px;font-size:12.5px;color:#94a3b8;"></div>
             ` : tab === "notify" ? `
               <p class="jk-notify-guide" style="margin-bottom:12px;">
                 ตั้งค่าให้ระบบ <strong>ส่งข้อความ + รูปสลิป + เสียงแจ้งเตือนเข้าโทรศัพท์</strong> ทันทีเมื่อลูกค้าโอนเงินและกดแนบสลิป (ไม่ต้องเปิดหน้าเว็บค้างไว้)
@@ -2266,6 +2369,83 @@
           });
           if (r.ok) { applyState(r.data.state); showToast("บันทึกการตั้งค่าร้านสำเร็จ!"); closeModal(); }
           else showToast(r.data?.message || `บันทึกไม่สำเร็จ (${r.status})`);
+        });
+      }
+
+      const btnOpCopyWh = document.getElementById("jk-op-copy-wh");
+      if (btnOpCopyWh) {
+        btnOpCopyWh.addEventListener("click", async () => {
+          const val = document.getElementById("jk-op-whurl").value;
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast("คัดลอก Webhook URL แล้ว!");
+          } catch {
+            document.getElementById("jk-op-whurl").select();
+            showToast("กด Ctrl+C เพื่อคัดลอก Webhook URL");
+          }
+        });
+      }
+
+      const btnOpSave = document.getElementById("jk-op-save");
+      if (btnOpSave) {
+        btnOpSave.addEventListener("click", async () => {
+          const methods = Array.from(modalHostEl.querySelectorAll(".jk-op-method:checked")).map((el) => el.value);
+          btnOpSave.disabled = true;
+          btnOpSave.textContent = "กำลังบันทึก...";
+          const r = await api("/admin/ohnpay-settings", {
+            method: "POST",
+            body: JSON.stringify({
+              enabled: document.getElementById("jk-op-en").value === "true",
+              mode: document.getElementById("jk-op-mode").value,
+              apiKey: document.getElementById("jk-op-apikey").value.trim(),
+              secretKey: document.getElementById("jk-op-secret").value.trim(),
+              webhookSecret: document.getElementById("jk-op-whsecret").value.trim(),
+              paymentMethods: methods.length > 0 ? methods : ["SLIP"],
+            }),
+          });
+          if (r.ok) {
+            applyState(r.data.state, false);
+            draw();
+            showToast(r.data.ohnpayReady ? "บันทึกแล้ว! ระบบ OhnPay พร้อมใช้งานทันที ✓" : "บันทึกแล้ว (ยังไม่ได้เปิดหรือคีย์ยังไม่ครบ)", 4500);
+          } else {
+            showToast(r.data?.message || `บันทึกไม่สำเร็จ (${r.status})`, 4000);
+            btnOpSave.disabled = false;
+            btnOpSave.textContent = "💾 บันทึกตั้งค่า OhnPay";
+          }
+        });
+      }
+
+      const btnOpTest = document.getElementById("jk-op-test");
+      if (btnOpTest) {
+        btnOpTest.addEventListener("click", async () => {
+          const out = document.getElementById("jk-op-test-out");
+          btnOpTest.disabled = true;
+          btnOpTest.textContent = "กำลังทดสอบ...";
+          if (out) { out.style.color = "#94a3b8"; out.textContent = "กำลังเชื่อมต่อ API ของ OhnPay..."; }
+          const r = await api("/admin/test-ohnpay", {
+            method: "POST",
+            body: JSON.stringify({
+              mode: document.getElementById("jk-op-mode").value,
+              apiKey: document.getElementById("jk-op-apikey").value.trim(),
+              secretKey: document.getElementById("jk-op-secret").value.trim(),
+            }),
+          });
+          if (r.ok) {
+            const opts = Array.isArray(r.data.payOptions) && r.data.payOptions.length ? r.data.payOptions.join(", ") : "SLIP";
+            if (out) {
+              out.style.color = "#6ee7b7";
+              out.textContent = `✓ เชื่อมต่อ OhnPay (${String(r.data.mode || "").toUpperCase()}) สำเร็จ! ช่องทางที่พร้อมใช้: ${opts}${r.data.acceptingOrders === false ? " (⚠️ ร้านใน OhnPay ปิดรับออเดอร์อยู่)" : ""}`;
+            }
+            showToast("เชื่อมต่อ OhnPay API สำเร็จ ✓", 3500);
+          } else {
+            if (out) {
+              out.style.color = "#fda4af";
+              out.textContent = `✕ ${r.data?.message || "เชื่อมต่อไม่สำเร็จ"}`;
+            }
+            showToast(r.data?.message || "เชื่อมต่อ OhnPay ไม่สำเร็จ", 4500);
+          }
+          btnOpTest.disabled = false;
+          btnOpTest.textContent = "🔌 ทดสอบเชื่อมต่อ API";
         });
       }
 
@@ -2549,23 +2729,34 @@
          </div>
          <button id="jk-adm-force-kick-all" class="jk-btn-kill" type="button">🛑 บังคับตัดการเชื่อมต่อทั้งหมด (Force Kick)</button>`;
 
-    const pendingCards = pendings.map((p) => `
+    const pendingCards = pendings.map((p) => {
+      const isOp = p.paymentMethod === "OHNPAY";
+      const opBadge = isOp
+        ? p.ohnpayStatus === "REVIEW"
+          ? `<div style="margin-top:4px;font-size:12px;color:#fda4af;font-weight:700;">⚠️ OhnPay: สลิปจริงแต่ยอดไม่ตรง (โอน ฿${esc(p.ohnpayPaidAmount || "?")} / ต้องชำระ ฿${p.amount})${p.ohnpaySenderName ? ` · จาก ${esc(p.ohnpaySenderName)}` : ""}</div>`
+          : `<div style="margin-top:4px;font-size:12px;color:#7dd3fc;font-weight:600;">💳 OhnPay (${esc(p.ohnpayStatus || "PENDING")})${p.ohnpayReference ? ` · Ref: ${esc(p.ohnpayReference)}` : " · รอลูกค้าชำระ/กำลังตรวจสอบ"}</div>`
+        : "";
+      return `
       <div class="jk-pending-card">
         <div>
           <div style="font-weight:800;font-size:14px;">${esc(p.playerName)} ${p.email ? `<span style="color:var(--jk-text-3);font-weight:500;font-size:12px;">(${esc(p.email)})</span>` : ""}</div>
           <div class="jk-tnum" style="font-size:12px;color:#fcd34d;margin-top:3px;">${formatThaiDate(p.date)} • ${p.hours.map(formatHourRange).join(", ")} • <strong>฿${p.amount}</strong></div>
+          ${opBadge}
         </div>
         ${p.slipDataUrl
           ? `<img src="${p.slipDataUrl}" class="jk-slip-thumb" alt="Slip" onclick="window.open(this.src,'_blank')">`
           : p.hasSlip
           ? `<button class="jk-btn jk-adm-view-slip" data-bid="${esc(p.bookingId)}" style="font-size:12px !important;padding:6px 10px !important;" type="button">🖼 ดูรูปสลิป</button>`
+          : isOp
+          ? `<div style="font-size:12px;color:#7dd3fc;">ตรวจผ่าน OhnPay</div>`
           : `<div style="font-size:12px;color:var(--jk-text-3);">ไม่มีรูปสลิปแนบ</div>`}
         <div style="display:flex;gap:8px;">
           <button class="jk-btn-play jk-adm-approve" data-bid="${esc(p.bookingId)}" style="flex:1;padding:8px 12px !important;font-size:13px !important;" type="button">✓ อนุมัติ</button>
           <button class="jk-btn-danger jk-adm-reject" data-bid="${esc(p.bookingId)}" style="flex:1;" type="button">✕ ปฏิเสธ</button>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     const notifyChannels = Array.isArray(d.notifyChannels) ? d.notifyChannels : [];
     const notifPerm = "Notification" in window ? Notification.permission : "unsupported";
@@ -3148,8 +3339,59 @@
     await fetchFullState();
     connectSSE();
     if (state.isAdmin && !IS_CLOUD_MODE) syncCatalogFromMoonlight(true);
-    if (!state.isAdmin && new URLSearchParams(window.location.search).get("admin") === "1") {
+    const params = new URLSearchParams(window.location.search);
+    if (!state.isAdmin && params.get("admin") === "1") {
       openAdminLoginModal();
+    }
+    if (params.get("ohnpay") === "return" && (params.get("bookingId") || params.get("transactionId"))) {
+      const bid = params.get("bookingId") || params.get("orderId") || "";
+      const tid = params.get("transactionId") || "";
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("ohnpay");
+        cleanUrl.searchParams.delete("bookingId");
+        cleanUrl.searchParams.delete("transactionId");
+        cleanUrl.searchParams.delete("orderId");
+        window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      } catch (_) {}
+
+      (async () => {
+        showToast("กำลังตรวจสอบสถานะการชำระเงินกับ OhnPay...", 4500);
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const qs = new URLSearchParams();
+          if (bid) qs.set("bookingId", bid);
+          if (tid) qs.set("transactionId", tid);
+          const r = await api(`/ohnpay/status?${qs.toString()}`);
+          if (r.ok && r.data?.state) applyState(r.data.state);
+          const st = r.data?.ohnpayStatus;
+          if (r.data?.paid || r.data?.bookingStatus === "CONFIRMED") {
+            playChime();
+            const win = getMyCurrentWindow();
+            if (win) {
+              showToast("✅ ชำระเงินสำเร็จ! อนุมัติคิวแล้ว — กดเข้าห้องเกมได้เลย!", 6000);
+            } else {
+              showToast("✅ ชำระเงินสำเร็จ! อนุมัติคิวแล้ว ระบบจะแจ้งเตือนก่อนถึงคิว 10 นาที", 6500);
+            }
+            return;
+          }
+          if (st === "REVIEW") {
+            showToast("⚠️ สลิปจริงแต่ยอดเงินไม่ตรง — แอดมินจะตรวจสอบให้เร็วที่สุด", 7000);
+            return;
+          }
+          if (st === "EXPIRED" || st === "CANCELLED") {
+            showToast("✕ รายการหมดเวลาหรือยกเลิกแล้ว คืนช่วงเวลาว่างให้แล้วครับ", 6000);
+            return;
+          }
+          if (st === "VERIFYING") {
+            showToast("⏳ OhnPay กำลังตรวจสอบสลิปกับธนาคาร กรุณารอสักครู่...", 4000);
+            await new Promise((res) => setTimeout(res, 3500));
+            continue;
+          }
+          // Still PENDING (customer returned before uploading slip)
+          showToast("ยังไม่ได้รับยืนยันการโอนเงิน หากโอนและแนบสลิปแล้วรอสักครู่แล้วรีเฟรชหน้าเว็บครับ", 6000);
+          return;
+        }
+      })();
     }
 
     let lastHour = getBangkokParts().hour;

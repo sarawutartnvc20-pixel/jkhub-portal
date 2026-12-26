@@ -3,7 +3,13 @@ import { getJkRedis, RK } from "./redis";
 import { ADMIN_COOKIE, MEMBER_COOKIE, parseCookieHeader, safeEqual } from "./crypto";
 import { getBangkokParts, getDateStrOffset, slotEndEpochMs, slotStartEpochMs } from "./time";
 import { isSmtpConfigured } from "./smtp";
-import { sendAdminUpcomingReminderAll, sendCustomerReminder10mEmail } from "./notify";
+import { isOhnPayConfigured, retrieveOhnPayOrder } from "./ohnpay";
+import {
+  notifyAdminNewSlipAll,
+  sendAdminUpcomingReminderAll,
+  sendCustomerBookingStatusEmail,
+  sendCustomerReminder10mEmail,
+} from "./notify";
 import type {
   ActiveStreamItem,
   AdminSession,
@@ -17,6 +23,7 @@ import type {
   MemberHistoryEntry,
   MemberUser,
   NotifyConfig,
+  OhnPayConfig,
   OtpChallenge,
   PendingBookingSummary,
   ShopSettings,
@@ -195,6 +202,337 @@ export async function saveNotifyConfig(next: Partial<NotifyConfig>): Promise<Not
   const merged: NotifyConfig = { ...cur, ...next };
   await r.set(RK.notifyConfig, merged);
   return merged;
+}
+
+export async function getOhnPayConfig(): Promise<OhnPayConfig> {
+  const r = requireRedis();
+  const saved = await r.get<Partial<OhnPayConfig>>(RK.ohnpayConfig);
+  const mode = saved?.mode === "test" ? "test" : "live";
+  const methods = Array.isArray(saved?.paymentMethods)
+    ? saved.paymentMethods.map((m) => String(m).trim().toUpperCase()).filter(Boolean)
+    : ["SLIP"];
+  return {
+    enabled: Boolean(saved?.enabled),
+    mode,
+    apiKey: String(saved?.apiKey || "").trim(),
+    secretKey: String(saved?.secretKey || "").trim(),
+    webhookSecret: String(saved?.webhookSecret || "").trim(),
+    paymentMethods: methods.length > 0 ? methods : ["SLIP"],
+  };
+}
+
+export async function saveOhnPayConfig(next: Partial<OhnPayConfig>): Promise<OhnPayConfig> {
+  const r = requireRedis();
+  const cur = await getOhnPayConfig();
+  const merged: OhnPayConfig = { ...cur, ...next };
+  await r.set(RK.ohnpayConfig, merged);
+  return merged;
+}
+
+export async function linkOhnPayOrder(transactionId: string, bookingId: string): Promise<void> {
+  const r = requireRedis();
+  const ttl = 14 * 86400;
+  await Promise.all([
+    r.set(RK.ohnpayOrder(transactionId), bookingId, { ex: ttl }),
+    r.set(RK.ohnpayBooking(bookingId), transactionId, { ex: ttl }),
+  ]);
+}
+
+export async function getBookingIdByOhnPayTxn(transactionId: string): Promise<string | null> {
+  const r = requireRedis();
+  const v = await r.get<string>(RK.ohnpayOrder(transactionId));
+  return v ? String(v) : null;
+}
+
+export async function getOhnPayTxnByBookingId(bookingId: string): Promise<string | null> {
+  const r = requireRedis();
+  const v = await r.get<string>(RK.ohnpayBooking(bookingId));
+  return v ? String(v) : null;
+}
+
+export async function markOhnPayEventProcessed(eventId: string): Promise<boolean> {
+  const r = requireRedis();
+  // NX ensures each webhook eventId is processed at most once
+  const res = await r.set(RK.ohnpayEvent(eventId), "1", { nx: true, ex: 7 * 86400 });
+  return res === "OK";
+}
+
+export async function syncOhnPayBookingStatus(params: {
+  transactionId?: string | null;
+  bookingId?: string | null;
+}): Promise<{
+  ok: boolean;
+  bookingId: string | null;
+  transactionId: string | null;
+  ohnpayStatus: string | null;
+  bookingStatus: string | null;
+  transitioned: boolean;
+  paid: boolean;
+  reason?: string;
+}> {
+  const ohnpayCfg = await getOhnPayConfig();
+  if (!isOhnPayConfigured(ohnpayCfg)) {
+    return {
+      ok: false,
+      bookingId: params.bookingId || null,
+      transactionId: params.transactionId || null,
+      ohnpayStatus: null,
+      bookingStatus: null,
+      transitioned: false,
+      paid: false,
+      reason: "OHNPAY_NOT_CONFIGURED",
+    };
+  }
+
+  let txnId = params.transactionId ? String(params.transactionId).trim() : "";
+  let bookingId = params.bookingId ? String(params.bookingId).trim() : "";
+
+  if (!txnId && bookingId) {
+    txnId = (await getOhnPayTxnByBookingId(bookingId)) || "";
+  }
+  if (!bookingId && txnId) {
+    bookingId = (await getBookingIdByOhnPayTxn(txnId)) || "";
+  }
+  if (!txnId) {
+    return {
+      ok: false,
+      bookingId: bookingId || null,
+      transactionId: null,
+      ohnpayStatus: null,
+      bookingStatus: null,
+      transitioned: false,
+      paid: false,
+      reason: "TRANSACTION_NOT_FOUND",
+    };
+  }
+
+  // Prevent race condition if webhook and browser return hit at the exact same millisecond
+  const r = requireRedis();
+  const lockKey = `jkhub:v2:op_lock:${bookingId || txnId}`;
+  const locked = await r.set(lockKey, "1", { nx: true, ex: 15 });
+  if (locked !== "OK") {
+    return {
+      ok: true,
+      bookingId: bookingId || null,
+      transactionId: txnId,
+      ohnpayStatus: "VERIFYING",
+      bookingStatus: "PENDING",
+      transitioned: false,
+      paid: false,
+    };
+  }
+
+  try {
+    // Always verify directly with OhnPay's server before trusting any status!
+    const order = await retrieveOhnPayOrder(ohnpayCfg, txnId);
+  if (!bookingId && order.orderId) {
+    bookingId = String(order.orderId).trim();
+  }
+
+  const [bookings, settings, hostStatus, mailCfg, notifyCfg] = await Promise.all([
+    getBookingsMap(),
+    getSettings(),
+    getHostStatus(),
+    getMailConfig(),
+    getNotifyConfig(),
+  ]);
+
+  let targetSlots: BookingSlot[] = [];
+  for (const d of Object.keys(bookings)) {
+    const dm = bookings[d];
+    if (!dm) continue;
+    for (const h of Object.keys(dm)) {
+      const s = dm[h];
+      if (s && s.bookingId === bookingId) {
+        targetSlots.push(s);
+      }
+    }
+  }
+
+  if (targetSlots.length === 0) {
+    return {
+      ok: true,
+      bookingId: bookingId || null,
+      transactionId: txnId,
+      ohnpayStatus: order.status,
+      bookingStatus: order.status === "PAID" ? "CONFIRMED" : order.status === "CANCELLED" || order.status === "EXPIRED" ? "CANCELLED" : null,
+      transitioned: false,
+      paid: order.status === "PAID",
+    };
+  }
+
+  const first = targetSlots[0];
+  const expectedAmt = Number(first.amount || 0);
+  const orderTotal = Number(order.totalAmount || order.amount || 0);
+  const amountMatches = Math.abs(orderTotal - expectedAmt) < 0.05;
+  const hours = targetSlots.map((s) => s.hour).sort((a, b) => a - b);
+
+  // If already CONFIRMED / PLAYING, just keep metadata fresh and return
+  if (first.status !== "PENDING") {
+    return {
+      ok: true,
+      bookingId,
+      transactionId: txnId,
+      ohnpayStatus: order.status,
+      bookingStatus: first.status,
+      transitioned: false,
+      paid: first.status === "CONFIRMED" || first.status === "PLAYING" || order.status === "PAID",
+    };
+  }
+
+  const payment = order.payment || null;
+  let dirty = false;
+  let transitioned = false;
+
+  if (order.status === "PAID" && amountMatches) {
+    const shouldAwardLoyalty = !first.loyaltyAwarded && expectedAmt > 0 && first.paymentMethod !== "FREE_CREDIT";
+    for (const s of targetSlots) {
+      s.status = "CONFIRMED";
+      s.expiresAt = null;
+      s.loyaltyAwarded = true;
+      s.ohnpayStatus = "PAID";
+      s.ohnpayTransactionId = txnId;
+      s.ohnpayReference = payment?.reference || null;
+      s.ohnpaySenderName = payment?.senderName || null;
+      s.ohnpayPaidAmount = payment?.paidAmount || order.totalAmount || null;
+    }
+    dirty = true;
+    transitioned = true;
+    await saveBookingsMap(bookings);
+
+    if (first.memberId) {
+      const u = await getMemberById(first.memberId);
+      if (u) {
+        u.totalBookings = Number(u.totalBookings || 0) + 1;
+        u.totalSpent = Number(u.totalSpent || 0) + expectedAmt;
+        if (shouldAwardLoyalty && hours.length > 0) {
+          applyLoyaltyAward(u, hours.length);
+        }
+        await saveMember(u);
+      }
+      await updateMemberHistoryStatus(first.memberId, bookingId, "CONFIRMED");
+    }
+
+    if (first.email) {
+      await sendCustomerBookingStatusEmail({
+        toEmail: first.email,
+        displayName: first.playerName,
+        bookingId,
+        date: first.date,
+        hours,
+        amount: expectedAmt,
+        discountAmount: Number(first.discountAmount || 0),
+        couponCode: first.couponCode || null,
+        status: "APPROVED",
+        hostOnline: hostStatus.online,
+        shopName: settings.shopName,
+        mailCfg,
+      }).catch(() => {});
+    }
+
+    return {
+      ok: true,
+      bookingId,
+      transactionId: txnId,
+      ohnpayStatus: "PAID",
+      bookingStatus: "CONFIRMED",
+      transitioned,
+      paid: true,
+    };
+  }
+
+  if (order.status === "REVIEW" || (order.status === "PAID" && !amountMatches)) {
+    const prevOpStatus = first.ohnpayStatus;
+    for (const s of targetSlots) {
+      s.ohnpayStatus = "REVIEW";
+      s.ohnpayTransactionId = txnId;
+      s.ohnpayReference = payment?.reference || null;
+      s.ohnpaySenderName = payment?.senderName || null;
+      s.ohnpayPaidAmount = payment?.paidAmount || order.totalAmount || null;
+      // Keep slot held so admin can review in OhnPay Dashboard or reject manually
+      s.expiresAt = null;
+    }
+    dirty = true;
+    if (dirty) await saveBookingsMap(bookings);
+
+    if (prevOpStatus !== "REVIEW") {
+      await notifyAdminNewSlipAll(
+        {
+          bookingId,
+          playerName: `${first.playerName} (OhnPay ยอดไม่ตรง: โอน ฿${payment?.paidAmount || order.totalAmount} / ต้องชำระ ฿${expectedAmt})`,
+          email: first.email,
+          date: first.date,
+          hours,
+          hoursCount: hours.length,
+          amount: expectedAmt,
+          hostOnline: hostStatus.online,
+          shopName: settings.shopName,
+        },
+        notifyCfg,
+        mailCfg
+      ).catch(() => {});
+    }
+
+    return {
+      ok: true,
+      bookingId,
+      transactionId: txnId,
+      ohnpayStatus: "REVIEW",
+      bookingStatus: "PENDING",
+      transitioned: prevOpStatus !== "REVIEW",
+      paid: false,
+    };
+  }
+
+  if (order.status === "EXPIRED" || order.status === "CANCELLED") {
+    for (const d of Object.keys(bookings)) {
+      const dm = bookings[d];
+      if (!dm) continue;
+      for (const h of Object.keys(dm)) {
+        if (dm[h]?.bookingId === bookingId && dm[h]?.status === "PENDING") {
+          delete dm[h];
+          dirty = true;
+        }
+      }
+    }
+    if (dirty) {
+      await saveBookingsMap(bookings);
+      transitioned = true;
+    }
+    if (first.memberId) {
+      await updateMemberHistoryStatus(first.memberId, bookingId, "CANCELLED");
+    }
+    return {
+      ok: true,
+      bookingId,
+      transactionId: txnId,
+      ohnpayStatus: order.status,
+      bookingStatus: "CANCELLED",
+      transitioned,
+      paid: false,
+    };
+  }
+
+  // Still PENDING or VERIFYING
+  if (first.ohnpayStatus !== order.status) {
+    for (const s of targetSlots) {
+      s.ohnpayStatus = order.status;
+    }
+    await saveBookingsMap(bookings);
+  }
+
+  return {
+    ok: true,
+    bookingId,
+    transactionId: txnId,
+    ohnpayStatus: order.status,
+    bookingStatus: "PENDING",
+    transitioned: false,
+    paid: false,
+  };
+  } finally {
+    await r.del(lockKey).catch(() => {});
+  }
 }
 
 export function getActiveNotifyChannelsList(cfg: NotifyConfig, mailCfg: MailConfig): string[] {
@@ -451,7 +789,7 @@ export async function buildSnapshot(
   adminObj: AdminSession | null,
   memberObj: MemberUser | null
 ) {
-  const [settings, catalog, hostStatus, bookings, mailCfg, notifyCfg, memberCount] =
+  const [settings, catalog, hostStatus, bookings, mailCfg, notifyCfg, ohnpayCfg, memberCount] =
     await Promise.all([
       getSettings(),
       getCatalog(),
@@ -459,6 +797,7 @@ export async function buildSnapshot(
       getBookingsMap(),
       getMailConfig(),
       getNotifyConfig(),
+      getOhnPayConfig(),
       getMembersCount(),
     ]);
 
@@ -501,12 +840,19 @@ export async function buildSnapshot(
               amount: s.amount,
               hasSlip: Boolean(s.hasSlip),
               slipDataUrl: null,
+              paymentMethod: s.paymentMethod,
+              ohnpayTransactionId: s.ohnpayTransactionId || null,
+              ohnpayStatus: s.ohnpayStatus || null,
+              ohnpayReference: s.ohnpayReference || null,
+              ohnpaySenderName: s.ohnpaySenderName || null,
+              ohnpayPaidAmount: s.ohnpayPaidAmount || null,
               createdAt: s.createdAt,
               expiresAt: s.expiresAt,
             });
           }
         }
       } else {
+        const isOwner = Boolean(memberObj && s.memberId && s.memberId === memberObj.id);
         cleanBookings[d][hKey] = {
           bookingId: s.bookingId,
           memberId: s.memberId || null,
@@ -517,6 +863,9 @@ export async function buildSnapshot(
           status: s.status,
           amount: s.amount,
           hoursCount: s.hoursCount,
+          paymentMethod: isOwner ? s.paymentMethod : undefined,
+          ohnpayStatus: isOwner ? s.ohnpayStatus || null : undefined,
+          ohnpayPaymentUrl: isOwner && s.status === "PENDING" ? s.ohnpayPaymentUrl || null : undefined,
           gameTitle: s.gameTitle,
           createdAt: s.createdAt,
           expiresAt: s.expiresAt,
@@ -546,9 +895,22 @@ export async function buildSnapshot(
     adminUsername: adminObj?.username || null,
     memberCount,
     mailReady: isSmtpConfigured(mailCfg),
+    ohnpayReady: isOhnPayConfigured(ohnpayCfg),
+    ohnpayMode: ohnpayCfg.mode,
     bridgeReady: Boolean((process.env.STREAM_BRIDGE_SECRET || "").trim()),
     notifyChannels: isAdmin ? getActiveNotifyChannelsList(notifyCfg, mailCfg) : [],
     pendingBookings: isAdmin ? Array.from(pendingMap.values()) : [],
+    ohnpayConfig: isAdmin
+      ? {
+          enabled: ohnpayCfg.enabled,
+          mode: ohnpayCfg.mode,
+          apiKey: ohnpayCfg.apiKey,
+          hasSecretKey: Boolean(ohnpayCfg.secretKey),
+          hasWebhookSecret: Boolean(ohnpayCfg.webhookSecret),
+          paymentMethods: ohnpayCfg.paymentMethods,
+          ready: isOhnPayConfigured(ohnpayCfg),
+        }
+      : undefined,
     mailConfig: isAdmin
       ? {
           enabled: mailCfg.enabled,

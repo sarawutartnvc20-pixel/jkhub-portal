@@ -12,13 +12,16 @@ import {
   getMailConfig,
   getMemberById,
   getNotifyConfig,
+  getOhnPayConfig,
   getSettings,
+  linkOhnPayOrder,
   recordMemberHistory,
   saveBookingsMap,
   saveMember,
   saveSlipImage,
   validateCouponForBooking,
 } from "@/lib/jkhub/store";
+import { createOhnPayOrder, isOhnPayConfigured, OhnPayApiError } from "@/lib/jkhub/ohnpay";
 import {
   calculatePackagePrice,
   getBangkokParts,
@@ -81,11 +84,12 @@ export async function POST(req: Request) {
 
     const now = Date.now();
     const bkk = getBangkokParts(now);
-    const [settings, catalog, bookings, hostStatus] = await Promise.all([
+    const [settings, catalog, bookings, hostStatus, ohnpayCfg] = await Promise.all([
       getSettings(),
       getCatalog(),
       getBookingsMap(),
       getHostStatus(),
+      getOhnPayConfig(),
     ]);
 
     if (!bookings[dateStr]) bookings[dateStr] = {};
@@ -145,16 +149,71 @@ export async function POST(req: Request) {
 
     const bookingId = "bk_" + crypto.randomBytes(6).toString("hex");
     const isInstant = Boolean(settings.autoApprove) || totalAmount <= 0;
+    const useOhnPay = !isInstant && !rawSlip && isOhnPayConfigured(ohnpayCfg);
     const status = isInstant ? "CONFIRMED" : "PENDING";
     const lastBookedHour = hours[hours.length - 1];
     const expiresAt = isInstant
       ? null
+      : useOhnPay
+      ? now + 26 * 60 * 1000
       : slotEndEpochMs(dateStr, lastBookedHour) + 2 * 3600 * 1000;
     const gameTitle = String(body.gameTitle || catalog.defaultGameTitle || "GTA VI").slice(0, 64);
+
+    let ohnpayOrder: { transactionId: string; paymentUrl?: string; status: string } | null = null;
+    if (useOhnPay) {
+      const publicBase = (process.env.PUBLIC_PORTAL_URL || "https://jkhub.duckdns.org").replace(/\/+$/, "");
+      const hourText = hours.map((h) => `${String(h).padStart(2, "0")}:00`).join(",");
+      try {
+        const created = await createOhnPayOrder(ohnpayCfg, {
+          orderId: bookingId,
+          amountBaht: totalAmount,
+          description: `${settings.shopName} ${dateStr} (${hourText})`,
+          redirectUrl: `${publicBase}/?ohnpay=return&bookingId=${encodeURIComponent(bookingId)}`,
+          webhookUrl: `${publicBase}/api/jkhub/ohnpay/webhook`,
+          customer: {
+            name: playerName || undefined,
+            email: email || undefined,
+            phone: contact || undefined,
+          },
+          metadata: {
+            bookingId,
+            date: dateStr,
+            hoursCount: String(hours.length),
+          },
+        });
+        if (!created.transactionId || !created.paymentUrl) {
+          return NextResponse.json(
+            { ok: false, message: "OhnPay ไม่ส่งลิงก์ชำระเงินกลับมา กรุณาลองใหม่อีกครั้ง" },
+            { status: 502 }
+          );
+        }
+        ohnpayOrder = {
+          transactionId: created.transactionId,
+          paymentUrl: created.paymentUrl,
+          status: created.status || "PENDING",
+        };
+      } catch (err) {
+        const msg =
+          err instanceof OhnPayApiError
+            ? `เชื่อมต่อระบบชำระเงิน OhnPay ไม่สำเร็จ (${err.code}): ${err.message}`
+            : "เชื่อมต่อระบบชำระเงิน OhnPay ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+        console.error("[JKHub Cloud] OhnPay createOrder error:", err);
+        return NextResponse.json({ ok: false, message: msg }, { status: 502 });
+      }
+    }
 
     if (rawSlip) {
       await saveSlipImage(bookingId, rawSlip);
     }
+
+    const paymentMethod =
+      totalAmount <= 0
+        ? appliedCouponCode
+          ? "COUPON_FREE"
+          : "FREE"
+        : ohnpayOrder
+        ? "OHNPAY"
+        : "PROMPTPAY";
 
     hours.forEach((h) => {
       bookings[dateStr][String(h)] = {
@@ -169,8 +228,12 @@ export async function POST(req: Request) {
         status,
         amount: totalAmount,
         hoursCount: hours.length,
+        paymentMethod,
         hasSlip: Boolean(rawSlip),
         slipDataUrl: null,
+        ohnpayTransactionId: ohnpayOrder?.transactionId || null,
+        ohnpayPaymentUrl: ohnpayOrder?.paymentUrl || null,
+        ohnpayStatus: ohnpayOrder?.status || null,
         loyaltyAwarded: isInstant && totalAmount > 0,
         gameTitle,
         couponCode: appliedCouponCode,
@@ -186,6 +249,10 @@ export async function POST(req: Request) {
 
     await saveBookingsMap(bookings);
 
+    if (ohnpayOrder) {
+      await linkOhnPayOrder(ohnpayOrder.transactionId, bookingId);
+    }
+
     if (appliedCouponCode) {
       await consumeCouponUsage(appliedCouponCode, memberId, hours.length);
     }
@@ -198,7 +265,7 @@ export async function POST(req: Request) {
       amount: totalAmount,
       discountAmount,
       couponCode: appliedCouponCode,
-      paymentMethod: totalAmount <= 0 ? (appliedCouponCode ? "COUPON_FREE" : "FREE") : "PROMPTPAY",
+      paymentMethod,
       gameTitle,
       status,
       createdAt: now,
@@ -216,7 +283,8 @@ export async function POST(req: Request) {
     }
 
     // AWAIT notifications on Vercel Serverless so alerts ALWAYS deliver before lambda freezes!
-    if (!isInstant) {
+    // (Skip "new slip" spam for OhnPay — we notify admin only if REVIEW/amount mismatch occurs.)
+    if (!isInstant && !ohnpayOrder) {
       const [notifyCfg, mailCfg] = await Promise.all([
         getNotifyConfig(),
         getMailConfig(),
@@ -255,6 +323,9 @@ export async function POST(req: Request) {
       discountAmount,
       couponCode: appliedCouponCode,
       pricing,
+      ohnpay: Boolean(ohnpayOrder),
+      transactionId: ohnpayOrder?.transactionId || null,
+      paymentUrl: ohnpayOrder?.paymentUrl || null,
       state: snap,
     });
   } catch (err) {
