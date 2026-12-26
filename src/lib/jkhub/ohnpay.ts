@@ -52,6 +52,20 @@ export interface OhnPayPayOptionsResponse {
   payOptions?: OhnPayPayOptionEntry[];
 }
 
+export function inferOhnPayModeFromKey(apiKey: string | null | undefined): "live" | "test" | null {
+  const k = String(apiKey || "").trim().toLowerCase();
+  if (k.startsWith("live_")) return "live";
+  if (k.startsWith("test_")) return "test";
+  return null;
+}
+
+export function resolveOhnPayMode(
+  apiKey: string | null | undefined,
+  fallbackMode: "live" | "test" = "live"
+): "live" | "test" {
+  return inferOhnPayModeFromKey(apiKey) || fallbackMode;
+}
+
 export function isOhnPayConfigured(cfg: OhnPayConfig | null | undefined): boolean {
   return Boolean(cfg && cfg.enabled && cfg.apiKey?.trim() && cfg.secretKey?.trim());
 }
@@ -95,12 +109,13 @@ export async function ohnpayRequest<T>(
   if (!apiKey || !secretKey) {
     throw new OhnPayApiError("ยังไม่ได้ตั้งค่า API Key หรือ Secret Key ของ OhnPay", "NOT_CONFIGURED", 400);
   }
+  const effectiveMode = resolveOhnPayMode(apiKey, cfg.mode);
   const rawBody = body === undefined ? "" : JSON.stringify(body);
   const timestamp = String(Math.floor(Date.now() / 1000));
   const message = `${timestamp}.${method}.${path}.${rawBody}`;
   const signature = hmacSha256Hex(secretKey, message);
 
-  const url = `${getOhnPayBaseUrl(cfg.mode)}${path}`;
+  const url = `${getOhnPayBaseUrl(effectiveMode)}${path}`;
   const res = await fetch(url, {
     method,
     body: rawBody || undefined,
@@ -114,7 +129,11 @@ export async function ohnpayRequest<T>(
   });
 
   const text = await res.text();
-  let json: { success?: boolean; data?: T; error?: { code?: string; message?: string; requestId?: string } } | null = null;
+  let json: {
+    success?: boolean;
+    data?: T;
+    error?: { code?: string; message?: string; requestId?: string; details?: Array<{ field?: string; message?: string }> };
+  } | null = null;
   try {
     json = JSON.parse(text);
   } catch {
@@ -123,8 +142,11 @@ export async function ohnpayRequest<T>(
 
   if (!res.ok || !json?.success || json.data === undefined) {
     const err = json?.error;
+    const detailText = Array.isArray(err?.details) && err.details.length > 0
+      ? ` (${err.details.map((d) => [d.field, d.message].filter(Boolean).join(": ")).join("; ")})`
+      : "";
     throw new OhnPayApiError(
-      err?.message || `OhnPay error (HTTP ${res.status})`,
+      (err?.message || `OhnPay error (HTTP ${res.status})`) + detailText,
       err?.code || "OHNPAY_ERROR",
       res.status,
       err?.requestId
@@ -135,6 +157,48 @@ export async function ohnpayRequest<T>(
 
 export async function listOhnPayOptions(cfg: OhnPayConfig): Promise<OhnPayPayOptionsResponse> {
   return ohnpayRequest<OhnPayPayOptionsResponse>(cfg, "GET", "/v1/pay-options");
+}
+
+export function normalizeOhnPayMethods(
+  wantedRaw: unknown,
+  availableEntries?: OhnPayPayOptionEntry[] | null
+): string[] {
+  const wanted = Array.isArray(wantedRaw)
+    ? [...new Set(wantedRaw.map((m) => String(m).trim().toUpperCase()).filter(Boolean))]
+    : [];
+
+  let chosen = wanted.length > 0 ? [...wanted] : ["SLIP"];
+
+  if (Array.isArray(availableEntries) && availableEntries.length > 0) {
+    const availMap = new Map<string, string[]>();
+    for (const entry of availableEntries) {
+      const opt = String(entry?.option || "").trim().toUpperCase();
+      if (!opt) continue;
+      const reqs = Array.isArray(entry.requires)
+        ? entry.requires.map((r) => String(r).trim().toUpperCase()).filter(Boolean)
+        : [];
+      availMap.set(opt, reqs);
+    }
+    const filtered = chosen.filter((m) => availMap.has(m));
+    chosen = filtered.length > 0 ? filtered : Array.from(availMap.keys());
+    // Ensure required companion options (e.g. TRUEMONEY_WALLET requires SLIP) are present
+    const expanded = [...chosen];
+    for (const m of chosen) {
+      for (const req of availMap.get(m) || []) {
+        if (availMap.has(req) && !expanded.includes(req)) {
+          expanded.unshift(req);
+        }
+      }
+    }
+    chosen = [...new Set(expanded)];
+  } else {
+    // TRUEMONEY_WALLET requires SLIP per OhnPay spec
+    if (chosen.includes("TRUEMONEY_WALLET") && !chosen.includes("SLIP")) {
+      chosen.unshift("SLIP");
+    }
+  }
+
+  return [...new Set(chosen)];
 }
 
 export async function createOhnPayOrder(
@@ -166,17 +230,35 @@ export async function createOhnPayOrder(
   if (params.metadata) {
     payload.metadata = params.metadata;
   }
-  const wanted = Array.isArray(cfg.paymentMethods)
-    ? cfg.paymentMethods.map((m) => String(m).trim().toUpperCase()).filter(Boolean)
-    : [];
+  const wanted = normalizeOhnPayMethods(cfg.paymentMethods);
   if (wanted.length > 0) {
-    // TRUEMONEY_WALLET requires SLIP per OhnPay spec
-    if (wanted.includes("TRUEMONEY_WALLET") && !wanted.includes("SLIP")) {
-      wanted.unshift("SLIP");
-    }
-    payload.paymentMethods = [...new Set(wanted)];
+    payload.paymentMethods = wanted;
   }
-  return ohnpayRequest<OhnPayOrder>(cfg, "POST", "/v1/orders", payload);
+  try {
+    return await ohnpayRequest<OhnPayOrder>(cfg, "POST", "/v1/orders", payload);
+  } catch (err) {
+    // Auto-recover if a configured payment method was disabled or not available in OhnPay Dashboard
+    if (
+      err instanceof OhnPayApiError &&
+      err.code === "VALIDATION_ERROR" &&
+      /payment\s*method/i.test(err.message)
+    ) {
+      try {
+        const opts = await listOhnPayOptions(cfg);
+        const safeMethods = normalizeOhnPayMethods(cfg.paymentMethods, opts.payOptions || []);
+        const retryPayload: Record<string, unknown> = { ...payload };
+        if (safeMethods.length > 0) {
+          retryPayload.paymentMethods = safeMethods;
+        } else {
+          delete retryPayload.paymentMethods;
+        }
+        return await ohnpayRequest<OhnPayOrder>(cfg, "POST", "/v1/orders", retryPayload);
+      } catch (retryErr) {
+        throw retryErr;
+      }
+    }
+    throw err;
+  }
 }
 
 export async function retrieveOhnPayOrder(cfg: OhnPayConfig, transactionId: string): Promise<OhnPayOrder> {

@@ -3,7 +3,7 @@ import { getJkRedis, RK } from "./redis";
 import { ADMIN_COOKIE, MEMBER_COOKIE, parseCookieHeader, safeEqual } from "./crypto";
 import { getBangkokParts, getDateStrOffset, slotEndEpochMs, slotStartEpochMs } from "./time";
 import { isSmtpConfigured } from "./smtp";
-import { isOhnPayConfigured, retrieveOhnPayOrder } from "./ohnpay";
+import { isOhnPayConfigured, resolveOhnPayMode, retrieveOhnPayOrder } from "./ohnpay";
 import {
   notifyAdminNewSlipAll,
   sendAdminUpcomingReminderAll,
@@ -207,14 +207,16 @@ export async function saveNotifyConfig(next: Partial<NotifyConfig>): Promise<Not
 export async function getOhnPayConfig(): Promise<OhnPayConfig> {
   const r = requireRedis();
   const saved = await r.get<Partial<OhnPayConfig>>(RK.ohnpayConfig);
-  const mode = saved?.mode === "test" ? "test" : "live";
+  const apiKey = String(saved?.apiKey || "").trim();
+  const savedMode = saved?.mode === "test" ? "test" : "live";
+  const mode = resolveOhnPayMode(apiKey, savedMode);
   const methods = Array.isArray(saved?.paymentMethods)
     ? saved.paymentMethods.map((m) => String(m).trim().toUpperCase()).filter(Boolean)
     : ["SLIP"];
   return {
     enabled: Boolean(saved?.enabled),
     mode,
-    apiKey: String(saved?.apiKey || "").trim(),
+    apiKey,
     secretKey: String(saved?.secretKey || "").trim(),
     webhookSecret: String(saved?.webhookSecret || "").trim(),
     paymentMethods: methods.length > 0 ? methods : ["SLIP"],

@@ -41,7 +41,14 @@ import {
 } from "@/lib/jkhub/store";
 import { calculatePackagePrice, getBangkokParts, getDateStrOffset } from "@/lib/jkhub/time";
 import { isSmtpConfigured, sendEmailSmtp } from "@/lib/jkhub/smtp";
-import { isOhnPayConfigured, listOhnPayOptions, OhnPayApiError } from "@/lib/jkhub/ohnpay";
+import {
+  inferOhnPayModeFromKey,
+  isOhnPayConfigured,
+  listOhnPayOptions,
+  normalizeOhnPayMethods,
+  OhnPayApiError,
+  resolveOhnPayMode,
+} from "@/lib/jkhub/ohnpay";
 import { notifyAdminNewSlipAll, sendCustomerBookingStatusEmail } from "@/lib/jkhub/notify";
 
 export const dynamic = "force-dynamic";
@@ -494,29 +501,133 @@ export async function POST(
       const rawMethods = Array.isArray(body.paymentMethods)
         ? body.paymentMethods.map((m) => String(m).trim().toUpperCase()).filter(Boolean)
         : cur.paymentMethods;
-      const mode: "live" | "test" = body.mode === "test" ? "test" : body.mode === "live" ? "live" : cur.mode;
+      const requestedMode: "live" | "test" =
+        body.mode === "test" ? "test" : body.mode === "live" ? "live" : cur.mode;
+      const rawApiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+      const rawSecretKey = typeof body.secretKey === "string" ? body.secretKey.trim() : "";
+      const rawWebhookSecret = typeof body.webhookSecret === "string" ? body.webhookSecret.trim() : "";
+      const nextEnabled = typeof body.enabled === "boolean" ? body.enabled : cur.enabled;
+      const nextApiKey = rawApiKey ? rawApiKey : body.clearApiKey === true ? "" : cur.apiKey;
+      const nextSecretKey = rawSecretKey ? rawSecretKey : cur.secretKey;
+      const nextWebhookSecret = rawWebhookSecret ? rawWebhookSecret : cur.webhookSecret;
+
+      const inferredMode = inferOhnPayModeFromKey(nextApiKey);
+      const effectiveMode = resolveOhnPayMode(nextApiKey, requestedMode);
+
+      if (nextEnabled) {
+        if (!nextApiKey || !nextSecretKey) {
+          return NextResponse.json(
+            { ok: false, message: "กรุณากรอก API Key และ Secret Key ของ OhnPay ให้ครบก่อนเปิดใช้งาน" },
+            { status: 400 }
+          );
+        }
+        if (inferredMode && inferredMode !== requestedMode) {
+          const msg =
+            inferredMode === "live"
+              ? "API Key ขึ้นต้นด้วย live_ (เงินจริง) ไม่ตรงกับโหมด Sandbox — กรุณาเปลี่ยนโหมดเป็น Live ให้ตรงกัน"
+              : "API Key ขึ้นต้นด้วย test_ (Sandbox) ไม่ตรงกับโหมด Live — กรุณาวาง API Key และ Secret Key ของโหมด Live ให้ครบ";
+          return NextResponse.json({ ok: false, message: msg }, { status: 400 });
+        }
+        const keyOrModeChanged =
+          (Boolean(cur.apiKey) && nextApiKey !== cur.apiKey) || effectiveMode !== cur.mode;
+        if (keyOrModeChanged && !rawSecretKey) {
+          return NextResponse.json(
+            {
+              ok: false,
+              message:
+                "คุณเปลี่ยน API Key หรือโหมดใหม่ กรุณาวาง Secret Key ตัวใหม่ให้ตรงคู่ด้วย (ห้ามเว้นว่าง)",
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      let finalMethods = normalizeOhnPayMethods(rawMethods);
+      let availablePayOptions: string[] = [];
+      let acceptingOrders: boolean | undefined;
+      let warning: string | null = null;
+
+      if (nextEnabled && nextApiKey && nextSecretKey) {
+        try {
+          const opts = await listOhnPayOptions({
+            enabled: true,
+            mode: effectiveMode,
+            apiKey: nextApiKey,
+            secretKey: nextSecretKey,
+            webhookSecret: nextWebhookSecret,
+            paymentMethods: finalMethods,
+          });
+          acceptingOrders = opts.acceptingOrders;
+          availablePayOptions = (opts.payOptions || []).map((p) => String(p.option || "").toUpperCase()).filter(Boolean);
+          if (opts.payOptions && opts.payOptions.length > 0) {
+            const safeMethods = normalizeOhnPayMethods(finalMethods, opts.payOptions);
+            const removed = finalMethods.filter((m) => !safeMethods.includes(m));
+            if (removed.length > 0) {
+              warning = `ตัดช่องทางที่ยังไม่ได้เปิดใน OhnPay ออกอัตโนมัติ (${removed.join(", ")}) → ใช้: ${safeMethods.join(", ")}`;
+            }
+            finalMethods = safeMethods;
+          }
+          if (opts.acceptingOrders === false) {
+            warning = (warning ? `${warning} · ` : "") + "⚠️ ร้านใน OhnPay Dashboard ปิดรับออเดอร์อยู่ กรุณากดเปิดร้านใน OhnPay";
+          }
+        } catch (err) {
+          const msg =
+            err instanceof OhnPayApiError && err.code === "INVALID_SIGNATURE"
+              ? `เชื่อมต่อ OhnPay (${effectiveMode.toUpperCase()}) ไม่สำเร็จ (INVALID_SIGNATURE): API Key และ Secret Key ไม่ตรงคู่กัน — กรุณาก๊อปใหม่ทั้งคู่จากโหมด ${effectiveMode === "live" ? "Live" : "Sandbox"} ใน merchant.ohnpay.com (อย่าวางสลับกับ Webhook Secret)`
+              : err instanceof OhnPayApiError
+              ? `ตรวจสอบกับ OhnPay ไม่ผ่าน (${err.code}): ${err.message}`
+              : String((err as Error)?.message || "เชื่อมต่อ OhnPay ไม่สำเร็จ");
+          return NextResponse.json({ ok: false, message: msg }, { status: 400 });
+        }
+      }
+
       const next = await saveOhnPayConfig({
-        enabled: typeof body.enabled === "boolean" ? body.enabled : cur.enabled,
-        mode,
-        apiKey: typeof body.apiKey === "string" && body.apiKey.trim() ? body.apiKey.trim() : body.clearApiKey === true ? "" : cur.apiKey,
-        secretKey: typeof body.secretKey === "string" && body.secretKey.trim() ? body.secretKey.trim() : cur.secretKey,
-        webhookSecret: typeof body.webhookSecret === "string" && body.webhookSecret.trim() ? body.webhookSecret.trim() : cur.webhookSecret,
-        paymentMethods: rawMethods.length > 0 ? [...new Set(rawMethods)] : ["SLIP"],
+        enabled: nextEnabled,
+        mode: effectiveMode,
+        apiKey: nextApiKey,
+        secretKey: nextSecretKey,
+        webhookSecret: nextWebhookSecret,
+        paymentMethods: finalMethods.length > 0 ? finalMethods : ["SLIP"],
       });
       return NextResponse.json({
         ok: true,
         ohnpayReady: isOhnPayConfigured(next),
+        mode: next.mode,
+        paymentMethods: next.paymentMethods,
+        availablePayOptions,
+        acceptingOrders,
+        warning,
         state: await buildSnapshot(admin, member),
       });
     }
 
     if (action === "test-ohnpay") {
       const cur = await getOhnPayConfig();
+      const rawApiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+      const rawSecretKey = typeof body.secretKey === "string" ? body.secretKey.trim() : "";
+      const requestedMode: "live" | "test" =
+        body.mode === "test" ? "test" : body.mode === "live" ? "live" : cur.mode;
+      const apiKey = rawApiKey || cur.apiKey;
+      const secretKey = rawSecretKey || cur.secretKey;
+      const inferredMode = inferOhnPayModeFromKey(apiKey);
+      if (inferredMode && inferredMode !== requestedMode) {
+        const msg =
+          inferredMode === "live"
+            ? "API Key ขึ้นต้นด้วย live_ (เงินจริง) ไม่ตรงกับโหมด Sandbox — กรุณาเปลี่ยนโหมดเป็น Live"
+            : "API Key ขึ้นต้นด้วย test_ (Sandbox) ไม่ตรงกับโหมด Live — กรุณาวาง API Key + Secret Key ของโหมด Live";
+        return NextResponse.json({ ok: false, message: msg }, { status: 400 });
+      }
+      if (((Boolean(cur.apiKey) && apiKey !== cur.apiKey) || requestedMode !== cur.mode) && !rawSecretKey) {
+        return NextResponse.json(
+          { ok: false, message: "คุณเปลี่ยน API Key หรือโหมดใหม่ กรุณาวาง Secret Key ตัวใหม่ให้ตรงคู่ด้วยก่อนทดสอบ" },
+          { status: 400 }
+        );
+      }
       const testCfg = {
         enabled: true,
-        mode: (body.mode === "test" ? "test" : body.mode === "live" ? "live" : cur.mode) as "live" | "test",
-        apiKey: typeof body.apiKey === "string" && body.apiKey.trim() ? body.apiKey.trim() : cur.apiKey,
-        secretKey: typeof body.secretKey === "string" && body.secretKey.trim() ? body.secretKey.trim() : cur.secretKey,
+        mode: resolveOhnPayMode(apiKey, requestedMode),
+        apiKey,
+        secretKey,
         webhookSecret: cur.webhookSecret,
         paymentMethods: cur.paymentMethods,
       };
@@ -537,7 +648,9 @@ export async function POST(
         });
       } catch (err) {
         const msg =
-          err instanceof OhnPayApiError
+          err instanceof OhnPayApiError && err.code === "INVALID_SIGNATURE"
+            ? `INVALID_SIGNATURE: API Key และ Secret Key ไม่ตรงคู่กันในโหมด ${testCfg.mode.toUpperCase()} — กรุณาก๊อปใหม่ทั้งคู่จาก merchant.ohnpay.com (ระวังอย่าวางสลับกับ Webhook Secret)`
+            : err instanceof OhnPayApiError
             ? `${err.code}: ${err.message}`
             : String((err as Error)?.message || "เชื่อมต่อ OhnPay ไม่สำเร็จ");
         return NextResponse.json({ ok: false, message: msg }, { status: 400 });

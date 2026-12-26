@@ -2386,12 +2386,31 @@
         });
       }
 
+      const opApiKeyInput = document.getElementById("jk-op-apikey");
+      const opModeSelect = document.getElementById("jk-op-mode");
+      if (opApiKeyInput && opModeSelect) {
+        const syncModeFromKey = () => {
+          const v = opApiKeyInput.value.trim().toLowerCase();
+          if (v.startsWith("live_") && opModeSelect.value !== "live") {
+            opModeSelect.value = "live";
+            showToast("ตรวจพบคีย์ขึ้นต้น live_ → สลับโหมดเป็น Live อัตโนมัติ", 3000);
+          } else if (v.startsWith("test_") && opModeSelect.value !== "test") {
+            opModeSelect.value = "test";
+            showToast("ตรวจพบคีย์ขึ้นต้น test_ → สลับโหมดเป็น Sandbox อัตโนมัติ", 3000);
+          }
+        };
+        opApiKeyInput.addEventListener("input", syncModeFromKey);
+        opApiKeyInput.addEventListener("change", syncModeFromKey);
+      }
+
       const btnOpSave = document.getElementById("jk-op-save");
       if (btnOpSave) {
         btnOpSave.addEventListener("click", async () => {
+          const out = document.getElementById("jk-op-test-out");
           const methods = Array.from(modalHostEl.querySelectorAll(".jk-op-method:checked")).map((el) => el.value);
           btnOpSave.disabled = true;
-          btnOpSave.textContent = "กำลังบันทึก...";
+          btnOpSave.textContent = "กำลังตรวจสอบ & บันทึก...";
+          if (out) { out.style.color = "#94a3b8"; out.textContent = "กำลังตรวจสอบคีย์และช่องทางกับ OhnPay..."; }
           const r = await api("/admin/ohnpay-settings", {
             method: "POST",
             body: JSON.stringify({
@@ -2406,9 +2425,19 @@
           if (r.ok) {
             applyState(r.data.state, false);
             draw();
-            showToast(r.data.ohnpayReady ? "บันทึกแล้ว! ระบบ OhnPay พร้อมใช้งานทันที ✓" : "บันทึกแล้ว (ยังไม่ได้เปิดหรือคีย์ยังไม่ครบ)", 4500);
+            const warn = r.data.warning;
+            if (warn) {
+              showToast(`บันทึกแล้ว ✓ (${warn})`, 6500);
+            } else {
+              showToast(r.data.ohnpayReady ? `บันทึกแล้ว! ระบบ OhnPay (${String(r.data.mode || "").toUpperCase()}) พร้อมใช้งานทันที ✓` : "บันทึกแล้ว (ปิดใช้งาน OhnPay อยู่)", 4500);
+            }
           } else {
-            showToast(r.data?.message || `บันทึกไม่สำเร็จ (${r.status})`, 4000);
+            const errMsg = r.data?.message || `บันทึกไม่สำเร็จ (${r.status})`;
+            if (out) {
+              out.style.color = "#fda4af";
+              out.textContent = `✕ ${errMsg}`;
+            }
+            showToast(errMsg, 6000);
             btnOpSave.disabled = false;
             btnOpSave.textContent = "💾 บันทึกตั้งค่า OhnPay";
           }
